@@ -1,16 +1,9 @@
-node_modules/
-dist/
-coverage/
-*.tsbuildinfo
-src/generated/
+# Repo-wide. Each app has its own .gitignore under apps/<app>/.
+.DS_Store
+Thumbs.db
+*.log
 
+# Secrets, wherever they end up
 .env
 .env.*
 !.env.example
-
-*.log
-.DS_Store
-Thumbs.db
-
-# Specs generated from code (npm run contract:generate)
-build/
