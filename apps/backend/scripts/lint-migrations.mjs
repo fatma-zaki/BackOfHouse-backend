@@ -12,14 +12,17 @@ if (!base) {
   console.error(`No valid base ref (tried ${requested}, origin/main, main)`);
   process.exit(1);
 }
-const changed = execFileSync(
-  'git',
-  ['diff', '--relative', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'prisma/migrations'],
-  {
-    encoding: 'utf8',
-  },
-)
+// Diff the whole repo (no pathspec) so moved migrations count as renames, not additions:
+// git pairs a rename only when both paths are inside the pathspec, and the backend moved
+// from the repo root into apps/backend. Paths are made relative to this folder after.
+const prefix = execFileSync('git', ['rev-parse', '--show-prefix'], { encoding: 'utf8' }).trim();
+const changed = execFileSync('git', ['diff', '--find-renames', '--name-only', '--diff-filter=AM', `${base}...HEAD`], {
+  encoding: 'utf8',
+  cwd: execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(),
+})
   .split('\n')
+  .filter((file) => file.startsWith(prefix))
+  .map((file) => file.slice(prefix.length))
   .filter((file) => /^prisma\/migrations\/[^/]+\/migration\.sql$/.test(file));
 
 if (changed.length === 0) {
