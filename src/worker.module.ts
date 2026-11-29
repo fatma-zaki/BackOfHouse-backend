@@ -13,6 +13,8 @@ import { BackofficeModule } from './modules/backoffice';
 import { CompaniesModule } from './modules/companies';
 import { ProfilesModule } from './modules/profiles';
 import { ContentModule } from './modules/content';
+import { EngagementModule } from './modules/engagement';
+import { EventsModule } from './modules/events';
 import { OpportunitiesModule } from './modules/opportunities';
 
 /**
@@ -40,6 +42,8 @@ import { OpportunitiesModule } from './modules/opportunities';
     // Publishes scheduled articles (article.publish).
     ContentModule,
     OpportunitiesModule,
+    EngagementModule,
+    EventsModule,
   ],
 })
 export class WorkerModule {}

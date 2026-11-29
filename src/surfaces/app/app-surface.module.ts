@@ -3,6 +3,8 @@ import { CompaniesModule } from '../../modules/companies';
 import { ContentModule } from '../../modules/content';
 import { IdentityModule } from '../../modules/identity';
 import { NotificationsModule } from '../../modules/notifications';
+import { EngagementModule } from '../../modules/engagement';
+import { EventsModule } from '../../modules/events';
 import { OpportunitiesModule } from '../../modules/opportunities';
 import { VerificationModule } from '../../modules/verification';
 import { ProfilesModule } from '../../modules/profiles';
@@ -24,6 +26,8 @@ import {
   AppMyApplicationsController,
 } from './opportunities/app-applications.controller';
 import { AppSuppliersController } from './opportunities/app-suppliers.controller';
+import { AppPointsController } from './rewards/app-points.controller';
+import { AppEventsController } from './events/app-events.controller';
 
 /**
  * App surface (ADR-031): the Flutter app's API under /api/app/v1. Controllers,
@@ -42,6 +46,8 @@ import { AppSuppliersController } from './opportunities/app-suppliers.controller
     NotificationsModule,
     ContentModule,
     OpportunitiesModule,
+    EngagementModule,
+    EventsModule,
   ],
   controllers: [
     AppMetaController,
@@ -55,6 +61,8 @@ import { AppSuppliersController } from './opportunities/app-suppliers.controller
     AppMyApplicationsController,
     AppCompanyApplicantsController,
     AppSuppliersController,
+    AppPointsController,
+    AppEventsController,
   ],
   providers: [AppUserAssembler],
 })
