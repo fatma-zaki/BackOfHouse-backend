@@ -17,7 +17,7 @@ dependencies:
   flutter_riverpod: ^3.0.3
 
   # Routing
-  go_router: ^17.2.1
+  go_router: ^18.1.4
 
   # Networking
   dio: ^5.9.0
