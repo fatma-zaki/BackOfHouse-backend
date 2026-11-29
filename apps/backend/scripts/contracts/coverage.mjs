@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { PHASES, operations } from './phases.mjs';
 
-const SURFACES = { app: 'contracts/app/openapi.yaml', admin: 'contracts/admin/openapi.yaml' };
+const SURFACES = { app: '../../contracts/app/openapi.yaml', admin: '../../contracts/admin/openapi.yaml' };
 let failed = false;
 
 console.log('Phase coverage (every operation has exactly one x-phase)\n');

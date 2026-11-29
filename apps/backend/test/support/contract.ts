@@ -13,7 +13,9 @@ const cache: Partial<Record<'app' | 'admin', { spec: Spec; ajv: Ajv2020 }>> = {}
 
 function load_(surface: 'app' | 'admin') {
   if (!cache[surface]) {
-    const spec = load(readFileSync(join(__dirname, '..', '..', 'contracts', surface, 'openapi.yaml'), 'utf8')) as Spec;
+    const spec = load(
+      readFileSync(join(__dirname, '..', '..', '..', '..', 'contracts', surface, 'openapi.yaml'), 'utf8'),
+    ) as Spec;
     // OpenAPI 3.1 schemas are JSON Schema 2020-12; `example` is an annotation.
     const ajv = new Ajv2020({ strict: false, allErrors: true });
     addFormats(ajv);

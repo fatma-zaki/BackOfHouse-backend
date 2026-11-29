@@ -8,7 +8,7 @@ import yaml from 'js-yaml';
 import { ADMIN_RULES, assignPhase, METHODS } from './phases.mjs';
 
 const SOURCE = 'docs/admin/openapi/openapi.yaml';
-const TARGET = 'contracts/admin/openapi.yaml';
+const TARGET = '../../contracts/admin/openapi.yaml';
 const source = yaml.load(readFileSync(SOURCE, 'utf8'));
 
 // ---------------------------------------------------------------- naming helpers

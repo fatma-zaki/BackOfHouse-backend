@@ -28,7 +28,7 @@ type Contract = { paths: Record<string, Record<string, { security?: unknown[] }>
 function protectedOperations(app: NestExpressApplication, surface: 'app' | 'admin'): Operation[] {
   const prefix = SURFACE_PREFIXES[surface];
   const contract = yaml.load(
-    readFileSync(join(__dirname, `../../contracts/${surface}/openapi.yaml`), 'utf8'),
+    readFileSync(join(__dirname, `../../../../contracts/${surface}/openapi.yaml`), 'utf8'),
   ) as Contract;
   const implemented = new Set(
     Object.entries(buildSurfaceDocuments(app)[surface].paths).flatMap(([path, item]) =>

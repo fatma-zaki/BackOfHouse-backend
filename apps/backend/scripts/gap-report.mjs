@@ -8,7 +8,7 @@ import yaml from 'js-yaml';
 import { operations, PHASES } from './contracts/phases.mjs';
 
 const today = new Date().toISOString().slice(0, 10);
-const { current_phase: currentPhase } = JSON.parse(readFileSync('contracts/phase.json', 'utf8'));
+const { current_phase: currentPhase } = JSON.parse(readFileSync('../../contracts/phase.json', 'utf8'));
 const SURFACES = { app: '/api/app/v1', admin: '/api/admin/v1' };
 
 // ---------------------------------------------------------------- model map (hand-off → repo)
@@ -187,7 +187,7 @@ const APP_FEATURE_MAP = {
 
 // ---------------------------------------------------------------- load
 const load = (file) => yaml.load(readFileSync(file, 'utf8'));
-const contracts = { app: load('contracts/app/openapi.yaml'), admin: load('contracts/admin/openapi.yaml') };
+const contracts = { app: load('../../contracts/app/openapi.yaml'), admin: load('../../contracts/admin/openapi.yaml') };
 const implemented = {};
 for (const [surface, prefix] of Object.entries(SURFACES)) {
   const file = `build/openapi.${surface}.json`;

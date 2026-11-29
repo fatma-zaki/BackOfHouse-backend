@@ -51,7 +51,7 @@ describe('admin permission matrix (e2e)', () => {
     await app.init();
     admin = await connectAdmin();
 
-    const contract = yaml.load(readFileSync(join(__dirname, '../../contracts/admin/openapi.yaml'), 'utf8')) as {
+    const contract = yaml.load(readFileSync(join(__dirname, '../../../../contracts/admin/openapi.yaml'), 'utf8')) as {
       paths: Record<string, Record<string, { 'x-permission'?: string }>>;
     };
     const implemented = new Set(

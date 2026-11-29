@@ -14,7 +14,7 @@ const WRITES = ['post', 'put', 'patch', 'delete'];
  */
 describe('contracts/admin', () => {
   const contract = load(
-    readFileSync(join(__dirname, '..', '..', 'contracts', 'admin', 'openapi.yaml'), 'utf8'),
+    readFileSync(join(__dirname, '..', '..', '..', '..', 'contracts', 'admin', 'openapi.yaml'), 'utf8'),
   ) as Contract;
 
   it('has no operation that writes application status', () => {

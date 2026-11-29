@@ -14,7 +14,7 @@ import yaml from 'js-yaml';
 import { operations, phaseIndex } from './phases.mjs';
 
 const generatedDir = process.argv[2] ?? 'build';
-const { current_phase: currentPhase } = JSON.parse(readFileSync('contracts/phase.json', 'utf8'));
+const { current_phase: currentPhase } = JSON.parse(readFileSync('../../contracts/phase.json', 'utf8'));
 const SURFACES = { app: '/api/app/v1', admin: '/api/admin/v1' };
 
 const successCodes = (op) =>
@@ -37,7 +37,7 @@ const fail = (message) => {
 };
 
 for (const [surface, prefix] of Object.entries(SURFACES)) {
-  const contract = yaml.load(readFileSync(`contracts/${surface}/openapi.yaml`, 'utf8'));
+  const contract = yaml.load(readFileSync(`../../contracts/${surface}/openapi.yaml`, 'utf8'));
   const generated = JSON.parse(readFileSync(join(generatedDir, `openapi.${surface}.json`), 'utf8'));
 
   const fromContract = new Map(operations(contract).map(([m, p, op]) => [`${m.toUpperCase()} ${p}`, op]));

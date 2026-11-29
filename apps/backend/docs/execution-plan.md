@@ -6,8 +6,8 @@
 >
 > | Surface | Client | Who uses it | Contract source |
 > |---|---|---|---|
-> | **App** | Flutter mobile app (and any future member website, BQ-01) | Members (individuals, students) and Company Accounts | [contracts/app/openapi.yaml](../contracts/app/openapi.yaml): the Flutter contract (79 ops after BQ-78) plus `/ping` and `/meta/app-version` = 81. The hand-off's 76 member/company ops show which features it still lacks ([gap-report.md](gap-report.md) §2) |
-> | **Admin** | Web back-office | Back of House team: Super admin, Reviewer, Editor, Support, Analyst | [contracts/admin/openapi.yaml](../contracts/admin/openapi.yaml): the hand-off's 119 `/admin/*` ops converted (D1, D2, D3, D5) = 116, plus `/ping` = 117. Source hand-off kept in [docs/admin/](admin/) |
+> | **App** | Flutter mobile app (and any future member website, BQ-01) | Members (individuals, students) and Company Accounts | [contracts/app/openapi.yaml](../../../contracts/app/openapi.yaml): the Flutter contract (79 ops after BQ-78) plus `/ping` and `/meta/app-version` = 81. The hand-off's 76 member/company ops show which features it still lacks ([gap-report.md](gap-report.md) §2) |
+> | **Admin** | Web back-office | Back of House team: Super admin, Reviewer, Editor, Support, Analyst | [contracts/admin/openapi.yaml](../../../contracts/admin/openapi.yaml): the hand-off's 119 `/admin/*` ops converted (D1, D2, D3, D5) = 116, plus `/ping` = 117. Source hand-off kept in [docs/admin/](admin/) |
 >
 > The back-office is always called **admin** in code, docs and tests, never "web". A member website would use the **App** surface.
 

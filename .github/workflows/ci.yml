@@ -3,17 +3,21 @@
 # version family as Supabase.
 name: ci
 
-# Backend only: changes limited to apps/ (admin web, mobile) have their own workflows.
-# Secret scanning runs on every change in secret-scan.yml.
+# Backend (apps/backend) and the contracts it implements. The admin web and mobile
+# apps have their own workflows; secret scanning runs on every change in secret-scan.yml.
 on:
   push:
     branches: [main]
-    paths-ignore: ['apps/**']
+    paths: ['apps/backend/**', 'contracts/**', '.github/workflows/ci.yml']
   pull_request:
-    paths-ignore: ['apps/**']
+    paths: ['apps/backend/**', 'contracts/**', '.github/workflows/ci.yml']
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: apps/backend
 
 jobs:
   build-and-test:
@@ -38,6 +42,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: apps/backend/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
@@ -57,7 +62,7 @@ jobs:
       - run: npm run contract:generate
       - run: npm run contract:check
       - name: Admin client types are up to date
-        run: npm run contract:types && git diff --exit-code contracts/admin/types
+        run: npm run contract:types && git diff --exit-code ../../contracts/admin/types
       - run: npm run test:integration
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high

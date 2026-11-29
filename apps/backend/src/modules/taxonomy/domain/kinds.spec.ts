@@ -5,7 +5,9 @@ import { FIXED_LISTS, isTaxonomyKind, slugify, uniqueSlug } from './kinds';
 
 describe('taxonomy kinds', () => {
   it('uses exactly the enum values of the app contract for the fixed lists', () => {
-    const contract = yaml.load(readFileSync(join(__dirname, '../../../../contracts/app/openapi.yaml'), 'utf8')) as {
+    const contract = yaml.load(
+      readFileSync(join(__dirname, '../../../../../../contracts/app/openapi.yaml'), 'utf8'),
+    ) as {
       components: { schemas: Record<string, { enum: string[] }> };
     };
     const enumOf = (name: string) => [...contract.components.schemas[name].enum].sort();

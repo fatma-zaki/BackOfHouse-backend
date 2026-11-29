@@ -27,7 +27,7 @@
     "contract:generate": "ts-node --transpile-only scripts/contracts/generate.ts",
     "contract:check": "node scripts/contracts/check.mjs",
     "contract:coverage": "node scripts/contracts/coverage.mjs",
-    "contract:types": "openapi-typescript contracts/admin/openapi.yaml -o contracts/admin/types/admin-api.d.ts",
+    "contract:types": "openapi-typescript ../../contracts/admin/openapi.yaml -o ../../contracts/admin/types/admin-api.d.ts",
     "contracts": "npm run contract:coverage && npm run contract:generate && npm run contract:check",
     "gap-report": "node scripts/gap-report.mjs",
     "test:architecture": "jest --config ./test/jest-architecture.json",

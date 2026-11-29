@@ -14,7 +14,7 @@ if (!base) {
 }
 const changed = execFileSync(
   'git',
-  ['diff', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'prisma/migrations'],
+  ['diff', '--relative', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'prisma/migrations'],
   {
     encoding: 'utf8',
   },
