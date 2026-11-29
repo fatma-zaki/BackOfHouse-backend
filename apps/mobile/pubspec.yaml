@@ -31,7 +31,7 @@ dependencies:
 
   # Platform / utilities
   intl: ^0.20.3
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
   package_info_plus: ^9.0.0
   shared_preferences: ^2.5.3
   file_picker: ^10.3.3
