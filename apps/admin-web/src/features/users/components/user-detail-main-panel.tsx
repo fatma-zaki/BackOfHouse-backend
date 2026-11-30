@@ -19,7 +19,9 @@ type UserDetailMainPanelProps = {
   pointsEntries: readonly UserPointsEntry[]
 }
 
-export function UserDetailMainPanel({ pointsEntries }: UserDetailMainPanelProps) {
+export function UserDetailMainPanel({
+  pointsEntries,
+}: UserDetailMainPanelProps) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<UserDetailTabId>('points')
 

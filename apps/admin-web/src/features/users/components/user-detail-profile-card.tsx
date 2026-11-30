@@ -96,18 +96,27 @@ export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
 
         <dl className="space-y-2.5 text-sm">
           {detailRows.map((row) => (
-            <div key={row.labelKey} className="grid grid-cols-[6.5rem_1fr] gap-2">
+            <div
+              key={row.labelKey}
+              className="grid grid-cols-[6.5rem_1fr] gap-2"
+            >
               <dt className="font-bold text-muted-foreground">
                 {t(`users.detail.fields.${row.labelKey}`)}
               </dt>
-              <dd className="min-w-0 font-medium text-foreground">{row.value}</dd>
+              <dd className="min-w-0 font-medium text-foreground">
+                {row.value}
+              </dd>
             </div>
           ))}
         </dl>
 
         <div className="flex gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <p>{t('users.detail.privacyNote', { name: t(`users.people.${profile.nameKey}`) })}</p>
+          <p>
+            {t('users.detail.privacyNote', {
+              name: t(`users.people.${profile.nameKey}`),
+            })}
+          </p>
         </div>
       </CardContent>
     </Card>

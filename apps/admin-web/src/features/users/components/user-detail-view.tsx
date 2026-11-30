@@ -77,9 +77,7 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
   }
 
   if (isPending) {
-    return (
-      <UserDetailLoadingSkeleton label={t('users.states.loadingDetail')} />
-    )
+    return <UserDetailLoadingSkeleton label={t('users.states.loadingDetail')} />
   }
 
   const notFound =

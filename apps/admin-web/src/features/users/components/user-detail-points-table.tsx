@@ -28,7 +28,10 @@ export function UserDetailPointsTable({ entries }: UserDetailPointsTableProps) {
         <div className="overflow-x-auto" role="table">
           <div
             role="row"
-            className={cn(GRID, 'border-b border-border bg-muted/40 px-4 py-2.5')}
+            className={cn(
+              GRID,
+              'border-b border-border bg-muted/40 px-4 py-2.5',
+            )}
           >
             {(['date', 'activity', 'source', 'points'] as const).map((col) => (
               <div
@@ -54,7 +57,10 @@ export function UserDetailPointsTable({ entries }: UserDetailPointsTableProps) {
                 <div role="cell" className="text-[13px] text-muted-foreground">
                   {t(`users.detail.pointDates.${entry.dateKey}`)}
                 </div>
-                <div role="cell" className="text-[13px] font-medium text-foreground">
+                <div
+                  role="cell"
+                  className="text-[13px] font-medium text-foreground"
+                >
                   {t(`users.detail.pointActivities.${entry.activityKey}`)}
                 </div>
                 <div role="cell">
