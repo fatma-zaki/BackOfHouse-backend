@@ -1,90 +1,81 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { Button } from '@/components/ui/button'
+import { bulkSuspend } from '@/features/users/api/get-users-dashboard'
+import { usersKeys } from '@/features/users/query-keys'
 import { cn } from '@/lib/utils'
 
 type UsersSelectionBarProps = {
-  count: number
-  onClear?: () => void
+  selectedIds: readonly string[]
+  /** `users.bulk` and `accounts.suspend`. */
+  canSuspend: boolean
+  onClear: () => void
   className?: string
 }
 
+/**
+ * Actions on the selected users. Bulk suspend is the only one the API carries out
+ * today (`POST /users/bulk`); message, tag and export arrive with later phases.
+ */
 export function UsersSelectionBar({
-  count,
+  selectedIds,
+  canSuspend,
   onClear,
   className,
 }: UsersSelectionBarProps) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const [suspendOpen, setSuspendOpen] = useState(false)
+  const count = selectedIds.length
+
+  const suspend = useMutation({
+    mutationFn: () => bulkSuspend([...selectedIds]),
+    onSuccess: async () => {
+      toast.success(t('users.toasts.suspendQueued', { count }))
+      setSuspendOpen(false)
+      onClear()
+      await queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
+    },
+    onError: () => toast.error(t('users.toasts.suspendFailed')),
+  })
 
   if (count <= 0) return null
-
-  const toastAction = (key: string) => {
-    toast.message(t(key))
-  }
 
   return (
     <>
       <div
         className={cn(
-          'flex flex-col gap-2 rounded-xl bg-primary/10 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between',
+          'flex flex-wrap items-center justify-between gap-2',
           className,
         )}
       >
-        <p className="text-sm font-bold text-primary">
+        <p className="text-[13px] font-bold text-foreground">
           {t('users.selection.count', { count })}
         </p>
-
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="h-8 rounded-full bg-card px-3 text-xs font-bold shadow-none"
-            onClick={() => toastAction('users.toasts.sendMessage')}
-          >
-            {t('users.selection.sendMessage')}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="h-8 rounded-full bg-card px-3 text-xs font-bold shadow-none"
-            onClick={() => toastAction('users.toasts.addTag')}
-          >
-            {t('users.selection.addTag')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-8 rounded-full px-3 text-xs font-bold shadow-none"
-            onClick={() => toastAction('users.toasts.exportSelected')}
-          >
-            {t('users.selection.exportSelected')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-8 rounded-full border-destructive/40 px-3 text-xs font-bold text-destructive shadow-none hover:bg-destructive/5 hover:text-destructive"
-            onClick={() => setSuspendOpen(true)}
-          >
-            {t('users.selection.suspend')}
-          </Button>
-          {onClear ? (
+          {canSuspend ? (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="h-8 rounded-full px-3 text-xs font-bold shadow-none"
-              onClick={onClear}
+              className="h-8 rounded-full text-xs font-bold text-destructive"
+              onClick={() => setSuspendOpen(true)}
             >
-              {t('users.selection.clear')}
+              {t('users.selection.suspend')}
             </Button>
           ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 rounded-full text-xs font-bold"
+            onClick={onClear}
+          >
+            {t('users.selection.clear')}
+          </Button>
         </div>
       </div>
 
@@ -95,10 +86,7 @@ export function UsersSelectionBar({
         description={t('users.toasts.suspendConfirmDescription')}
         confirmLabel={t('users.selection.suspend')}
         destructive
-        onConfirm={() => {
-          toast.message(t('users.toasts.suspendSelected'))
-          setSuspendOpen(false)
-        }}
+        onConfirm={() => suspend.mutate()}
       />
     </>
   )

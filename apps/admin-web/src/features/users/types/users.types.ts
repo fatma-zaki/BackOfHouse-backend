@@ -10,12 +10,7 @@ export const USERS_TAB_IDS: readonly UsersTabId[] = [
 export type UserTypeId = 'individual' | 'company' | 'student'
 
 export type UserAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
 export type UserVerificationFilter = 'all' | 'verified' | 'notVerified'
 
@@ -23,42 +18,38 @@ export type UserStudentsFilter = 'all' | 'students' | 'nonStudents'
 
 export type UserJoinedFilter = 'all' | 'last30' | 'last90' | 'lastYear'
 
+/** A row of `GET /users`. */
 export type UserRow = {
   id: string
-  nameKey: string
-  emailKey: string
+  name: string
+  /** Masked in the list, e.g. reem.h@… */
+  email: string
   initials: string
   avatarTone: UserAvatarTone
   typeId: UserTypeId
-  cityId: string
+  city: string | null
   points: number | null
   verified: boolean
-  joinedKey: string
-  lastActiveKey: string
-  suspended?: boolean
-  isStudent?: boolean
+  suspended: boolean
+  joinedAt: string | null
+  lastActiveAt: string | null
 }
 
 export type UsersTabCounts = Record<UsersTabId, number>
 
 export type UsersDashboardData = {
   tabCounts: UsersTabCounts
+  /** The current page. */
   users: readonly UserRow[]
+  /** Rows matching the filters, across pages. */
+  total: number
 }
 
 export type UserDetailTabId =
-  | 'points'
-  | 'applications'
-  | 'events'
-  | 'reports'
-  | 'devices'
+  'points' | 'applications' | 'events' | 'reports' | 'devices'
 
 export type UserPointsSourceTone =
-  | 'success'
-  | 'violet'
-  | 'warning'
-  | 'neutral'
-  | 'info'
+  'success' | 'violet' | 'warning' | 'neutral' | 'info'
 
 export type UserPointsEntry = {
   id: string
@@ -70,10 +61,7 @@ export type UserPointsEntry = {
 }
 
 export type UserDetailKpiId =
-  | 'pointsBalance'
-  | 'applications'
-  | 'eventsAttended'
-  | 'reportsAgainst'
+  'pointsBalance' | 'applications' | 'eventsAttended' | 'reportsAgainst'
 
 export type UserDetailKpi = {
   id: UserDetailKpiId

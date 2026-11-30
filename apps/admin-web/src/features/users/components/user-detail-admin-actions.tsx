@@ -71,8 +71,13 @@ export function UserDetailAdminActions({
                   )}
                   onClick={() => handleAction(id)}
                 >
-                  <Icon className="size-4 shrink-0 opacity-80" aria-hidden="true" />
-                  <span className="flex-1">{t(`users.adminActions.${id}`)}</span>
+                  <Icon
+                    className="size-4 shrink-0 opacity-80"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">
+                    {t(`users.adminActions.${id}`)}
+                  </span>
                   <ChevronRight
                     className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
                     aria-hidden="true"

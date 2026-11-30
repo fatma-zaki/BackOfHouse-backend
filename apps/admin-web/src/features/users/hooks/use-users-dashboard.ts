@@ -1,15 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
-import { getUsersDashboard } from '@/features/users/api/get-users-dashboard'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+  getUsersDashboard,
+  type UsersFilters,
+} from '@/features/users/api/get-users-dashboard'
 import { usersKeys } from '@/features/users/query-keys'
 
-type UseUsersDashboardParams = {
-  enabled?: boolean
-}
-
-export function useUsersDashboard({ enabled = true }: UseUsersDashboardParams = {}) {
+/** One page of `GET /users`; the previous page stays on screen while the next loads. */
+export function useUsersDashboard(filters: UsersFilters) {
   return useQuery({
-    queryKey: usersKeys.dashboard(),
-    queryFn: () => getUsersDashboard(),
-    enabled,
+    queryKey: usersKeys.list(filters),
+    queryFn: () => getUsersDashboard(filters),
+    placeholderData: keepPreviousData,
   })
 }

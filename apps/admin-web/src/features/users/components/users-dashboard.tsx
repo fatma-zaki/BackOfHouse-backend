@@ -1,71 +1,61 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSession } from '@/app/providers/session'
 import { ErrorState } from '@/components/shared/error-state'
+import type { UsersFilters } from '@/features/users/api/get-users-dashboard'
 import { UsersHeader } from '@/features/users/components/users-header'
 import { UsersSelectionBar } from '@/features/users/components/users-selection-bar'
 import { UsersTable } from '@/features/users/components/users-table'
 import { UsersToolbar } from '@/features/users/components/users-toolbar'
 import { useUsersDashboard } from '@/features/users/hooks/use-users-dashboard'
-import {
-  filterUsers,
-  paginateRows,
-  uniqueOptionValues,
-} from '@/features/users/lib/filter-users'
-import type {
-  UserJoinedFilter,
-  UsersTabId,
-  UserStudentsFilter,
-  UserVerificationFilter,
-} from '@/features/users/types/users.types'
 
-const PAGE_SIZE = 8
+const PAGE_SIZE = 20
+
+const INITIAL_FILTERS: UsersFilters = {
+  tab: 'all',
+  city: 'all',
+  verified: 'all',
+  students: 'all',
+  joined: 'all',
+  page: 1,
+  pageSize: PAGE_SIZE,
+}
 
 export function UsersDashboard() {
   const { t } = useTranslation()
-  const { data, isPending, isError, refetch } = useUsersDashboard()
-
-  const [tab, setTab] = useState<UsersTabId>('all')
-  const [cityId, setCityId] = useState('all')
-  const [verified, setVerified] = useState<UserVerificationFilter>('all')
-  const [students, setStudents] = useState<UserStudentsFilter>('all')
-  const [joined, setJoined] = useState<UserJoinedFilter>('all')
-  const [page, setPage] = useState(1)
+  const { hasPermission } = useSession()
+  const [filters, setFilters] = useState<UsersFilters>(INITIAL_FILTERS)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
+  // Cities seen so far: the API filters by name and has no city list for every role.
+  const [knownCities, setKnownCities] = useState<string[]>([])
+  const { data, isPending, isError, isFetching, refetch } =
+    useUsersDashboard(filters)
+
+  const rows = useMemo(() => data?.users ?? [], [data])
+
+  const pageCities = rows
+    .map((row) => row.city)
+    .filter((city): city is string => Boolean(city))
+  if (pageCities.some((city) => !knownCities.includes(city))) {
+    setKnownCities((current) =>
+      [...new Set([...current, ...pageCities])].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    )
+  }
 
   const clearSelection = () => setSelectedIds(new Set())
 
-  const rows = data?.users ?? []
+  /** Any filter change starts again at page 1 with nothing selected. */
+  const update = (patch: Partial<UsersFilters>) => {
+    setFilters((current) => ({ ...current, ...patch, page: 1 }))
+    clearSelection()
+  }
 
-  const filteredRows = useMemo(
-    () =>
-      filterUsers(rows, {
-        tab,
-        cityId,
-        verified,
-        students,
-        joined,
-      }),
-    [rows, tab, cityId, verified, students, joined],
-  )
-
-  const pageRows = useMemo(
-    () => paginateRows(filteredRows, page, PAGE_SIZE),
-    [filteredRows, page],
-  )
-
-  // Paginate over loaded mock rows. Tab counts remain demo totals in the toolbar.
-  const totalItems = filteredRows.length
-
-  const cityOptions = useMemo(() => {
-    const values = uniqueOptionValues(rows, (row) => row.cityId)
-    return [
-      { value: 'all', label: t('users.filters.allCities') },
-      ...values.map((value) => ({
-        value,
-        label: t(`users.cities.${value}`),
-      })),
-    ]
-  }, [rows, t])
+  const cityOptions = [
+    { value: 'all', label: t('users.filters.allCities') },
+    ...knownCities.map((city) => ({ value: city, label: city })),
+  ]
 
   const toggleRow = (id: string, checked: boolean) => {
     setSelectedIds((prev) => {
@@ -87,8 +77,6 @@ export function UsersDashboard() {
     })
   }
 
-  const selectionCount = selectedIds.size
-
   return (
     <div className="flex flex-col gap-4">
       <UsersHeader />
@@ -104,12 +92,8 @@ export function UsersDashboard() {
       ) : (
         <>
           <UsersToolbar
-            tab={tab}
-            onTabChange={(next) => {
-              setTab(next)
-              setPage(1)
-              clearSelection()
-            }}
+            tab={filters.tab}
+            onTabChange={(tab) => update({ tab })}
             tabCounts={
               data?.tabCounts ?? {
                 all: 0,
@@ -118,47 +102,39 @@ export function UsersDashboard() {
                 suspended: 0,
               }
             }
-            cityId={cityId}
-            onCityChange={(next) => {
-              setCityId(next)
-              setPage(1)
-              clearSelection()
-            }}
+            cityId={filters.city}
+            onCityChange={(city) => update({ city })}
             cityOptions={cityOptions}
-            verified={verified}
-            onVerifiedChange={(next) => {
-              setVerified(next)
-              setPage(1)
-              clearSelection()
-            }}
-            students={students}
-            onStudentsChange={(next) => {
-              setStudents(next)
-              setPage(1)
-              clearSelection()
-            }}
-            joined={joined}
-            onJoinedChange={(next) => {
-              setJoined(next)
-              setPage(1)
-              clearSelection()
-            }}
+            verified={filters.verified}
+            onVerifiedChange={(verified) => update({ verified })}
+            students={filters.students}
+            onStudentsChange={(students) => update({ students })}
+            joined={filters.joined}
+            onJoinedChange={(joined) => update({ joined })}
           />
 
           <UsersTable
-            rows={pageRows}
+            rows={rows}
             isLoading={isPending}
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalItems={totalItems}
-            onPageChange={setPage}
+            isRefreshing={isFetching && !isPending}
+            page={filters.page}
+            pageSize={filters.pageSize}
+            totalItems={data?.total ?? 0}
+            onPageChange={(page) => {
+              setFilters((current) => ({ ...current, page }))
+              clearSelection()
+            }}
             selectedIds={selectedIds}
             onToggleRow={toggleRow}
             onToggleAll={toggleAll}
             selectionBar={
-              selectionCount > 0 ? (
+              selectedIds.size > 0 ? (
                 <UsersSelectionBar
-                  count={selectionCount}
+                  selectedIds={[...selectedIds]}
+                  canSuspend={
+                    hasPermission('users.bulk') &&
+                    hasPermission('accounts.suspend')
+                  }
                   onClear={clearSelection}
                 />
               ) : undefined

@@ -49,7 +49,11 @@ function FilterMenu({
           )}
         >
           {selected?.label ?? label}
-          <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+          <ChevronDown
+            data-icon="inline-end"
+            className="size-3"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[10rem]">
@@ -160,7 +164,9 @@ export function UsersToolbar({
           label={t('users.filters.verified')}
           value={verified}
           options={[...verifiedOptions]}
-          onChange={(value) => onVerifiedChange(value as UserVerificationFilter)}
+          onChange={(value) =>
+            onVerifiedChange(value as UserVerificationFilter)
+          }
         />
         <FilterMenu
           label={t('users.filters.students')}

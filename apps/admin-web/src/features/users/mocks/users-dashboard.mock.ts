@@ -1,3 +1,31 @@
+import type {
+  UserAvatarTone,
+  UsersTabCounts,
+  UserTypeId,
+} from '@/features/users/types/users.types'
+
+/** Demo row shape, used by the user detail demo data until that page uses the API. */
+export type DemoUserRow = {
+  id: string
+  nameKey: string
+  emailKey: string
+  initials: string
+  avatarTone: UserAvatarTone
+  typeId: UserTypeId
+  cityId: string
+  points: number | null
+  verified: boolean
+  joinedKey: string
+  lastActiveKey: string
+  suspended?: boolean
+  isStudent?: boolean
+}
+
+type DemoUsersDashboardData = {
+  tabCounts: UsersTabCounts
+  users: readonly DemoUserRow[]
+}
+
 /**
  * ---------------------------------------------------------------------------
  * DEMO / ILLUSTRATIVE DATA ONLY
@@ -7,12 +35,6 @@
  * ---------------------------------------------------------------------------
  */
 
-import type {
-  UserRow,
-  UsersDashboardData,
-  UsersTabCounts,
-} from '@/features/users/types/users.types'
-
 export const USERS_MOCK_TAB_COUNTS: UsersTabCounts = {
   all: 18_420,
   individuals: 17_274,
@@ -20,7 +42,7 @@ export const USERS_MOCK_TAB_COUNTS: UsersTabCounts = {
   suspended: 23,
 }
 
-export const USERS_MOCK_ROWS: readonly UserRow[] = [
+export const USERS_MOCK_ROWS: readonly DemoUserRow[] = [
   {
     id: 'reem-alharbi',
     nameKey: 'reemAlharbi',
@@ -181,7 +203,7 @@ export const USERS_MOCK_ROWS: readonly UserRow[] = [
   },
 ]
 
-export const USERS_MOCK_DASHBOARD: UsersDashboardData = {
+export const USERS_MOCK_DASHBOARD: DemoUsersDashboardData = {
   tabCounts: USERS_MOCK_TAB_COUNTS,
   users: USERS_MOCK_ROWS,
 }

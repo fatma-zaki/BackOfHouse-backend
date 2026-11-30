@@ -1,4 +1,5 @@
 import { BadgeCheck } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { TableSkeleton } from '@/components/shared/table-skeleton'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { UsersTypeBadge } from '@/features/users/components/users-type-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   UserAvatarTone,
@@ -28,6 +30,8 @@ const avatarToneClassNames: Record<UserAvatarTone, string> = {
 type UsersTableProps = {
   rows: readonly UserRow[]
   isLoading?: boolean
+  /** A new page or filter is loading; the current rows stay, dimmed. */
+  isRefreshing?: boolean
   page: number
   pageSize: number
   totalItems: number
@@ -41,6 +45,7 @@ type UsersTableProps = {
 export function UsersTable({
   rows,
   isLoading = false,
+  isRefreshing = false,
   page,
   pageSize,
   totalItems,
@@ -51,7 +56,8 @@ export function UsersTable({
   selectionBar,
 }: UsersTableProps) {
   const { t } = useTranslation()
-
+  const format = useDateFormat()
+  const [now] = useState(() => Date.now())
   const visibleIds = rows.map((row) => row.id)
   const allSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id))
@@ -80,7 +86,11 @@ export function UsersTable({
           </p>
         ) : (
           <div
-            className="overflow-x-auto"
+            className={cn(
+              'overflow-x-auto transition-opacity',
+              isRefreshing && 'opacity-60',
+            )}
+            aria-busy={isRefreshing}
             role="table"
             aria-label={t('users.title')}
           >
@@ -90,7 +100,9 @@ export function UsersTable({
             >
               <div role="columnheader" className="px-2 py-2.5 ps-4">
                 <Checkbox
-                  checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                  checked={
+                    allSelected ? true : someSelected ? 'indeterminate' : false
+                  }
                   onCheckedChange={(checked) =>
                     onToggleAll(checked === true, visibleIds)
                   }
@@ -140,7 +152,7 @@ export function UsersTable({
                         onToggleRow(row.id, checked === true)
                       }
                       aria-label={t('users.table.selectRow', {
-                        name: t(`users.people.${row.nameKey}`),
+                        name: row.name,
                       })}
                     />
                   </div>
@@ -158,9 +170,7 @@ export function UsersTable({
                       </span>
                       <div className="min-w-0">
                         <p className="flex min-w-0 items-center gap-1 truncate text-[13px] font-bold text-foreground">
-                          <span className="truncate">
-                            {t(`users.people.${row.nameKey}`)}
-                          </span>
+                          <span className="truncate">{row.name}</span>
                           {row.verified ? (
                             <BadgeCheck
                               className="size-3.5 shrink-0 text-primary"
@@ -168,8 +178,11 @@ export function UsersTable({
                             />
                           ) : null}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {t(`users.emails.${row.emailKey}`)}
+                        <p
+                          className="truncate text-xs text-muted-foreground"
+                          dir="ltr"
+                        >
+                          {row.email}
                         </p>
                       </div>
                     </div>
@@ -185,7 +198,7 @@ export function UsersTable({
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-foreground"
                   >
-                    {t(`users.cities.${row.cityId}`)}
+                    {row.city ?? t('users.table.pointsDash')}
                   </div>
 
                   <div
@@ -216,14 +229,18 @@ export function UsersTable({
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {t(`users.joined.${row.joinedKey}`)}
+                    {row.joinedAt ? format.monthYear(row.joinedAt) : '—'}
                   </div>
 
                   <div
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {t(`users.lastActive.${row.lastActiveKey}`)}
+                    {row.suspended
+                      ? t('users.table.suspended')
+                      : row.lastActiveAt
+                        ? format.relative(row.lastActiveAt, now)
+                        : '—'}
                   </div>
 
                   <div role="cell" className="px-3 py-2.5 pe-4 text-end">

@@ -2,11 +2,13 @@
  * DEMO / ILLUSTRATIVE — User detail for Reem Alharbi and minimal list-backed details.
  */
 
-import { USERS_MOCK_ROWS } from '@/features/users/mocks/users-dashboard.mock'
+import {
+  USERS_MOCK_ROWS,
+  type DemoUserRow,
+} from '@/features/users/mocks/users-dashboard.mock'
 import type {
   UserDetailData,
   UserDetailProfile,
-  UserRow,
   UserTypeId,
 } from '@/features/users/types/users.types'
 
@@ -86,14 +88,14 @@ export const REEM_ALHARBI_DETAIL: UserDetailData = {
   ],
 }
 
-function typeIdsFromRow(row: UserRow): UserTypeId[] {
+function typeIdsFromRow(row: DemoUserRow): UserTypeId[] {
   if (row.typeId === 'individual' && row.isStudent) {
     return ['individual', 'student']
   }
   return [row.typeId]
 }
 
-function minimalDetailFromRow(row: UserRow): UserDetailData {
+function minimalDetailFromRow(row: DemoUserRow): UserDetailData {
   const typeIds = typeIdsFromRow(row)
   const profile: UserDetailProfile = {
     id: row.id,
@@ -110,8 +112,7 @@ function minimalDetailFromRow(row: UserRow): UserDetailData {
     subtitleTypeKeys: typeIds,
   }
 
-  const pointsValue =
-    row.points === null ? '—' : String(row.points)
+  const pointsValue = row.points === null ? '—' : String(row.points)
 
   return {
     profile,

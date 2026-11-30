@@ -80,7 +80,12 @@ export function UserDetailNotes({ initialNotes }: UserDetailNotesProps) {
               }
             }}
           />
-          <Button type="button" size="sm" className="h-9 shrink-0" onClick={addNote}>
+          <Button
+            type="button"
+            size="sm"
+            className="h-9 shrink-0"
+            onClick={addNote}
+          >
             {t('users.detail.addNote')}
           </Button>
         </div>
