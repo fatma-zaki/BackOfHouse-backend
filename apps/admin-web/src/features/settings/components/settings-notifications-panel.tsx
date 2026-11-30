@@ -24,9 +24,7 @@ export function SettingsNotificationsPanel({
         <SettingsToggleRow
           key={row.id}
           title={t(`settings.notifications.items.${row.id}.title`)}
-          description={t(
-            `settings.notifications.items.${row.id}.description`,
-          )}
+          description={t(`settings.notifications.items.${row.id}.description`)}
           checked={row.enabled}
           onCheckedChange={(checked) => onToggle(row.id, checked)}
         />
