@@ -1,6 +1,6 @@
 /**
- * Demo team roles and permission matrix.
- * Mirrors the Team & roles product matrix — not a production authz API.
+ * Team roles and the UI permission matrix (Team & roles product matrix). It only
+ * hides screens and buttons; the API enforces every permission server-side.
  */
 
 export type Role = 'superAdmin' | 'reviewer' | 'editor' | 'support' | 'analyst'
@@ -70,41 +70,27 @@ export const ROLE_PERMISSIONS: Record<
   },
 }
 
-export type DemoSessionUser = {
-  /** i18n key under `team.admins.names.*` */
-  nameKey: string
-  /** i18n key under `team.admins.emails.*` */
-  emailKey: string
+/** The signed-in staff member as the layout shows it (from `GET /me`). */
+export type SessionUser = {
+  id: string
+  name: string
+  email: string
   initials: string
 }
 
-/** Sample signed-in teammate per role (demo only — no backend). */
-export const ROLE_USER: Record<Role, DemoSessionUser> = {
-  superAdmin: {
-    nameKey: 'noraAlQahtani',
-    emailKey: 'noraEmail',
-    initials: 'NQ',
-  },
-  reviewer: {
-    nameKey: 'hessaAlmarri',
-    emailKey: 'hessaEmail',
-    initials: 'HM',
-  },
-  editor: {
-    nameKey: 'danaAlkhaldi',
-    emailKey: 'danaEmail',
-    initials: 'DK',
-  },
-  support: {
-    nameKey: 'turkiAlamri',
-    emailKey: 'turkiEmail',
-    initials: 'TA',
-  },
-  analyst: {
-    nameKey: 'ranaAlbassam',
-    emailKey: 'ranaEmail',
-    initials: 'RB',
-  },
+/** API role (contracts/admin `AdminMe.role`) → the role key the UI uses. */
+export const API_ROLE = {
+  SUPER_ADMIN: 'superAdmin',
+  REVIEWER: 'reviewer',
+  EDITOR: 'editor',
+  SUPPORT: 'support',
+  ANALYST: 'analyst',
+} as const satisfies Record<string, Role>
+
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const letters = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts
+  return letters.map((part) => part[0]?.toUpperCase() ?? '').join('') || '?'
 }
 
 export const ROLES: readonly Role[] = [
@@ -115,7 +101,7 @@ export const ROLES: readonly Role[] = [
   'analyst',
 ]
 
-/** Where each role lands after sign-in or a demo role switch. */
+/** Where each role lands after sign-in. */
 export const ROLE_HOME: Record<Role, string> = {
   superAdmin: '/admin',
   reviewer: '/admin/my-queue',

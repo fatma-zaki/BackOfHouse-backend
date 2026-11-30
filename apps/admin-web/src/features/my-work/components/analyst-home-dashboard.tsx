@@ -33,7 +33,7 @@ export function AnalystHomeDashboard() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title={t('myWork.analyst.title', {
-          name: t(`team.admins.names.${user.nameKey}`),
+          name: user.name,
         })}
         description={t('myWork.analyst.description')}
         actions={

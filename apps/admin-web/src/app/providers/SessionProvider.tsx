@@ -1,76 +1,87 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
+import { getMe, logout } from '@/features/auth/api/auth.api'
 import {
-  useCallback,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
-import {
+  API_ROLE,
   can as roleCan,
-  isRole,
-  ROLE_USER,
-  ROLES,
+  initialsOf,
   type Access,
   type Permission,
-  type Role,
 } from '@/features/auth/lib/roles'
-import { SessionContext, useSession, type SessionContextValue } from './session'
-
-/** Demo role preference only — not a production auth token. */
-const ROLE_STORAGE_KEY = 'boh.role'
-
-function readStoredRole(): Role {
-  try {
-    if (typeof localStorage === 'undefined') return ROLES[0]
-    const fromUrl = new URLSearchParams(window.location.search).get('role')
-    if (isRole(fromUrl)) {
-      localStorage.setItem(ROLE_STORAGE_KEY, fromUrl)
-      return fromUrl
-    }
-    const stored = localStorage.getItem(ROLE_STORAGE_KEY)
-    return isRole(stored) ? stored : ROLES[0]
-  } catch {
-    return ROLES[0]
-  }
-}
-
-function persistRole(role: Role) {
-  try {
-    if (typeof localStorage === 'undefined') return
-    localStorage.setItem(ROLE_STORAGE_KEY, role)
-  } catch {
-    // Storage may be unavailable (private mode, quotas, policies).
-  }
-}
+import { authQueryKeys } from '@/features/auth/query-keys'
+import { onUnauthorized } from '@/lib/api-client'
+import {
+  SessionContext,
+  useSession,
+  type SessionContextValue,
+  type SessionState,
+} from './session'
 
 /**
- * Mock session for demo role switching and permission checks.
- * Swap for the real auth source when the API lands.
- * Not production security.
+ * The staff session from `GET /me`. The session itself is the httpOnly cookie the
+ * API set at sign-in; nothing is stored in the browser here.
  */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [role, setRoleState] = useState<Role>(() => readStoredRole())
+  const queryClient = useQueryClient()
+  const meQuery = useQuery({
+    queryKey: authQueryKeys.me,
+    queryFn: getMe,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
 
-  const setRole = useCallback((next: Role) => {
-    setRoleState(next)
-    persistRole(next)
-  }, [])
+  const dropSession = useCallback(() => {
+    queryClient.setQueryData(authQueryKeys.me, null)
+  }, [queryClient])
 
-  const value = useMemo<SessionContextValue>(
-    () => ({
+  // Any API call answering 401 means the session ended (idle timeout, sign-out elsewhere).
+  useEffect(() => {
+    onUnauthorized(dropSession)
+    return () => onUnauthorized(null)
+  }, [dropSession])
+
+  const signOut = useCallback(async () => {
+    try {
+      await logout()
+    } finally {
+      queryClient.clear()
+      dropSession()
+    }
+  }, [queryClient, dropSession])
+
+  const me = meQuery.data
+  const { refetch } = meQuery
+
+  const state = useMemo<SessionState>(() => {
+    if (meQuery.isPending) return { status: 'loading' }
+    if (meQuery.isError) return { status: 'error', retry: () => void refetch() }
+    if (!me) return { status: 'signedOut' }
+
+    const role = API_ROLE[me.role]
+    const permissions = new Set(me.permissions)
+    const session: SessionContextValue = {
       role,
-      user: ROLE_USER[role],
-      setRole,
-      can: (permission, level) => roleCan(role, permission, level),
-    }),
-    [role, setRole],
-  )
+      me,
+      user: {
+        id: me.id,
+        name: me.name,
+        email: me.email ?? '',
+        initials: initialsOf(me.name),
+      },
+      can: (permission: Permission, level?: Access) =>
+        roleCan(role, permission, level),
+      hasPermission: (key) => permissions.has(key),
+      signOut,
+    }
+    return { status: 'signedIn', session }
+  }, [meQuery.isPending, meQuery.isError, me, refetch, signOut])
 
   return (
-    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={state}>{children}</SessionContext.Provider>
   )
 }
 
-/** Renders children only when the current demo role has the permission. */
+/** Renders children only when the signed-in role has the permission. */
 export function Can({
   permission,
   level = 'full',

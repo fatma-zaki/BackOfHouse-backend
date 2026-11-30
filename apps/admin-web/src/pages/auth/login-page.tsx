@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { Navigate, useLocation } from 'react-router-dom'
+import { useSessionState } from '@/app/providers/session'
 import { LoginBrandingPanel } from '@/features/auth/components/login-branding-panel'
 import { LoginForm } from '@/features/auth/components/login-form'
+import { ROLE_HOME } from '@/features/auth/lib/roles'
 import { cn } from '@/lib/utils'
 
 function resolveActiveLanguage(language: string): 'en' | 'ar' {
@@ -12,6 +15,12 @@ export function LoginPage() {
   const activeLanguage = resolveActiveLanguage(
     i18n.resolvedLanguage ?? i18n.language,
   )
+  const session = useSessionState()
+  const from = (useLocation().state as { from?: string } | null)?.from
+
+  if (session.status === 'signedIn') {
+    return <Navigate to={from ?? ROLE_HOME[session.session.role]} replace />
+  }
 
   return (
     <div className="flex h-svh flex-col overflow-hidden bg-[#F7F7FF] lg:flex-row">
@@ -62,7 +71,7 @@ export function LoginPage() {
         </div>
 
         <div className="flex min-h-0 flex-1 items-center justify-center px-4 py-3 sm:px-6 lg:px-10 lg:py-4">
-          <LoginForm />
+          <LoginForm returnTo={from} />
         </div>
       </section>
     </div>

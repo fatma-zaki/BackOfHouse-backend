@@ -57,7 +57,7 @@ export function MyQueueDashboard() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title={t('myWork.queue.title', {
-          name: t(`team.admins.names.${user.nameKey}`),
+          name: user.name,
         })}
         description={t('myWork.queue.description')}
         actions={
