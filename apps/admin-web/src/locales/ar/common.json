@@ -2573,7 +2573,7 @@
     "actions": {
       "inviteTeammate": "دعوة عضو",
       "edit": "تعديل",
-      "previewInvite": "معاينة الدعوة"
+      "editName": "تعديل {{name}}"
     },
     "states": {
       "loading": "جاري تحميل الفريق…",
@@ -2581,11 +2581,6 @@
       "errorDescription": "حدث خطأ أثناء تحميل بيانات الفريق. يرجى المحاولة مرة أخرى.",
       "emptyAdmins": "لا يوجد مسؤولون بعد.",
       "emptyPermissions": "لا صلاحيات لعرضها."
-    },
-    "toasts": {
-      "inviteTeammate": "مسار الدعوة غير متصل بعد.",
-      "editAdmin": "تعديل {{name}} غير متصل بعد.",
-      "previewInvite": "معاينة الدعوة غير متصلة بعد."
     },
     "roles": {
       "superAdmin": "مشرف عام",
@@ -2604,40 +2599,20 @@
         "actions": "إجراءات"
       },
       "inviteSent": "أُرسلت الدعوة {{date}}",
-      "names": {
-        "noraAlQahtani": "نورة القحطاني",
-        "faisalAlanazi": "فيصل العنزي",
-        "hessaAlmarri": "حصة المري",
-        "yousefAlsaleh": "يوسف الصالح",
-        "danaAlkhaldi": "دانة الخالدي",
-        "turkiAlamri": "تركي العمري",
-        "ranaAlbassam": "رنا البسام"
-      },
-      "emails": {
-        "noraEmail": "admin@backofhouse.sa",
-        "faisalEmail": "faisal@backofhouse.sa",
-        "hessaEmail": "hessa@backofhouse.sa",
-        "yousefEmail": "yousef@backofhouse.sa",
-        "danaEmail": "dana@backofhouse.sa",
-        "turkiEmail": "turki@backofhouse.sa",
-        "ranaEmail": "rana@backofhouse.sa"
-      },
-      "dates": {
-        "sep26": "26 سبتمبر"
-      },
       "lastActive": {
         "none": "—",
         "now": "الآن",
         "h1": "قبل ساعة",
         "today": "اليوم",
         "yesterday": "أمس"
-      }
+      },
+      "disabled": "معطّل"
     },
     "permissions": {
       "title": "صلاحيات الأدوار",
       "subtitle": "تُطبّق التغييرات عند تسجيل الدخول التالي.",
       "tableLabel": "صلاحيات الأدوار",
-      "legend": "✓ مسموح · • عرض فقط. يسجّل الموظفون الدخول عبر Google Workspace؛ التحقق بخطوتين مطلوب.",
+      "legend": "✓ مسموح · • عرض فقط. تُحدَّد حسب الدور، ويتحقق الخادم من كل صلاحية.",
       "columns": {
         "permission": "الصلاحية"
       },
@@ -2659,6 +2634,41 @@
         "suspendAccounts": "إيقاف الحسابات",
         "manageTeamSettings": "إدارة الفريق والإعدادات"
       }
+    },
+    "invite": {
+      "title": "دعوة عضو للفريق",
+      "description": "يسجّل الدخول بهذا البريد، باستخدام Google أو كلمة مرور يعيّنها لاحقًا.",
+      "fields": {
+        "name": "الاسم الكامل",
+        "email": "البريد الإلكتروني للعمل"
+      },
+      "submit": "إرسال الدعوة",
+      "sending": "جارٍ الدعوة…",
+      "sent": "تمت دعوة {{name}}.",
+      "errors": {
+        "nameRequired": "أدخل الاسم.",
+        "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا."
+      }
+    },
+    "edit": {
+      "title": "تعديل {{name}}",
+      "roleNote": "تغيير الدور يسجّل خروجه من كل الأجهزة.",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم تحديث {{name}}.",
+      "disable": "إيقاف الوصول",
+      "disabled": "لم يعد بإمكان {{name}} تسجيل الدخول.",
+      "enable": "استعادة الوصول",
+      "enabled": "يمكن لـ {{name}} تسجيل الدخول مجددًا.",
+      "cancelInvite": "إلغاء الدعوة",
+      "inviteCancelled": "تم إلغاء دعوة {{name}}."
+    },
+    "errors": {
+      "alreadyExists": "يوجد حساب فريق بهذا البريد بالفعل.",
+      "emailDomain": "استخدم بريدًا على نطاق الشركة.",
+      "lastSuperAdmin": "يجب أن يبقى مشرف عام نشط واحد على الأقل.",
+      "forbidden": "ليست لديك صلاحية إدارة الفريق.",
+      "invalid": "راجع البيانات وحاول مرة أخرى.",
+      "generic": "تعذّر الحفظ. حاول مرة أخرى."
     }
   },
   "support": {
