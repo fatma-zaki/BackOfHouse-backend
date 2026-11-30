@@ -23,7 +23,9 @@ export function SettingsSectionPlaceholder({
         <CardTitle className="text-base font-bold">
           {t(`settings.nav.sections.${section}`)}
         </CardTitle>
-        <CardDescription>{t('settings.placeholder.description')}</CardDescription>
+        <CardDescription>
+          {t('settings.placeholder.description')}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground">

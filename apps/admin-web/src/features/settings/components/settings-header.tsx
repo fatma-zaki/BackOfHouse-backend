@@ -5,10 +5,16 @@ import { Button } from '@/components/ui/button'
 
 type SettingsHeaderProps = {
   dirty: boolean
-  onSave: () => void
+  saving?: boolean
+  /** Passed only with `settings.manage`. */
+  onSave?: () => void
 }
 
-export function SettingsHeader({ dirty, onSave }: SettingsHeaderProps) {
+export function SettingsHeader({
+  dirty,
+  saving = false,
+  onSave,
+}: SettingsHeaderProps) {
   const { t } = useTranslation()
 
   return (
@@ -18,15 +24,19 @@ export function SettingsHeader({ dirty, onSave }: SettingsHeaderProps) {
         dirty ? t('settings.descriptionDirty') : t('settings.description')
       }
       actions={
-        <Button
-          type="button"
-          className="h-9 rounded-full px-4 font-bold shadow-none"
-          disabled={!dirty}
-          onClick={onSave}
-        >
-          <Save data-icon="inline-start" aria-hidden="true" />
-          {t('settings.actions.saveChanges')}
-        </Button>
+        onSave ? (
+          <Button
+            type="button"
+            className="h-9 rounded-full px-4 font-bold shadow-none"
+            disabled={!dirty || saving}
+            onClick={onSave}
+          >
+            <Save data-icon="inline-start" aria-hidden="true" />
+            {saving
+              ? t('settings.actions.saving')
+              : t('settings.actions.saveChanges')}
+          </Button>
+        ) : null
       }
     />
   )

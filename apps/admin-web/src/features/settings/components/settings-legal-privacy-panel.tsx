@@ -41,7 +41,9 @@ export function SettingsLegalPrivacyPanel({
                 size="sm"
                 className="h-auto px-0 text-xs font-bold text-primary"
                 onClick={() =>
-                  toast.message(t('settings.toasts.editDocument', { doc: title }))
+                  toast.message(
+                    t('settings.toasts.editDocument', { doc: title }),
+                  )
                 }
               >
                 {t('settings.legal.edit')}

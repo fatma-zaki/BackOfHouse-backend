@@ -2311,7 +2311,8 @@
     "description": "قواعد المنصة والتصنيفات وإعدادات المراجعة.",
     "descriptionDirty": "لديك تغييرات غير محفوظة.",
     "actions": {
-      "saveChanges": "حفظ التغييرات"
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ…"
     },
     "nav": {
       "label": "الإعدادات",
@@ -2358,11 +2359,7 @@
         "friendJoins": "انضمام صديق وحضوره"
       },
       "limits": {
-        "locked": "مقفل",
-        "perEvent": "لكل فعالية",
-        "confirmedByCompany": "تؤكدها الشركة",
-        "once": "مرة واحدة",
-        "maxTenPerMonth": "حد 10 شهريًا"
+        "locked": "مقفل"
       },
       "toggleActivity": "تبديل {{activity}}",
       "pointsFor": "النقاط: {{activity}}"
@@ -2377,30 +2374,8 @@
         "crafts": "التخصصات",
         "cities": "المدن"
       },
-      "items": {
-        "listingTypes": {
-          "job": "وظيفة",
-          "coOp": "تدريب تعاوني",
-          "project": "مشروع",
-          "volunteering": "تطوع",
-          "supplierRequest": "طلب توريد"
-        },
-        "crafts": {
-          "stage": "المسرح",
-          "lighting": "الإضاءة",
-          "av": "الصوتيات",
-          "rigging": "التعليق",
-          "hospitality": "الضيافة",
-          "production": "الإنتاج"
-        },
-        "cities": {
-          "riyadh": "الرياض",
-          "jeddah": "جدة",
-          "dammam": "الدمام",
-          "alUla": "العلا",
-          "abha": "أبها"
-        }
-      }
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية"
     },
     "reviewSafety": {
       "title": "المراجعة والأمان",
@@ -2487,6 +2462,13 @@
     "toasts": {
       "saved": "حُفظت الإعدادات",
       "editDocument": "جارٍ فتح المحرر لـ {{doc}}…"
+    },
+    "localOnly": "لا يُحفظ بعد: لا يوجد إعداد لهذا القسم على الخادم. تبقى التغييرات حتى تعيد تحميل الصفحة.",
+    "errors": {
+      "invalid": "بعض القيم غير مسموحة. راجع الإعدادات وحاول مرة أخرى.",
+      "ruleLocked": "قاعدة النقاط هذه ثابتة ولا يمكن تغييرها.",
+      "forbidden": "ليست لديك صلاحية تغيير الإعدادات.",
+      "generic": "تعذّر حفظ كل التغييرات. تعرض الصفحة الآن ما تم حفظه."
     }
   },
   "audit": {

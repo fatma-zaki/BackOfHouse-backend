@@ -2311,7 +2311,8 @@
     "description": "Platform rules, categories and review settings.",
     "descriptionDirty": "You have unsaved changes.",
     "actions": {
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "saving": "Saving…"
     },
     "nav": {
       "label": "Settings",
@@ -2358,11 +2359,7 @@
         "friendJoins": "Friend joins and attends"
       },
       "limits": {
-        "locked": "Locked",
-        "perEvent": "Per event",
-        "confirmedByCompany": "Confirmed by the company",
-        "once": "Once",
-        "maxTenPerMonth": "Max 10 a month"
+        "locked": "Locked"
       },
       "toggleActivity": "Toggle {{activity}}",
       "pointsFor": "Points: {{activity}}"
@@ -2377,30 +2374,8 @@
         "crafts": "Crafts",
         "cities": "Cities"
       },
-      "items": {
-        "listingTypes": {
-          "job": "Job",
-          "coOp": "Co-op",
-          "project": "Project",
-          "volunteering": "Volunteering",
-          "supplierRequest": "Supplier request"
-        },
-        "crafts": {
-          "stage": "Stage",
-          "lighting": "Lighting",
-          "av": "AV",
-          "rigging": "Rigging",
-          "hospitality": "Hospitality",
-          "production": "Production"
-        },
-        "cities": {
-          "riyadh": "Riyadh",
-          "jeddah": "Jeddah",
-          "dammam": "Dammam",
-          "alUla": "AlUla",
-          "abha": "Abha"
-        }
-      }
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic"
     },
     "reviewSafety": {
       "title": "Review & safety",
@@ -2487,6 +2462,13 @@
     "toasts": {
       "saved": "Settings saved",
       "editDocument": "Opening the editor for {{doc}}…"
+    },
+    "localOnly": "Not saved yet: this section has no server setting. Changes here last until you reload.",
+    "errors": {
+      "invalid": "Some values aren’t allowed. Check the highlighted settings and try again.",
+      "ruleLocked": "That points rule is fixed and can’t be changed.",
+      "forbidden": "You don’t have permission to change settings.",
+      "generic": "Couldn’t save all changes. The page now shows what was saved."
     }
   },
   "audit": {

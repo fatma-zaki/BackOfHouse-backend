@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { TableSkeleton } from '@/components/shared/table-skeleton'
 import {
   Card,
   CardContent,
@@ -15,7 +14,8 @@ import type { PointsRuleRow } from '@/features/settings/types/settings.types'
 type SettingsPointsRulesCardProps = {
   id?: string
   rows: readonly PointsRuleRow[]
-  isLoading?: boolean
+  /** Without `settings.manage`. */
+  readOnly?: boolean
   onPointsChange: (id: string, points: string) => void
   onToggle: (id: string, enabled: boolean) => void
 }
@@ -23,7 +23,7 @@ type SettingsPointsRulesCardProps = {
 export function SettingsPointsRulesCard({
   id,
   rows,
-  isLoading = false,
+  readOnly = false,
   onPointsChange,
   onToggle,
 }: SettingsPointsRulesCardProps) {
@@ -41,16 +41,7 @@ export function SettingsPointsRulesCard({
       </CardHeader>
 
       <CardContent className="px-0 pb-0">
-        {isLoading ? (
-          <div className="px-0 py-2 pb-4">
-            <TableSkeleton
-              rows={6}
-              columns={4}
-              dense
-              label={t('settings.states.loading')}
-            />
-          </div>
-        ) : (
+        {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] border-collapse text-sm">
               <thead>
@@ -92,7 +83,7 @@ export function SettingsPointsRulesCard({
                         {activity}
                       </td>
                       <td className="px-4 py-3.5 text-end">
-                        {row.locked ? (
+                        {row.locked || readOnly ? (
                           <span className="font-bold tabular-nums text-muted-foreground">
                             {row.points}
                           </span>
@@ -120,18 +111,17 @@ export function SettingsPointsRulesCard({
                           </StatusBadge>
                         ) : (
                           <span className="text-muted-foreground">
-                            {t(`settings.pointsRules.limits.${row.limitKey}`)}
+                            {row.limitNote ?? '—'}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-end">
                         <Switch
                           checked={row.enabled}
-                          disabled={row.locked}
-                          aria-label={t(
-                            'settings.pointsRules.toggleActivity',
-                            { activity },
-                          )}
+                          disabled={row.locked || readOnly}
+                          aria-label={t('settings.pointsRules.toggleActivity', {
+                            activity,
+                          })}
                           onCheckedChange={(checked) =>
                             onToggle(row.id, checked)
                           }
@@ -143,7 +133,7 @@ export function SettingsPointsRulesCard({
               </tbody>
             </table>
           </div>
-        )}
+        }
       </CardContent>
     </Card>
   )

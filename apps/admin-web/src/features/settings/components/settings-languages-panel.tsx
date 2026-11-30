@@ -53,7 +53,10 @@ export function SettingsLanguagesPanel({
             }
           }}
         >
-          <SelectTrigger id="settings-default-language" className="w-full max-w-xs">
+          <SelectTrigger
+            id="settings-default-language"
+            className="w-full max-w-xs"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
