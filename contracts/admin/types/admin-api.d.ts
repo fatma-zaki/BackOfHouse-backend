@@ -300,6 +300,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with email and password
+         * @description Alternative to Google Workspace sign-in for staff accounts that have a password (set with `PUT /me/password`, or for the first Super admin with `SEED_SUPER_ADMIN_PASSWORD`). Sets the same two cookies as the Google callback and activates an `INVITED` account. Every refusal (unknown email, no password set, wrong password, disabled account) answers 401 `INVALID_CREDENTIALS` after the same hashing work. JSON only, which blocks sign-in CSRF from HTML forms. 10 requests a minute per IP. Audited as `admin.sign_in` or `admin.sign_in_denied`.
+         */
+        post: operations["postAdminAuthPasswordLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/oidc/callback": {
         parameters: {
             query?: never;
@@ -953,6 +973,26 @@ export interface paths {
          */
         get: operations["getAdminMe"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or change my password
+         * @description Sets the signed-in staff member's password for email and password sign-in, or changes it. `current_password` is required once a password is set (422 `errors.current_password`). The new password has 12 to 128 characters and is not the email. Ends the caller's other sessions. 10 requests a minute per IP. Audited as `admin.password_set` or `admin.password_changed`.
+         */
+        put: operations["putAdminMePassword"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2880,6 +2920,8 @@ export interface components {
             locale?: "en" | "ar";
             /** @enum {string} */
             theme?: "LIGHT" | "DARK";
+            /** @description Whether email and password sign-in is set up (`PUT /me/password`) */
+            has_password?: boolean;
         };
         AdminUser: {
             /** Format: uuid */
@@ -2892,6 +2934,16 @@ export interface components {
             status: "INVITED" | "ACTIVE" | "DISABLED";
             last_active_at?: string | null;
             invited_at?: string | null;
+        };
+        StaffPasswordLogin: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        StaffPasswordChange: {
+            /** @description Required when the account already has a password */
+            current_password?: string;
+            new_password: string;
         };
         InviteRequest: {
             name: string;
@@ -3885,6 +3937,47 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    postAdminAuthPasswordLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPasswordLogin"];
+            };
+        };
+        responses: {
+            /** @description Signed in; `__Host-boh_admin` and `__Host-boh_csrf` cookies set */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `INVALID_CREDENTIALS` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     getAdminAuthOidcCallback: {
@@ -5068,6 +5161,40 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    putAdminMePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Password saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     getAdminModerationCases: {

@@ -31,3 +31,16 @@ export function signInUrl(returnTo: string): string {
   const query = new URLSearchParams({ return_to: returnTo })
   return `${ADMIN_API_BASE_URL}/auth/oidc/start?${query}`
 }
+
+export type PasswordLoginBody = AdminSchema<'StaffPasswordLogin'>
+export type PasswordChangeBody = AdminSchema<'StaffPasswordChange'>
+
+/** Email and password sign-in. On success the API sets the session cookies (204). */
+export async function passwordLogin(body: PasswordLoginBody): Promise<void> {
+  await adminApi.post('/auth/password/login', body)
+}
+
+/** Sets or changes the signed-in staff member's password. Ends their other sessions. */
+export async function changePassword(body: PasswordChangeBody): Promise<void> {
+  await adminApi.put('/me/password', body)
+}

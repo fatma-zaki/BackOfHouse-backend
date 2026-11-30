@@ -44,6 +44,7 @@ export interface AdminMeView {
   role: StaffRole;
   permissions: PermissionKey[];
   home: string;
+  has_password: boolean;
 }
 
 /** contracts/admin `RolePermissions`. */
@@ -144,6 +145,7 @@ export class TeamService {
       role,
       permissions: permissionsForRole(role),
       home: STAFF_HOME[role],
+      has_password: staff.passwordHash !== null,
     };
   }
 

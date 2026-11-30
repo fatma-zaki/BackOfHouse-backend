@@ -943,7 +943,24 @@
     },
     "google": "Sign in with Google",
     "redirecting": "Opening Google…",
-    "workspaceNote": "Use your Back of House Google Workspace account. Your account must be invited by a Super admin first."
+    "workspaceNote": "No password yet? Sign in with Google once, then set one from your account menu.",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "or": "or",
+    "fields": {
+      "email": "Work email",
+      "emailPlaceholder": "name@backofhouse.sa",
+      "password": "Password"
+    },
+    "errors": {
+      "emailRequired": "Work email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "invalidCredentials": "Wrong email or password.",
+      "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+      "network": "Can’t reach the server. Check your connection.",
+      "generic": "Couldn’t sign in. Try again."
+    }
   },
   "supplierRequests": {
     "title": "Supplier requests",
@@ -3277,5 +3294,27 @@
       "description": "We couldn’t check your session. Check your connection and try again."
     },
     "signOutFailed": "Couldn’t sign out. Try again."
+  },
+  "password": {
+    "setTitle": "Set a password",
+    "changeTitle": "Change password",
+    "description": "Use at least 12 characters. Your other signed-in devices will be signed out.",
+    "saving": "Saving…",
+    "set": "Password set. You can now sign in with your email.",
+    "changed": "Password changed.",
+    "fields": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password"
+    },
+    "errors": {
+      "currentRequired": "Enter your current password.",
+      "currentIncorrect": "Current password is incorrect.",
+      "tooShort": "Use at least 12 characters.",
+      "tooLong": "Use 128 characters or fewer.",
+      "mismatch": "Passwords don’t match.",
+      "notEmail": "Don’t use your email as your password.",
+      "generic": "Couldn’t save the password. Try again."
+    }
   }
 }
