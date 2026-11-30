@@ -964,6 +964,44 @@ paths:
       description: >-
         Deletes the server-side session and clears both cookies (`__Host-boh_admin`, `__Host-boh_csrf`). Needs the
         `X-CSRF-Token` header. Audited as `admin.sign_out`.
+  /auth/password/login:
+    post:
+      tags:
+        - Admin auth
+      summary: Sign in with email and password
+      operationId: postAdminAuthPasswordLogin
+      description: >-
+        Alternative to Google Workspace sign-in for staff accounts that have a password (set with `PUT /me/password`,
+        or for the first Super admin with `SEED_SUPER_ADMIN_PASSWORD`). Sets the same two cookies as the Google
+        callback and activates an `INVITED` account. Every refusal (unknown email, no password set, wrong password,
+        disabled account) answers 401 `INVALID_CREDENTIALS` after the same hashing work. JSON only, which blocks
+        sign-in CSRF from HTML forms. 10 requests a minute per IP. Audited as `admin.sign_in` or
+        `admin.sign_in_denied`.
+      x-phase: '2'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffPasswordLogin'
+      responses:
+        '204':
+          description: Signed in; `__Host-boh_admin` and `__Host-boh_csrf` cookies set
+        '401':
+          description: '`INVALID_CREDENTIALS`'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /auth/oidc/callback:
     get:
       tags:
@@ -2793,6 +2831,42 @@ paths:
           $ref: '#/components/responses/Unauthorized'
       security:
         - adminSession: []
+  /me/password:
+    put:
+      tags:
+        - Admin auth
+      summary: Set or change my password
+      operationId: putAdminMePassword
+      description: >-
+        Sets the signed-in staff member's password for email and password sign-in, or changes it. `current_password`
+        is required once a password is set (422 `errors.current_password`). The new password has 12 to 128 characters
+        and is not the email. Ends the caller's other sessions. 10 requests a minute per IP. Audited as
+        `admin.password_set` or `admin.password_changed`.
+      x-phase: '2'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffPasswordChange'
+      responses:
+        '204':
+          description: Password saved
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - adminSession: []
+          csrfToken: []
   /moderation/cases:
     get:
       tags:
@@ -7880,6 +7954,9 @@ components:
           enum:
             - LIGHT
             - DARK
+        has_password:
+          type: boolean
+          description: Whether email and password sign-in is set up (`PUT /me/password`)
       required:
         - id
         - name
@@ -7926,6 +8003,35 @@ components:
         - email
         - role
         - status
+    StaffPasswordLogin:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    StaffPasswordChange:
+      type: object
+      additionalProperties: false
+      required:
+        - new_password
+      properties:
+        current_password:
+          type: string
+          maxLength: 128
+          description: Required when the account already has a password
+        new_password:
+          type: string
+          minLength: 12
+          maxLength: 128
     InviteRequest:
       type: object
       properties:

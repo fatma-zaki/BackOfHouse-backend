@@ -1,28 +1,37 @@
-import { Controller, Get, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
+import { ApiBody, ApiCookieAuth, ApiNoContentResponse, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import type { StaffActor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
-import { UnauthenticatedError } from '../../../common/errors';
+import { UnauthenticatedError, ValidationFailedError } from '../../../common/errors';
 import { AppConfig } from '../../../config/app.config';
-import { ADMIN_CSRF_COOKIE, ADMIN_SESSION_COOKIE, StaffSignInService } from '../../../modules/access';
+import {
+  ADMIN_CSRF_COOKIE,
+  ADMIN_SESSION_COOKIE,
+  NewSession,
+  StaffPasswordService,
+  StaffSignInService,
+} from '../../../modules/access';
 import { ADMIN_SESSION_ID } from './staff-session.resolver';
 
 /** 20 requests a minute per IP on the sign-in routes (ADR-032). */
 const SIGN_IN_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
+/** Password guesses: 10 a minute per IP. */
+const PASSWORD_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 
 /**
- * Staff sign-in with Google Workspace (contracts/admin: /auth/oidc/start,
- * /auth/oidc/callback, /auth/logout). The callback sets two `__Host-` cookies:
- * the httpOnly session and the CSRF token the admin web app echoes in X-CSRF-Token.
+ * Staff sign-in with Google Workspace or email and password (contracts/admin:
+ * /auth/oidc/start, /auth/oidc/callback, /auth/password/login, /auth/logout). Signing in sets two `__Host-` cookies: the httpOnly session and the
+ * CSRF token the admin web app echoes in X-CSRF-Token.
  */
 @ApiTags('Admin auth')
 @Controller('auth')
 export class AdminAuthController {
   constructor(
     private readonly signIn: StaffSignInService,
+    private readonly passwords: StaffPasswordService,
     private readonly config: AppConfig,
   ) {}
 
@@ -51,10 +60,30 @@ export class AdminAuthController {
       throw new UnauthenticatedError('Sign-in expired or invalid; start again');
     }
     const result = await this.signIn.complete({ code, state, ipAddress: req.ip, userAgent: req.headers['user-agent'] });
-    const maxAge = result.expiresAt.getTime() - Date.now();
-    res.cookie(ADMIN_SESSION_COOKIE, result.token, { ...this.cookieOptions(maxAge), httpOnly: true });
-    res.cookie(ADMIN_CSRF_COOKIE, result.csrfToken, { ...this.cookieOptions(maxAge), httpOnly: false });
+    this.setSessionCookies(res, result);
     res.redirect(302, `${this.config.staffAuth.adminWebUrl ?? ''}${result.returnTo}`);
+  }
+
+  /**
+   * Email and password sign-in. JSON only: an HTML form cannot send it cross-site,
+   * which blocks login CSRF (signing a victim into another account).
+   */
+  @Public()
+  @Throttle(PASSWORD_THROTTLE)
+  @Post('password/login')
+  @HttpCode(204)
+  @ApiBody({ schema: { type: 'object', description: 'StaffPasswordLogin (contracts/admin/openapi.yaml)' } })
+  @ApiNoContentResponse({ description: 'Signed in; session cookies set' })
+  async passwordLogin(
+    @Body() body: unknown,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    if (!req.is('application/json')) {
+      throw new ValidationFailedError({ '(body)': ['send application/json'] });
+    }
+    const result = await this.passwords.signIn(body, { ipAddress: req.ip, userAgent: req.headers['user-agent'] });
+    this.setSessionCookies(res, result);
   }
 
   @Post('logout')
@@ -70,6 +99,12 @@ export class AdminAuthController {
     await this.signIn.signOut(actor, sessionId);
     res.clearCookie(ADMIN_SESSION_COOKIE, this.cookieOptions());
     res.clearCookie(ADMIN_CSRF_COOKIE, this.cookieOptions());
+  }
+
+  private setSessionCookies(res: Response, session: NewSession): void {
+    const maxAge = session.expiresAt.getTime() - Date.now();
+    res.cookie(ADMIN_SESSION_COOKIE, session.token, { ...this.cookieOptions(maxAge), httpOnly: true });
+    res.cookie(ADMIN_CSRF_COOKIE, session.csrfToken, { ...this.cookieOptions(maxAge), httpOnly: false });
   }
 
   /** `__Host-` cookies: Secure, Path=/, no Domain. SameSite=Strict blocks cross-site sends. */

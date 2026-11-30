@@ -1,4 +1,4 @@
-import { MockAuthRouteGuard } from '@/features/auth/components/mock-auth-route-guard'
+import { AuthGuard, HomeRedirect } from '@/features/auth/components/auth-guard'
 import { AdminLayout } from '@/layouts/admin/AdminLayout'
 import { AnalyticsPage } from '@/pages/admin/analytics/analytics-page'
 import { ApplicationsPage } from '@/pages/admin/applications/applications-page'
@@ -25,12 +25,12 @@ import { TeamPage } from '@/pages/admin/team/team-page'
 import { RewardsPage } from '@/pages/admin/rewards/rewards-page'
 import { VerificationPage } from '@/pages/admin/verification/verification-page'
 import { LoginPage } from '@/pages/auth/login-page'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to="/admin" replace />,
+    element: <HomeRedirect />,
   },
   {
     path: '/login',
@@ -39,9 +39,9 @@ export const router = createBrowserRouter([
   {
     path: '/admin',
     element: (
-      <MockAuthRouteGuard>
+      <AuthGuard>
         <AdminLayout />
-      </MockAuthRouteGuard>
+      </AuthGuard>
     ),
     children: [
       {

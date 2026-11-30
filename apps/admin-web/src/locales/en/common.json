@@ -99,10 +99,6 @@
     "notificationsEmpty": "You’re all caught up.",
     "markAllAsRead": "Mark all as read",
     "userMenu": "Account menu",
-    "userInitials": "NQ",
-    "userName": "Nora Al-Qahtani",
-    "userRole": "Super admin",
-    "switchRoleDemo": "Switch role (demo)",
     "signOut": "Sign out",
     "notices": {
       "listingReview": "Saudi Events Group submitted “Stage Manager” for review",
@@ -933,19 +929,7 @@
   "login": {
     "title": "Admin sign in",
     "subtitle": "Only invited Back of House team members can sign in.",
-    "submit": "Sign in",
-    "submitting": "Signing in…",
-    "forgotPassword": "Forgot password?",
-    "forgotPasswordToast": "If {{email}} is on the team, a reset link is on its way.",
     "auditNote": "Sign-ins are recorded in the audit log. You’ll be signed out after 30 minutes without activity.",
-    "fields": {
-      "email": "Work email",
-      "emailPlaceholder": "admin@backofhouse.sa",
-      "password": "Password",
-      "otp": "Two-step code",
-      "otpHint": "From your authenticator app.",
-      "otpDigit": "Two-step code digit {{n}}"
-    },
     "language": {
       "label": "Language",
       "en": "English",
@@ -957,15 +941,25 @@
       "headline": "The back-office for\nSaudi Arabia’s events\ncommunity.",
       "supporting": "Review listings, verify companies, keep the community\nsafe and export the numbers that matter."
     },
+    "google": "Sign in with Google",
+    "redirecting": "Opening Google…",
+    "workspaceNote": "No password yet? Sign in with Google once, then set one from your account menu.",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "or": "or",
+    "fields": {
+      "email": "Work email",
+      "emailPlaceholder": "name@backofhouse.sa",
+      "password": "Password"
+    },
     "errors": {
       "emailRequired": "Work email is required.",
-      "emailInvalid": "Enter a valid work email address.",
-      "emailDomain": "Use your @backofhouse.sa work email.",
+      "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Password is required.",
-      "passwordMin": "Password must be at least 8 characters.",
-      "otpRequired": "Enter the 6-digit code from your authenticator app.",
-      "otpInvalid": "Enter the 6-digit code from your authenticator app.",
-      "mockDisabled": "Demo sign-in is not enabled. Set VITE_MOCK_AUTH_ENABLED=true for local development only."
+      "invalidCredentials": "Wrong email or password.",
+      "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+      "network": "Can’t reach the server. Check your connection.",
+      "generic": "Couldn’t sign in. Try again."
     }
   },
   "supplierRequests": {
@@ -3291,6 +3285,36 @@
           "piiWithSuperAdmin": "Email and phone numbers stay with Super admins"
         }
       }
+    }
+  },
+  "auth": {
+    "checkingSession": "Checking your session…",
+    "sessionError": {
+      "title": "Can’t reach the server",
+      "description": "We couldn’t check your session. Check your connection and try again."
+    },
+    "signOutFailed": "Couldn’t sign out. Try again."
+  },
+  "password": {
+    "setTitle": "Set a password",
+    "changeTitle": "Change password",
+    "description": "Use at least 12 characters. Your other signed-in devices will be signed out.",
+    "saving": "Saving…",
+    "set": "Password set. You can now sign in with your email.",
+    "changed": "Password changed.",
+    "fields": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password"
+    },
+    "errors": {
+      "currentRequired": "Enter your current password.",
+      "currentIncorrect": "Current password is incorrect.",
+      "tooShort": "Use at least 12 characters.",
+      "tooLong": "Use 128 characters or fewer.",
+      "mismatch": "Passwords don’t match.",
+      "notEmail": "Don’t use your email as your password.",
+      "generic": "Couldn’t save the password. Try again."
     }
   }
 }

@@ -18,7 +18,8 @@ const TOUCH_INTERVAL_MS = 60_000;
 /** Ended sessions are kept this long for investigations, then purged. */
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type RevokeReason = 'SIGN_OUT' | 'IDLE' | 'EXPIRED' | 'ROLE_CHANGED' | 'DISABLED' | 'STAFF_NOT_ACTIVE';
+export type RevokeReason =
+  'SIGN_OUT' | 'IDLE' | 'EXPIRED' | 'ROLE_CHANGED' | 'DISABLED' | 'STAFF_NOT_ACTIVE' | 'PASSWORD_CHANGED';
 
 export interface NewSession {
   id: string;

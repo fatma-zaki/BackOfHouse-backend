@@ -4,6 +4,7 @@ import { enUS as dateFnsEnUS } from 'date-fns/locale/en-US'
 import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSession } from '@/app/providers/session'
 import {
   DateRangePicker,
   type DateRange,
@@ -27,12 +28,8 @@ function resolveGreetingDaypart(date: Date): GreetingDaypart {
   return 'night'
 }
 
-/**
- * Demo display name source:
- * Mock auth only stores email (no displayName). Reuse `header.userName`.
- * First token matches the Overview reference (“Nora”).
- */
-function resolveDemoDisplayName(fullName: string): string {
+/** First name of the signed-in staff member, as in the Overview reference (“Nora”). */
+function firstName(fullName: string): string {
   const trimmed = fullName.trim()
   if (!trimmed) return fullName
   return trimmed.split(/\s+/)[0] ?? trimmed
@@ -67,10 +64,11 @@ export function OverviewHeader({ range, onRangeChange }: OverviewHeaderProps) {
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? false
   const dateFnsLocale = isArabic ? dateFnsAr : dateFnsEnUS
 
+  const { user } = useSession()
+
   const greeting = useMemo(() => {
-    const displayName = resolveDemoDisplayName(t('header.userName'))
-    return t(`overview.greeting.${daypart}`, { name: displayName })
-  }, [daypart, t])
+    return t(`overview.greeting.${daypart}`, { name: firstName(user.name) })
+  }, [daypart, t, user.name])
 
   const pickerValue: DateRange = {
     from: range.from,

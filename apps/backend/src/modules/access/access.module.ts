@@ -9,6 +9,7 @@ import {
   NotConfiguredStaffIdentityProvider,
   STAFF_IDENTITY_PROVIDER,
 } from './infrastructure/staff-identity-provider';
+import { StaffPasswordService } from './services/staff-password.service';
 import { StaffSessionsService } from './services/staff-sessions.service';
 import { StaffSignInService } from './services/staff-sign-in.service';
 import { TeamService } from './services/team.service';
@@ -17,7 +18,7 @@ import { TeamService } from './services/team.service';
 const ADMIN_AUTH_PURGE_CRON = '40 * * * *';
 
 /**
- * Access, staff side (ADR-032): staff accounts, Google Workspace sign-in, admin
+ * Access, staff side (ADR-032): staff accounts, Google Workspace and password sign-in, admin
  * sessions, the team, and the permission matrix. Layer L1: depends on audit and
  * settings. The member side (Supabase Auth) arrives with identity.
  */
@@ -26,6 +27,7 @@ const ADMIN_AUTH_PURGE_CRON = '40 * * * *';
   providers: [
     StaffSessionsService,
     StaffSignInService,
+    StaffPasswordService,
     TeamService,
     {
       provide: STAFF_IDENTITY_PROVIDER,
@@ -38,7 +40,7 @@ const ADMIN_AUTH_PURGE_CRON = '40 * * * *';
       },
     },
   ],
-  exports: [StaffSessionsService, StaffSignInService, TeamService],
+  exports: [StaffSessionsService, StaffSignInService, StaffPasswordService, TeamService],
 })
 export class AccessModule implements OnModuleInit {
   private readonly logger = new Logger(AccessModule.name);

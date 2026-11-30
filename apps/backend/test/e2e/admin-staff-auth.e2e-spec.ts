@@ -6,6 +6,7 @@ import { AppModule } from '../../src/app.module';
 import { AppConfig } from '../../src/config/app.config';
 import { configureHttpApp } from '../../src/http-app';
 import { CLOCK } from '../../src/common/clock/clock';
+import { hashPassword } from '../../src/common/crypto/password';
 import { STAFF_IDENTITY_PROVIDER } from '../../src/modules/access';
 import { applyTestEnv, connectAdmin, resetDatabase } from '../support/database';
 import { FakeClock, FakeStaffIdp } from '../support/fake-staff-idp';
@@ -262,6 +263,130 @@ describe('Staff sign-in with Google Workspace and admin sessions (e2e, ADR-032)'
       expect((await http().get('/api/app/v1/meta/app-version?platform=IOS').set('Cookie', session.cookie)).status).toBe(
         200,
       );
+    });
+  });
+
+  describe('email and password sign-in', () => {
+    const PASSWORD = 'a long staff passphrase';
+    const NEW_PASSWORD = 'another long passphrase';
+    const withPassword = async (email: string, role = 'SUPER_ADMIN', status = 'ACTIVE'): Promise<string> => {
+      const id = await staff(email, role, status);
+      await admin.query(`UPDATE app.staff_accounts SET password_hash = $2 WHERE id = $1`, [
+        id,
+        await hashPassword(PASSWORD),
+      ]);
+      return id;
+    };
+    const login = (body: object) =>
+      http().post('/api/admin/v1/auth/password/login').set('X-Forwarded-For', clientIp).send(body);
+    const cookiesOf = (response: { headers: Record<string, unknown> }) => {
+      const setCookie = response.headers['set-cookie'] as string[];
+      const value = (name: string) => setCookie.find((c) => c.startsWith(`${name}=`))!.split(';')[0];
+      return {
+        setCookie,
+        cookie: `${value('__Host-boh_admin')}; ${value('__Host-boh_csrf')}`,
+        csrf: value('__Host-boh_csrf').split('=')[1],
+      };
+    };
+
+    it('signs in, sets the same hardened cookies and activates an invited account', async () => {
+      await withPassword(`owner@${DOMAIN}`, 'SUPER_ADMIN', 'INVITED');
+      const response = await login({ email: ` Owner@${DOMAIN} `, password: PASSWORD });
+      expect(response.status).toBe(204);
+      const session = cookiesOf(response);
+      const sessionCookie = session.setCookie.find((c) => c.startsWith('__Host-boh_admin='))!;
+      expect(sessionCookie).toMatch(/HttpOnly/i);
+      expect(sessionCookie).toMatch(/Secure/i);
+      expect(sessionCookie).toMatch(/SameSite=Strict/i);
+
+      const me = await http().get('/api/admin/v1/me').set('Cookie', session.cookie);
+      expect(me.status).toBe(200);
+      expect(me.body.data).toMatchObject({ email: `owner@${DOMAIN}`, has_password: true });
+      expect((await admin.query(`SELECT status FROM app.staff_accounts`)).rows).toEqual([{ status: 'ACTIVE' }]);
+      expect(await auditActions()).toEqual(['admin.sign_in']);
+    });
+
+    it.each([
+      ['a wrong password', `owner@${DOMAIN}`, 'not the passphrase'],
+      ['an unknown email', `nobody@${DOMAIN}`, PASSWORD],
+      ['an account without a password', `google-only@${DOMAIN}`, PASSWORD],
+      ['a disabled account', `gone@${DOMAIN}`, PASSWORD],
+    ])('answers 401 INVALID_CREDENTIALS for %s, with no cookies', async (_label, email, password) => {
+      await withPassword(`owner@${DOMAIN}`);
+      await staff(`google-only@${DOMAIN}`);
+      await withPassword(`gone@${DOMAIN}`, 'REVIEWER', 'DISABLED');
+      const response = await login({ email, password });
+      expect(response.status).toBe(401);
+      expect(response.body.code).toBe('INVALID_CREDENTIALS');
+      expect(response.headers['set-cookie']).toBeUndefined();
+    });
+
+    it('takes JSON only (no form posts) and a strict body', async () => {
+      await withPassword(`owner@${DOMAIN}`);
+      const form = await http()
+        .post('/api/admin/v1/auth/password/login')
+        .set('X-Forwarded-For', clientIp)
+        .type('form')
+        .send({ email: `owner@${DOMAIN}`, password: PASSWORD });
+      expect(form.status).not.toBe(204);
+      expect(form.headers['set-cookie']).toBeUndefined();
+
+      expect((await login({ email: `owner@${DOMAIN}`, password: PASSWORD, role: 'SUPER_ADMIN' })).status).toBe(422);
+      expect((await login({ email: 'not-an-email', password: PASSWORD })).status).toBe(422);
+    });
+
+    it('limits password attempts to 10 a minute per IP (429)', async () => {
+      const statuses: number[] = [];
+      for (let i = 0; i < 11; i += 1) {
+        statuses.push((await login({ email: `x@${DOMAIN}`, password: 'wrong password' })).status);
+      }
+      expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
+      expect(statuses[10]).toBe(429);
+    });
+
+    it('sets a password after Google sign-in, then needs the current one to change it', async () => {
+      await staff(`owner@${DOMAIN}`);
+      const session = await signedIn(`owner@${DOMAIN}`);
+      const put = (body: object) =>
+        http()
+          .put('/api/admin/v1/me/password')
+          .set('Cookie', session.cookie)
+          .set('X-CSRF-Token', session.csrf)
+          .send(body);
+
+      expect((await put({ new_password: 'too short' })).status).toBe(422);
+      expect((await put({ new_password: PASSWORD })).status).toBe(204);
+      expect((await http().get('/api/admin/v1/me').set('Cookie', session.cookie)).body.data.has_password).toBe(true);
+
+      const missing = await put({ new_password: NEW_PASSWORD });
+      expect(missing.status).toBe(422);
+      expect(missing.body.errors).toEqual({ current_password: ['is required'] });
+      const wrong = await put({ current_password: 'nope', new_password: NEW_PASSWORD });
+      expect(wrong.body.errors).toEqual({ current_password: ['is incorrect'] });
+      expect((await put({ current_password: PASSWORD, new_password: NEW_PASSWORD })).status).toBe(204);
+
+      expect((await login({ email: `owner@${DOMAIN}`, password: PASSWORD })).status).toBe(401);
+      expect((await login({ email: `owner@${DOMAIN}`, password: NEW_PASSWORD })).status).toBe(204);
+      expect(await auditActions()).toEqual(expect.arrayContaining(['admin.password_set', 'admin.password_changed']));
+    });
+
+    it('ends the other sessions when the password changes, and needs the CSRF token', async () => {
+      await withPassword(`owner@${DOMAIN}`);
+      const first = cookiesOf(await login({ email: `owner@${DOMAIN}`, password: PASSWORD }));
+      const second = cookiesOf(await login({ email: `owner@${DOMAIN}`, password: PASSWORD }));
+      const body = { current_password: PASSWORD, new_password: NEW_PASSWORD };
+
+      const noCsrf = await http().put('/api/admin/v1/me/password').set('Cookie', first.cookie).send(body);
+      expect(noCsrf.body.code).toBe('CSRF_TOKEN_INVALID');
+
+      const changed = await http()
+        .put('/api/admin/v1/me/password')
+        .set('Cookie', first.cookie)
+        .set('X-CSRF-Token', first.csrf)
+        .send(body);
+      expect(changed.status).toBe(204);
+      expect((await http().get('/api/admin/v1/me').set('Cookie', first.cookie)).status).toBe(200);
+      expect((await http().get('/api/admin/v1/me').set('Cookie', second.cookie)).status).toBe(401);
     });
   });
 

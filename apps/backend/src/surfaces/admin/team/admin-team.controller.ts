@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Req } from '@nestjs/common';
 import {
   ApiBody,
   ApiCookieAuth,
@@ -7,10 +7,19 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import type { Actor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { ParseUuidPipe } from '../../../common/pipes/parse-uuid.pipe';
-import { AdminMeView, AdminUserView, RolePermissionsView, TeamService } from '../../../modules/access';
+import {
+  AdminMeView,
+  AdminUserView,
+  RolePermissionsView,
+  StaffPasswordService,
+  TeamService,
+} from '../../../modules/access';
+import { ADMIN_SESSION_ID } from '../auth/staff-session.resolver';
 import { RequirePermission } from '../require-permission.decorator';
 
 const data = (description: string, items = false) => ({
@@ -22,18 +31,32 @@ const data = (description: string, items = false) => ({
   },
 });
 
-/** The signed-in staff member and the team (contracts/admin: /me, /roles, /team, /team/invites). */
+/** The signed-in staff member and the team (contracts/admin: /me, /me/password, /roles, /team, /team/invites). */
 @ApiTags('Admin team')
 @ApiCookieAuth('adminSession')
 @Controller()
 export class AdminTeamController {
-  constructor(private readonly team: TeamService) {}
+  constructor(
+    private readonly team: TeamService,
+    private readonly passwords: StaffPasswordService,
+  ) {}
 
   /** Any signed-in staff member: their permissions build the menu, the API still checks every route. */
   @Get('me')
   @ApiOkResponse(data('The signed-in staff member, permissions and home screen'))
   me(@CurrentActor() actor: Actor): Promise<AdminMeView> {
     return this.team.me(actor);
+  }
+
+  /** Sets or changes the caller's password; the current one is required once set. 10 a minute per IP. */
+  @Put('me/password')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiBody({ schema: { type: 'object', description: 'StaffPasswordChange (contracts/admin/openapi.yaml)' } })
+  @ApiNoContentResponse({ description: 'Password saved; the other sessions ended' })
+  async changePassword(@CurrentActor() actor: Actor, @Body() body: unknown, @Req() req: Request): Promise<void> {
+    const sessionId = (req as Request & Record<string, unknown>)[ADMIN_SESSION_ID] as string;
+    await this.passwords.change(actor, sessionId, body);
   }
 
   @Get('roles')
