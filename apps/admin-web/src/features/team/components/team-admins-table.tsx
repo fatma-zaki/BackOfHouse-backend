@@ -1,13 +1,11 @@
+import { formatDistanceToNowStrict, isToday, isYesterday } from 'date-fns'
+import { ar as dateFnsAr } from 'date-fns/locale/ar'
+import { enUS as dateFnsEnUS } from 'date-fns/locale/en-US'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { TableSkeleton } from '@/components/shared/table-skeleton'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { TeamRoleBadge } from '@/features/team/components/team-role-badge'
 import { cn } from '@/lib/utils'
 import type {
@@ -30,13 +28,42 @@ const avatarToneClassNames: Record<TeamAvatarTone, string> = {
 type TeamAdminsTableProps = {
   rows: readonly TeamAdminRow[]
   isLoading?: boolean
+  /** Shown only with `team.manage`. */
+  onEdit?: (row: TeamAdminRow) => void
 }
+
+const FIVE_MINUTES = 5 * 60_000
 
 export function TeamAdminsTable({
   rows,
   isLoading = false,
+  onEdit,
 }: TeamAdminsTableProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  // Read the clock once per mount, not on every render.
+  const [now] = useState(() => Date.now())
+  const locale = i18n.resolvedLanguage?.startsWith('ar')
+    ? dateFnsAr
+    : dateFnsEnUS
+  const shortDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(i18n.resolvedLanguage, {
+      day: 'numeric',
+      month: 'short',
+    })
+
+  const lastActive = (row: TeamAdminRow): string => {
+    if (row.status === 'DISABLED') return t('team.admins.disabled')
+    if (!row.lastActiveAt) return t('team.admins.lastActive.none')
+    const at = new Date(row.lastActiveAt)
+    if (now - at.getTime() < FIVE_MINUTES) {
+      return t('team.admins.lastActive.now')
+    }
+    if (isToday(at)) {
+      return formatDistanceToNowStrict(at, { addSuffix: true, locale })
+    }
+    if (isYesterday(at)) return t('team.admins.lastActive.yesterday')
+    return shortDate(row.lastActiveAt)
+  }
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -88,7 +115,7 @@ export function TeamAdminsTable({
 
             <div role="rowgroup">
               {rows.map((row) => {
-                const pendingInvite = row.lastActiveKey === 'none'
+                const pendingInvite = row.status === 'INVITED'
 
                 return (
                   <div
@@ -112,19 +139,17 @@ export function TeamAdminsTable({
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-[13px] font-bold text-foreground">
-                            {t(`team.admins.names.${row.nameKey}`)}
+                            {row.name}
                           </p>
                           <p
                             className="truncate text-xs text-muted-foreground"
                             dir={pendingInvite ? undefined : 'ltr'}
                           >
-                            {pendingInvite && row.inviteSentDateKey
+                            {pendingInvite && row.invitedAt
                               ? t('team.admins.inviteSent', {
-                                  date: t(
-                                    `team.admins.dates.${row.inviteSentDateKey}`,
-                                  ),
+                                  date: shortDate(row.invitedAt),
                                 })
-                              : t(`team.admins.emails.${row.emailKey}`)}
+                              : row.email}
                           </p>
                         </div>
                       </div>
@@ -140,29 +165,24 @@ export function TeamAdminsTable({
                       role="cell"
                       className="min-w-0 truncate px-2 py-2 text-[13px] text-muted-foreground"
                     >
-                      {pendingInvite
-                        ? t('team.admins.lastActive.none')
-                        : t(`team.admins.lastActive.${row.lastActiveKey}`)}
+                      {lastActive(row)}
                     </div>
 
                     <div role="cell" className="px-2 py-2 pe-[18px] text-end">
-                      <Button
-                        type="button"
-                        variant="link"
-                        size="sm"
-                        className="h-auto px-0 text-[13px] font-bold whitespace-nowrap text-primary"
-                        onClick={() => {
-                          toast.message(
-                            pendingInvite
-                              ? t('team.toasts.previewInvite')
-                              : t('team.toasts.editAdmin', {
-                                  name: t(`team.admins.names.${row.nameKey}`),
-                                }),
-                          )
-                        }}
-                      >
-                        {t('team.actions.edit')}
-                      </Button>
+                      {onEdit ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="sm"
+                          className="h-auto px-0 text-[13px] font-bold whitespace-nowrap text-primary"
+                          aria-label={t('team.actions.editName', {
+                            name: row.name,
+                          })}
+                          onClick={() => onEdit(row)}
+                        >
+                          {t('team.actions.edit')}
+                        </Button>
+                      ) : null}
                     </div>
                   </div>
                 )

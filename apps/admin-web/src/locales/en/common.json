@@ -2573,7 +2573,7 @@
     "actions": {
       "inviteTeammate": "Invite teammate",
       "edit": "Edit",
-      "previewInvite": "Preview invite"
+      "editName": "Edit {{name}}"
     },
     "states": {
       "loading": "Loading team…",
@@ -2581,11 +2581,6 @@
       "errorDescription": "Something went wrong while loading team data. Please try again.",
       "emptyAdmins": "No admins yet.",
       "emptyPermissions": "No permissions to show."
-    },
-    "toasts": {
-      "inviteTeammate": "Invite flow is not connected yet.",
-      "editAdmin": "Edit {{name}} is not connected yet.",
-      "previewInvite": "Invite preview is not connected yet."
     },
     "roles": {
       "superAdmin": "Super admin",
@@ -2604,40 +2599,20 @@
         "actions": "Actions"
       },
       "inviteSent": "Invite sent {{date}}",
-      "names": {
-        "noraAlQahtani": "Nora Al-Qahtani",
-        "faisalAlanazi": "Faisal Alanazi",
-        "hessaAlmarri": "Hessa Almarri",
-        "yousefAlsaleh": "Yousef Alsaleh",
-        "danaAlkhaldi": "Dana Alkhaldi",
-        "turkiAlamri": "Turki Alamri",
-        "ranaAlbassam": "Rana Albassam"
-      },
-      "emails": {
-        "noraEmail": "admin@backofhouse.sa",
-        "faisalEmail": "faisal@backofhouse.sa",
-        "hessaEmail": "hessa@backofhouse.sa",
-        "yousefEmail": "yousef@backofhouse.sa",
-        "danaEmail": "dana@backofhouse.sa",
-        "turkiEmail": "turki@backofhouse.sa",
-        "ranaEmail": "rana@backofhouse.sa"
-      },
-      "dates": {
-        "sep26": "Sep 26"
-      },
       "lastActive": {
         "none": "—",
         "now": "Now",
         "h1": "1 h ago",
         "today": "Today",
         "yesterday": "Yesterday"
-      }
+      },
+      "disabled": "Disabled"
     },
     "permissions": {
       "title": "Role permissions",
       "subtitle": "Changes apply the next time someone signs in.",
       "tableLabel": "Role permissions",
-      "legend": "✓ allowed · • view only. Staff sign in with Google Workspace; two-step verification is required.",
+      "legend": "✓ allowed · • view only. Set by role; the API checks every permission.",
       "columns": {
         "permission": "Permission"
       },
@@ -2659,6 +2634,41 @@
         "suspendAccounts": "Suspend accounts",
         "manageTeamSettings": "Manage team & settings"
       }
+    },
+    "invite": {
+      "title": "Invite a teammate",
+      "description": "They sign in with this email, using Google or a password they set later.",
+      "fields": {
+        "name": "Full name",
+        "email": "Work email"
+      },
+      "submit": "Send invite",
+      "sending": "Inviting…",
+      "sent": "{{name}} is invited.",
+      "errors": {
+        "nameRequired": "Enter their name.",
+        "emailInvalid": "Enter a valid email address."
+      }
+    },
+    "edit": {
+      "title": "Edit {{name}}",
+      "roleNote": "Changing the role signs them out everywhere.",
+      "saving": "Saving…",
+      "saved": "{{name}} is updated.",
+      "disable": "Disable access",
+      "disabled": "{{name}} can no longer sign in.",
+      "enable": "Restore access",
+      "enabled": "{{name}} can sign in again.",
+      "cancelInvite": "Cancel invite",
+      "inviteCancelled": "Invite for {{name}} cancelled."
+    },
+    "errors": {
+      "alreadyExists": "This email already has a staff account.",
+      "emailDomain": "Use an email on the company domain.",
+      "lastSuperAdmin": "There must always be at least one active Super admin.",
+      "forbidden": "You don’t have permission to manage the team.",
+      "invalid": "Check the details and try again.",
+      "generic": "Couldn’t save. Try again."
     }
   },
   "support": {
