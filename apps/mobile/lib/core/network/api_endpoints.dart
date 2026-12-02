@@ -11,7 +11,8 @@ abstract final class ApiEndpoints {
   static const String refresh = '/auth/refresh';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
-  static const String socialLogin = '/auth/social';
+  // Google sign-in has no endpoint in the contract yet (the button shows
+  // "coming soon"); add it here when the backend ships one.
 
   // Profile
   static const String me = '/me';

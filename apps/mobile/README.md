@@ -23,14 +23,39 @@ error path. Sign up as **Company** to see the company area, or as an individual 
 
 ## Environments
 
-| File | `APP_ENV` | Mock data | Network logging |
-|---|---|---|---|
-| `config/dev.json` | dev | on | on |
-| `config/staging.json` | staging | off | on |
-| `config/prod.json` | prod | off | off |
+| File | `APP_ENV` | Mock data | Network logging | API |
+|---|---|---|---|---|
+| `config/dev.json` | dev | on | on | — |
+| `config/dev-api.json` | dev | off | on | local backend, `http://10.0.2.2:3000/api/app/v1` |
+| `config/staging.json` | staging | off | on | `https://backofhouse.space/api/app/v1` |
+| `config/prod.json` | prod | off | off | `https://backofhouse.space/api/app/v1` |
 
 These files are committed and **must not contain secrets**. For a machine-specific
 override, create `config/local.json` (git-ignored).
+
+`API_BASE_URL` is the root of the app surface (`contracts/app/openapi.yaml`); endpoint
+paths in `ApiEndpoints` are relative to it. Only **auth** talks to the API so far; every
+other feature still reads its mock, whatever `USE_MOCK_DATA` says.
+
+### Against a local backend
+
+Start `apps/backend` (port 3000), then:
+
+```bash
+flutter run --dart-define-from-file=config/dev-api.json
+```
+
+`10.0.2.2` is the host machine as seen from the Android emulator; debug builds allow
+plain HTTP for it. On the iOS simulator or a desktop build use `http://localhost:3000/api/app/v1`
+in a `config/local.json`; on a physical phone, use your machine's LAN IP.
+
+### Sessions
+
+Sign in, sign up and phone code return an access and a refresh token, stored in the
+keychain / keystore. When a request comes back 401 the app refreshes once
+(`TokenRefresher`, single-flight because refresh tokens rotate) and retries; only when the
+refresh token is refused does it sign the user out. A 401 on sign in itself means wrong
+credentials, never an expired session.
 
 ## Architecture
 

@@ -9,8 +9,10 @@ The product rules behind everything here are in
 document disagree, the business rules win. Tell the app team so this file
 gets fixed.
 
-**Status.** The app currently runs on in-memory mocks (`USE_MOCK_DATA=true`).
-Only auth has a real HTTP client so far. Each mock already enforces the rules
+**Status.** The source of truth is now the backend's
+[`contracts/app/openapi.yaml`](../../../../contracts/app/openapi.yaml). Auth is wired to
+it (register, login, phone code, refresh, logout, `/me`); every other feature still runs
+on in-memory mocks. Each mock already enforces the rules
 below, so it shows the expected behaviour: see `lib/features/*/data/`.
 
 ---

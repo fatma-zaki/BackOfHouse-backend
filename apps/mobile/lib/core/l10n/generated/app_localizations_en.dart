@@ -287,6 +287,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'That email and password don\'t match an account.';
 
   @override
+  String get errorEmailTaken =>
+      'This email already has an account. Log in instead.';
+
+  @override
+  String get errorPhoneTaken =>
+      'This phone number already has an account. Log in instead.';
+
+  @override
+  String get errorConflict =>
+      'This can\'t be done right now. Refresh and try again.';
+
+  @override
   String get navProfile => 'Profile';
 
   @override

@@ -578,6 +578,24 @@ abstract class AppLocalizations {
   /// **'That email and password don\'t match an account.'**
   String get errorInvalidCredentials;
 
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Log in instead.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorPhoneTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number already has an account. Log in instead.'**
+  String get errorPhoneTaken;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be done right now. Refresh and try again.'**
+  String get errorConflict;
+
   /// No description provided for @navProfile.
   ///
   /// In en, this message translates to:

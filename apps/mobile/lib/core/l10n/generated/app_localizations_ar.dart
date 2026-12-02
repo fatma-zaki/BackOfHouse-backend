@@ -289,6 +289,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'البريد الإلكتروني وكلمة المرور لا يطابقان أي حساب.';
 
   @override
+  String get errorEmailTaken =>
+      'هذا البريد الإلكتروني مسجَّل بحساب بالفعل. سجّل الدخول بدلًا من ذلك.';
+
+  @override
+  String get errorPhoneTaken =>
+      'رقم الجوال هذا مسجَّل بحساب بالفعل. سجّل الدخول بدلًا من ذلك.';
+
+  @override
+  String get errorConflict =>
+      'لا يمكن تنفيذ هذا الإجراء الآن. حدّث الصفحة وحاول مجددًا.';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override

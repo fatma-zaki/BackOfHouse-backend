@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "dev",
+  "USE_MOCK_DATA": false,
+  "ENABLE_NETWORK_LOGGING": true,
+  "API_BASE_URL": "http://10.0.2.2:3000/api/app/v1"
+}

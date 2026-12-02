@@ -84,7 +84,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         .register(
           fullName: _fullName.text,
           email: _email.text,
-          phone: _phone.text,
+          // The form validated it, so this is E.164 (`+9665XXXXXXXX`); the
+          // API refuses local numbers without a country code.
+          phone: Validators.normalisePhone(_phone.text) ?? _phone.text,
           password: _password.text,
           account: switch (_accountType) {
             AccountType.individual => IndividualAccountDetails(
