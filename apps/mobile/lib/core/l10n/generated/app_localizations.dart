@@ -5257,6 +5257,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to sign in'**
   String get resetBackToSignIn;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for an update'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Back Of House is no longer supported. Update the app to keep going.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @updateRequiredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateRequiredAction;
 }
 
 class _AppLocalizationsDelegate

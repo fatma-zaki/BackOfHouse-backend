@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/config/app_config.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/l10n/locale_controller.dart';
+import '../features/meta/presentation/update_gate.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_controller.dart';
@@ -37,7 +38,7 @@ class BackOfHouseApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: maxTextScale,
-        child: child!,
+        child: UpdateGate(child: child!),
       ),
     );
   }

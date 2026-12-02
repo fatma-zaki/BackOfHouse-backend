@@ -1642,5 +1642,8 @@
       }
     }
   },
-  "resetBackToSignIn": "Back to sign in"
+  "resetBackToSignIn": "Back to sign in",
+  "updateRequiredTitle": "Time for an update",
+  "updateRequiredMessage": "This version of Back Of House is no longer supported. Update the app to keep going.",
+  "updateRequiredAction": "Update now"
 }

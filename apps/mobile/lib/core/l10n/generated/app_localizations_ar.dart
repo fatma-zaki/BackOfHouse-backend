@@ -3144,4 +3144,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetBackToSignIn => 'العودة لتسجيل الدخول';
+
+  @override
+  String get updateRequiredTitle => 'حان وقت التحديث';
+
+  @override
+  String get updateRequiredMessage =>
+      'هذا الإصدار من Back Of House لم يعد مدعومًا. حدّث التطبيق للمتابعة.';
+
+  @override
+  String get updateRequiredAction => 'حدّث الآن';
 }

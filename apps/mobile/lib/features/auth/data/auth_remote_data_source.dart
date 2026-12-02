@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/account_details.dart';
 import '../domain/app_user.dart';
@@ -79,7 +80,7 @@ class AuthRemoteDataSource implements AuthDataSource {
   @override
   Future<AppUser> currentUser() async {
     final data = await _api.get<Map<String, dynamic>>(ApiEndpoints.me);
-    return AppUser.fromJson(_data(data));
+    return AppUser.fromJson(ApiEnvelope.data(data));
   }
 
   @override
@@ -96,7 +97,7 @@ class AuthRemoteDataSource implements AuthDataSource {
 
   /// `{ "data": Session }` (contracts/app/openapi.yaml → `Session`).
   AuthSession _parseSession(Map<String, dynamic> body) {
-    final session = _data(body);
+    final session = ApiEnvelope.data(body);
     final user = session['user'];
     final accessToken = session['access_token'];
     if (user is! Map<String, dynamic> ||
@@ -111,16 +112,6 @@ class AuthRemoteDataSource implements AuthDataSource {
       user: AppUser.fromJson(user),
       accessToken: accessToken,
       refreshToken: session['refresh_token'] as String?,
-    );
-  }
-
-  /// Single resources come wrapped as `{ "data": {...} }`.
-  Map<String, dynamic> _data(Map<String, dynamic> body) {
-    final data = body['data'];
-    if (data is Map<String, dynamic>) return data;
-    throw const ApiException(
-      type: ApiErrorType.unknown,
-      serverMessage: 'Response is missing its data envelope',
     );
   }
 }

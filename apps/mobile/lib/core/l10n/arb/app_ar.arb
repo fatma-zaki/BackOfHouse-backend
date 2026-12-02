@@ -859,5 +859,8 @@
   "resetCta": "إرسال رابط إعادة التعيين",
   "resetSentTitle": "تحقق من بريدك",
   "resetSentBody": "إن كان هناك حساب مرتبط بـ {email}، فرابط إعادة التعيين في الطريق إليك.",
-  "resetBackToSignIn": "العودة لتسجيل الدخول"
+  "resetBackToSignIn": "العودة لتسجيل الدخول",
+  "updateRequiredTitle": "حان وقت التحديث",
+  "updateRequiredMessage": "هذا الإصدار من Back Of House لم يعد مدعومًا. حدّث التطبيق للمتابعة.",
+  "updateRequiredAction": "حدّث الآن"
 }

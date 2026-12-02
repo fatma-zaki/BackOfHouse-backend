@@ -3111,4 +3111,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetBackToSignIn => 'Back to sign in';
+
+  @override
+  String get updateRequiredTitle => 'Time for an update';
+
+  @override
+  String get updateRequiredMessage =>
+      'This version of Back Of House is no longer supported. Update the app to keep going.';
+
+  @override
+  String get updateRequiredAction => 'Update now';
 }

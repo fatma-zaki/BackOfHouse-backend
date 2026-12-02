@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../l10n/content_language.dart';
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
 import 'auth_interceptor.dart';
@@ -46,6 +47,17 @@ final dioProvider = Provider<Dio>((ref) {
       retry: dio.fetch,
       onUnauthorized: () async {
         ref.read(sessionExpiredProvider.notifier).signal();
+      },
+    ),
+  );
+
+  // Localised content follows Accept-Language (`en` or `ar`). Read per
+  // request, so switching language needs no new client.
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        options.headers['Accept-Language'] = ref.read(contentLanguageProvider);
+        handler.next(options);
       },
     ),
   );
