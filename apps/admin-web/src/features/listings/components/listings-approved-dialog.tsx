@@ -38,7 +38,7 @@ export function ListingsApprovedDialog({
           <DialogDescription>
             {listing
               ? t('listings.dialogs.approved.subtitle', {
-                  title: t(`listings.items.${listing.titleKey}`),
+                  title: listing.title,
                 })
               : null}
           </DialogDescription>

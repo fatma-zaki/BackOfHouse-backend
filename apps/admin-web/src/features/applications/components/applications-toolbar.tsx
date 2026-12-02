@@ -38,7 +38,11 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
           )}
         >
           {selected?.label ?? label}
-          <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+          <ChevronDown
+            data-icon="inline-end"
+            className="size-3"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[10rem]">
@@ -68,9 +72,6 @@ type ApplicationsToolbarProps = {
   companyKey: string
   onCompanyChange: (value: string) => void
   companyOptions: readonly { value: string; label: string }[]
-  cityId: string
-  onCityChange: (value: string) => void
-  cityOptions: readonly { value: string; label: string }[]
 }
 
 export function ApplicationsToolbar({
@@ -82,9 +83,6 @@ export function ApplicationsToolbar({
   companyKey,
   onCompanyChange,
   companyOptions,
-  cityId,
-  onCityChange,
-  cityOptions,
 }: ApplicationsToolbarProps) {
   const { t } = useTranslation()
 
@@ -129,12 +127,6 @@ export function ApplicationsToolbar({
           value={companyKey}
           options={companyOptions}
           onChange={onCompanyChange}
-        />
-        <FilterMenu
-          label={t('applications.filters.city')}
-          value={cityId}
-          options={cityOptions}
-          onChange={onCityChange}
         />
       </div>
     </div>

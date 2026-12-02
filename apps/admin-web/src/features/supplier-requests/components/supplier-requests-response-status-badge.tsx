@@ -6,7 +6,10 @@ import type { SupplierResponseStatusId } from '@/features/supplier-requests/type
 const statusClassNames: Record<SupplierResponseStatusId, string> = {
   shortlisted: 'border-transparent bg-primary/15 text-primary',
   new: 'border-transparent bg-muted text-muted-foreground',
-  declined: 'border-transparent bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300',
+  declined:
+    'border-transparent bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300',
+  awarded: 'border-transparent bg-success/10 text-success',
+  hidden: 'border-border bg-muted text-muted-foreground',
 }
 
 type SupplierRequestsResponseStatusBadgeProps = {

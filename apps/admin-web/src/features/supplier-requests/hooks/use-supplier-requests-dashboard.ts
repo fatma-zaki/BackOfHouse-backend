@@ -1,25 +1,26 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import {
   getSupplierRequestsDashboard,
-  toSupplierRequestsDateRangeKey,
+  getSupplierResponses,
+  type SupplierRequestsFilters,
 } from '@/features/supplier-requests/api/get-supplier-requests-dashboard'
 import { supplierRequestsKeys } from '@/features/supplier-requests/query-keys'
-import type { SupplierRequestsDateRange } from '@/features/supplier-requests/types/supplier-requests.types'
 
-type UseSupplierRequestsDashboardParams = {
-  range: SupplierRequestsDateRange
-  enabled?: boolean
+export function useSupplierRequestsDashboard(filters: SupplierRequestsFilters) {
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'en'
+  return useQuery({
+    queryKey: supplierRequestsKeys.list(filters, language),
+    queryFn: () => getSupplierRequestsDashboard(filters, language),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useSupplierRequestsDashboard({
-  range,
-  enabled = true,
-}: UseSupplierRequestsDashboardParams) {
-  const rangeKey = toSupplierRequestsDateRangeKey(range)
-
+export function useSupplierResponses(id: string | null) {
   return useQuery({
-    queryKey: supplierRequestsKeys.dashboard(rangeKey),
-    queryFn: () => getSupplierRequestsDashboard({ range }),
-    enabled,
+    queryKey: supplierRequestsKeys.responses(id ?? ''),
+    queryFn: () => getSupplierResponses(id ?? ''),
+    enabled: Boolean(id),
   })
 }

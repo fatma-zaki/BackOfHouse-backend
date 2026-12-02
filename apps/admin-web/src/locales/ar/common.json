@@ -552,13 +552,13 @@
     "description": "تُراجع كل وظيفة ومشروع وتدريب تعاوني وفرصة تطوع وطلب توريد قبل نشرها.",
     "verified": "شركة موثّقة",
     "submittedMeta": "قُدِّم {{when}}",
-    "defaultChangeMessage": "شكرًا على تحديث ساعات العمل. تبقّى أمران قبل النشر: • أضيفوا الأجر أو نطاقه، أو اختاروا «يُناقش في المقابلة». • تذكر الفرصة يومي راحة أسبوعيًا بينما التواريخ ثلاثة أيام متتالية، يرجى تأكيد الجدول.",
     "actions": {
       "export": "تصدير",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
       "reject": "رفض",
       "requestChanges": "طلب تعديلات",
-      "approve": "اعتماد ونشر"
+      "approve": "اعتماد ونشر",
+      "close": "إغلاق الفرصة"
     },
     "tabs": {
       "label": "حالة القائمة",
@@ -566,7 +566,7 @@
       "changesRequested": "تعديلات مطلوبة · {{count}}",
       "live": "منشورة · {{count}}",
       "rejected": "مرفوضة · {{count}}",
-      "closed": "مغلقة"
+      "closed": "مغلقة · {{count}}"
     },
     "filters": {
       "allTypes": "كل الأنواع",
@@ -598,7 +598,8 @@
       "changesRequested": "طُلب تعديل",
       "live": "منشورة",
       "rejected": "مرفوضة",
-      "closed": "مغلقة"
+      "closed": "مغلقة",
+      "revision": "تحديث"
     },
     "statusDetail": {
       "pending": "بانتظار المراجعة",
@@ -607,140 +608,68 @@
       "changesRequested": "طُلب تعديل",
       "live": "منشورة",
       "rejected": "مرفوضة",
-      "closed": "مغلقة"
-    },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alula": "العلا"
-    },
-    "companies": {
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "riyadhFrontEvents": "فعاليات واجهة الرياض",
-      "creativeExpo": "شركة المعرض الإبداعي",
-      "liveTech": "لايف تك للحلول",
-      "desertStage": "مسرح الصحراء",
-      "unverified": "حساب غير موثّق",
-      "riyadhSeason": "موسم الرياض"
-    },
-    "items": {
-      "stageManager": "مدير المسرح",
-      "summerCoop": "برنامج التدريب الصيفي",
-      "stageLighting": "مسرح وإضاءة لقمة 3 أيام",
-      "expoCrew": "متطوعو فريق المعرض",
-      "avTech": "فني صوتيات ومرئيات",
-      "brandActivation": "مشروع تفعيل علامة تجارية",
-      "quickCash": "مروجون بدخل سريع",
-      "weekendStageHand": "عامل مسرح لنهاية الأسبوع",
-      "eventProducer": "منتج فعاليات",
-      "eventCoordinator": "منسق فعاليات",
-      "promotersWanted": "مطلوب مروجون",
-      "registrationDesk": "فريق مكتب التسجيل"
-    },
-    "submitted": {
-      "h26": "قبل 26 س",
-      "h20": "قبل 20 س",
-      "h14": "قبل 14 س",
-      "h9": "قبل 9 س",
-      "h6": "قبل 6 س",
-      "h3": "قبل 3 س",
-      "h1": "قبل ساعة",
-      "d2": "قبل يومين",
-      "d5": "قبل 5 أيام",
-      "w1": "قبل أسبوع",
-      "yesterday": "أمس",
-      "m1": "قبل شهر"
+      "closed": "مغلقة",
+      "revision": "تحديث لفرصة منشورة"
     },
     "sla": {
-      "overdue2h": "متأخر ساعتين",
-      "left4h": "متبقٍ 4 س",
-      "left10h": "متبقٍ 10 س",
-      "left15h": "متبقٍ 15 س",
-      "left18h": "متبقٍ 18 س",
-      "left21h": "متبقٍ 21 س",
-      "left23h": "متبقٍ 23 س",
-      "done": "—"
+      "done": "—",
+      "left_zero": "متبقٍ {{count}} س",
+      "left_one": "متبقٍ ساعة",
+      "left_two": "متبقٍ ساعتان",
+      "left_few": "متبقٍ {{count}} ساعات",
+      "left_many": "متبقٍ {{count}} ساعة",
+      "left_other": "متبقٍ {{count}} ساعة",
+      "overdue_zero": "متأخر {{count}} س",
+      "overdue_one": "متأخر ساعة",
+      "overdue_two": "متأخر ساعتين",
+      "overdue_few": "متأخر {{count}} ساعات",
+      "overdue_many": "متأخر {{count}} ساعة",
+      "overdue_other": "متأخر {{count}} ساعة"
     },
     "facts": {
-      "city": "المدينة",
-      "contract": "العقد",
-      "closes": "تُغلق",
-      "setup": "طبيعة العمل",
-      "eventDates": "تواريخ الفعالية",
-      "budgetShown": "الميزانية المعلنة"
+      "pay": "الأجر",
+      "workingHours": "ساعات العمل",
+      "setup": "نمط العمل",
+      "employment": "نوع التوظيف",
+      "contractLength": "العقد",
+      "closes": "يغلق في",
+      "budget": "الميزانية",
+      "respondBy": "آخر موعد للرد",
+      "applications": "الطلبات"
     },
     "factValues": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alula": "العلا",
-      "months3": "3 أشهر",
-      "months6": "6 أشهر",
-      "weeks8": "8 أسابيع",
-      "weeks2": "أسبوعان",
-      "days4": "4 أيام",
-      "days2": "يومان",
-      "fullTime": "دوام كامل",
-      "flexible": "مرن",
-      "weekends": "عطلات الأسبوع",
-      "oct30": "30 أكتوبر",
-      "oct15": "15 أكتوبر",
-      "oct3": "3 أكتوبر",
-      "oct12": "12 أكتوبر",
-      "oct20": "20 أكتوبر",
-      "oct9": "9 أكتوبر",
-      "oct5": "5 أكتوبر",
-      "oct18": "18 أكتوبر",
-      "oct21to23": "21 – 23 أكتوبر",
-      "sar40to60": "40 – 60 ألف ريال",
-      "onsite": "حضوري",
-      "hybrid": "هجين",
-      "remote": "عن بُعد",
-      "dash": "—",
-      "closed": "مغلقة"
-    },
-    "descriptions": {
-      "stageManager": "إدارة عمليات المسرح لقمة تقنية مدتها ثلاثة أيام وتنسيق الطاقم والإشارات والموردين. ساعات العمل: 8 ص – 8 م في أيام العرض مع يومي راحة أسبوعيًا.",
-      "summerCoop": "تدريب تعاوني مدفوع لمدة ثمانية أسابيع لطلاب إدارة الفعاليات، يتنقلون فيه بين الإنتاج وتجربة الضيوف والتشغيل.",
-      "stageLighting": "نبحث عن مورّد لتوفير المسرح والهياكل والإضاءة لقمة مدتها ثلاثة أيام، مع طاقم للتركيب والفك.",
-      "expoCrew": "متطوعون لاستقبال الزوار وإرشادهم في معرض لمدة أربعة أيام. الوجبات والنقل متوفرة، وتُمنح النقاط لكل مناوبة مؤكدة.",
-      "avTech": "تجهيز وتشغيل الصوت والفيديو لفعاليات الشركات والحفلات في جدة. يُفضَّل خبرة سنتين في الصوتيات والمرئيات.",
-      "brandActivation": "فريق مستقل لتصميم وتنفيذ تفعيل علامة تجارية لمدة أسبوعين في مهرجان صحراوي، من الفكرة إلى البناء.",
-      "quickCash": "اربح 5,000 ريال أسبوعيًا بترويج الفعاليات! بدون خبرة. راسلنا على واتساب وادفع 200 ريال رسوم التدريب.",
-      "weekendStageHand": "طاقم لعطلة نهاية الأسبوع للمساعدة في بناء المسارح وفكها في الفعاليات الخارجية. أُزيل رقم الهاتف بعد المراجعة.",
-      "eventProducer": "قيادة الإنتاج للمؤتمرات وحفلات الإطلاق، من الميزانية والموردين إلى إدارة العرض يوم الفعالية.",
-      "eventCoordinator": "تنسيق الطواقم والجداول في مواقع موسم الرياض طوال الموسم.",
-      "promotersWanted": "أُزيلت: طلبت من المتقدمين دفع رسوم تسجيل.",
-      "registrationDesk": "متطوعون لإدارة مكتب التسجيل في مؤتمر لمدة يومين."
+      "ON_SITE": "في الموقع",
+      "HYBRID": "هجين",
+      "REMOTE": "عن بُعد",
+      "FULL_TIME": "دوام كامل",
+      "PART_TIME": "دوام جزئي",
+      "CONTRACT": "عقد",
+      "FREELANCE": "عمل حر"
     },
     "checks": {
       "title": "فحوصات تلقائية",
-      "items": {
-        "verifiedCompany": "الشركة موثّقة",
-        "unverifiedCompany": "الشركة غير موثقة",
-        "noContact": "لا أرقام هواتف أو بريد في الوصف",
-        "workingHoursAdded": "أُضيفت ساعات العمل (طُلبت في 25 سبتمبر)",
-        "workingHoursListed": "ساعات العمل مذكورة",
-        "payRangeListed": "نطاق الأجر مذكور",
-        "noSalaryOptional": "لا يوجد نطاق راتب — اختياري لكنه يرفع عدد الطلبات",
-        "budgetListed": "نطاق الميزانية مذكور",
-        "asksFee": "يطلب رسومًا من المتقدمين",
-        "offPlatformContact": "تواصل خارج المنصة في الوصف",
-        "phoneInDescription": "رقم هاتف في الوصف"
+      "keys": {
+        "COMPANY_VERIFIED": "الشركة موثّقة",
+        "NO_CONTACT_DETAILS": "لا أرقام أو بريد في النص",
+        "WORKING_HOURS_PRESENT": "ساعات العمل مذكورة",
+        "PAY_PRESENT": "الأجر مذكور",
+        "NO_FEE_LANGUAGE": "لا رسوم مطلوبة من المتقدمين",
+        "CATEGORY_MATCH": "الفئة تطابق المحتوى"
       }
     },
     "note": {
-      "label": "ملاحظة للشركة (مطلوبة للتعديلات أو الرفض)",
-      "placeholder": "اشرح ما يجب تعديله…"
+      "label": "رسالة إلى الشركة (مطلوبة للرفض أو طلب التعديلات)",
+      "placeholder": "وضّح ما يجب تغييره. ستراها الشركة باسم «باك أوف هاوس»."
     },
     "changeReasons": {
-      "payNotClear": "الأجر غير واضح",
-      "scheduleMismatch": "الجدول غير متسق",
-      "contactInText": "بيانات تواصل في النص",
-      "wrongCategory": "تصنيف خاطئ",
-      "missingHours": "ساعات العمل ناقصة",
-      "other": "أخرى"
+      "PAY_UNCLEAR": "الأجر غير واضح",
+      "SCHEDULE_INCONSISTENT": "الجدول غير متسق",
+      "CONTACT_DETAILS_IN_TEXT": "بيانات تواصل في النص",
+      "WRONG_CATEGORY": "فئة خاطئة",
+      "MISSING_WORKING_HOURS": "ساعات العمل غير مذكورة",
+      "FEE_REQUESTED": "يطلب رسومًا من المتقدمين",
+      "MISLEADING": "مضلل",
+      "OTHER": "أخرى"
     },
     "dialogs": {
       "close": "إغلاق",
@@ -759,13 +688,19 @@
         "title": "تم اعتماد القائمة",
         "subtitle": "«{{title}}» أصبحت منشورة.",
         "reviewNext": "مراجعة التالي"
+      },
+      "closeListing": {
+        "title": "إغلاق «{{title}}»؟",
+        "description": "تُزال من التطبيق وتتوقف عن استقبال الطلبات. يُحفظ في سجل التدقيق.",
+        "reason": "السبب"
       }
     },
     "toasts": {
       "noteRequired": "أضف ملاحظة للشركة قبل الرفض.",
-      "changesRequired": "اختر سببًا واحدًا على الأقل أو أضف رسالة قبل طلب التعديلات.",
+      "changesRequired": "اكتب رسالة إلى الشركة قبل طلب التعديلات.",
       "rejected": "رُفضت الفرصة",
-      "changesRequested": "طُلب تعديل"
+      "changesRequested": "طُلب تعديل",
+      "closed": "تم إغلاق الفرصة."
     },
     "states": {
       "loading": "جاري تحميل القوائم…",
@@ -773,11 +708,47 @@
       "errorDescription": "حدث خطأ أثناء تحميل القوائم. يُرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد فرص هنا.",
       "pickListing": "اختر فرصة لمراجعتها."
+    },
+    "tabNames": {
+      "pending": "بانتظار المراجعة",
+      "changesRequested": "مطلوب تعديلات",
+      "live": "منشورة",
+      "rejected": "مرفوضة",
+      "closed": "مغلقة"
+    },
+    "fields": {
+      "title": "العنوان",
+      "summary": "الملخص",
+      "description": "الوصف",
+      "requirements": "المتطلبات",
+      "pay": "الأجر",
+      "working_hours": "ساعات العمل",
+      "city": "المدينة",
+      "setup": "نمط العمل",
+      "employment": "نوع التوظيف",
+      "contract_length": "مدة العقد",
+      "closes_at": "يغلق في",
+      "crafts": "الحرف"
+    },
+    "revision": {
+      "title": "ما يغيّره هذا التحديث"
+    },
+    "history": {
+      "title": "سجل المراجعة",
+      "decisions": {
+        "APPROVED": "تمت الموافقة",
+        "CHANGES_REQUESTED": "طُلبت تعديلات",
+        "REJECTED": "مرفوضة"
+      }
+    },
+    "errors": {
+      "alreadyDecided": "تم البت في هذه الفرصة أو تغييرها بالفعل. تم تحديث القائمة.",
+      "generic": "تعذّر الحفظ. حاول مرة أخرى."
     }
   },
   "applications": {
     "title": "الطلبات",
-    "description": "كل الطلبات على جميع الفرص مع سجل حالاتها.",
+    "description": "كل الطلبات على كل الفرص، وأين وصل كل منها.",
     "infoBanner": "الشركات هي صاحبة قرار الاختيار. يطّلع المشرفون على الطلبات ويتدخلون عند البلاغات دون تغيير حالتها.",
     "actions": {
       "export": "تصدير",
@@ -787,15 +758,15 @@
     "tabs": {
       "label": "حالة الطلب",
       "all": "الكل",
-      "applied": "مُقدَّم",
+      "applied": "تم التقديم",
       "inReview": "قيد المراجعة",
-      "shortlisted": "مختصر",
-      "decision": "القرار"
+      "shortlisted": "القائمة المختصرة",
+      "selected": "تم الاختيار",
+      "notSelected": "لم يتم الاختيار"
     },
     "filters": {
       "listingType": "نوع الفرصة",
-      "company": "الشركة",
-      "city": "المدينة"
+      "company": "الشركة"
     },
     "columns": {
       "applicant": "المتقدم",
@@ -810,21 +781,15 @@
       "applications": "الطلبات",
       "inReview": "قيد المراجعة",
       "shortlisted": "مختصر",
-      "selected": "تم الاختيار",
-      "months": {
-        "aug": "أغسطس"
-      },
-      "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}% مقابل {{month}}",
-        "percentOfApplications": "{{value}}% من الطلبات"
-      }
+      "selected": "تم الاختيار"
     },
     "statuses": {
       "applied": "مُقدَّم",
       "inReview": "قيد المراجعة",
       "shortlisted": "مختصر",
       "selected": "تم الاختيار",
-      "notSelected": "لم يتم الاختيار"
+      "notSelected": "لم يتم الاختيار",
+      "withdrawn": "منسحب"
     },
     "listingTypes": {
       "job": "وظيفة",
@@ -833,84 +798,10 @@
       "project": "مشروع",
       "supplier": "طلب توريد"
     },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام"
-    },
     "personas": {
       "student": "طالب",
       "freelancer": "مستقل",
       "professional": "محترف"
-    },
-    "companies": {
-      "riyadhSeason": "موسم الرياض",
-      "liveTech": "لايف تك للحلول",
-      "creativeExpo": "شركة المعرض الإبداعي",
-      "desertStage": "مسرح الصحراء",
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "riyadhFrontEvents": "فعاليات واجهة الرياض"
-    },
-    "applicants": {
-      "reemAlharbi": "ريم الحربي",
-      "faisalAlmutairi": "فيصل المطيري",
-      "nouraAlqahtani": "نورة القحطاني",
-      "khalidAlotaibi": "خالد العتيبي",
-      "saraAlshehri": "سارة الشهري",
-      "omarAlenezi": "عمر العنزي",
-      "linaAlzahrani": "لينا الزهراني",
-      "hudaAlshahrani": "هدى الشهراني",
-      "yousefAlamri": "يوسف العمري",
-      "mahaAlfarsi": "مها الفارسي",
-      "tariqAlotaibi": "طارق العتيبي",
-      "danaAlharbi": "دانا الحربي",
-      "bassamAlghamdi": "بسام الغامدي",
-      "raniaAlqahtani": "رانيا القحطاني"
-    },
-    "listings": {
-      "eventCoordinator": "منسق فعاليات",
-      "avTechnician": "فني صوتيات ومرئيات",
-      "summerCoop": "برنامج التدريب الصيفي",
-      "eventProducer": "منتج فعاليات",
-      "stageManager": "مدير المسرح",
-      "expoCrew": "متطوعو طاقم المعرض",
-      "brandActivation": "مشروع تفعيل علامة",
-      "registrationDesk": "طاقم مكتب التسجيل",
-      "weekendStageHand": "عامل مسرح في عطلة الأسبوع",
-      "stageLighting": "مسرح وإضاءة، قمة لثلاثة أيام",
-      "promotersWanted": "مطلوب مروّجون"
-    },
-    "applied": {
-      "sep27": "27 سبتمبر",
-      "sep26": "26 سبتمبر",
-      "sep25": "25 سبتمبر",
-      "sep24": "24 سبتمبر",
-      "sep23": "23 سبتمبر",
-      "sep22": "22 سبتمبر",
-      "sep21": "21 سبتمبر",
-      "sep20": "20 سبتمبر",
-      "sep19": "19 سبتمبر",
-      "sep18": "18 سبتمبر",
-      "sep17": "17 سبتمبر",
-      "sep16": "16 سبتمبر",
-      "sep15": "15",
-      "sep14": "14 سبتمبر"
-    },
-    "timeInStage": {
-      "d2": "يومان",
-      "d3": "3 أيام",
-      "d4": "4 أيام",
-      "d5": "5 أيام",
-      "d6": "6 أيام",
-      "d7": "7 أيام",
-      "d8": "8 أيام",
-      "d9": "9 أيام",
-      "d10": "10 أيام",
-      "d11": "11 يومًا",
-      "d12": "12 يومًا",
-      "d13": "13 يومًا",
-      "d14": "14 يومًا",
-      "d15": "15 يومًا"
     },
     "dialogs": {
       "close": "إغلاق",
@@ -924,7 +815,13 @@
       "errorTitle": "تعذّر تحميل الطلبات",
       "errorDescription": "حدث خطأ أثناء تحميل الطلبات. يُرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد طلبات تطابق هذه الفلاتر."
-    }
+    },
+    "daysInStage_zero": "{{count}} يوم",
+    "daysInStage_one": "يوم واحد",
+    "daysInStage_two": "يومان",
+    "daysInStage_few": "{{count}} أيام",
+    "daysInStage_many": "{{count}} يومًا",
+    "daysInStage_other": "{{count}} يوم"
   },
   "login": {
     "title": "دخول المشرفين",
@@ -970,10 +867,7 @@
     },
     "actions": {
       "export": "تصدير",
-      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
-      "exportResponses": "تصدير العروض",
-      "reportIssue": "الإبلاغ عن مشكلة",
-      "openListing": "فتح الطلب"
+      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير."
     },
     "tabs": {
       "label": "حالة الطلب",
@@ -995,16 +889,10 @@
     },
     "kpis": {
       "sectionLabel": "ملخص طلبات الموردين",
-      "openRequests": "طلبات مفتوحة",
-      "responsesThisMonth": "عروض هذا الشهر",
-      "responsesPerRequest": "عروض لكل طلب",
-      "noResponseAfter5Days": "بلا عروض بعد 5 أيام",
-      "months": {
-        "aug": "أغسطس"
-      },
-      "footnotes": {
-        "percentVsMonth": "+{{value}}% مقابل {{month}}",
-        "needsNudge": "تحتاج متابعة"
+      "keys": {
+        "open_requests": "طلبات مفتوحة",
+        "awarded_requests": "تمت الترسية",
+        "responses": "الردود"
       }
     },
     "statuses": {
@@ -1013,135 +901,25 @@
       "awarded": "تم الاختيار",
       "closed": "مغلقة"
     },
-    "categories": {
-      "stagingLighting": "مسارح وإضاءة",
-      "catering": "الإعاشة",
-      "brandActivation": "تفعيل علامة",
-      "venueAv": "صوت وصورة للموقع",
-      "ledScreens": "شاشات LED",
-      "security": "الأمن",
-      "transport": "النقل",
-      "merchandise": "هدايا ترويجية"
-    },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "alUla": "العلا"
-    },
-    "companies": {
-      "riyadhFrontEvents": "فعاليات واجهة الرياض",
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "creativeExpoCo": "شركة المعرض الإبداعي",
-      "riyadhSeason": "موسم الرياض",
-      "desertStage": "مسرح الصحراء",
-      "liveTechSolutions": "لايف تك للحلول"
-    },
-    "items": {
-      "stageLightingSummit": "مسرح وإضاءة لقمة 3 أيام",
-      "catering1200": "ضيافة لـ 1,200 ضيف",
-      "brandActivationKit": "حزمة تفعيل علامة",
-      "venueAvPackage": "حزمة صوت وصورة للموقع",
-      "ledScreensRental": "تأجير شاشات LED",
-      "eventSecurityStaff": "أفراد أمن للفعالية",
-      "shuttleBusesAlula": "حافلات نقل · العلا",
-      "brandedMerchandise": "منتجات تحمل العلامة",
-      "summitCateringClosed": "حزمة تموين للقمة",
-      "expoLightingClosed": "حزمة إضاءة للمعرض"
-    },
-    "dates": {
-      "closes": {
-        "oct3": "3 أكتوبر",
-        "oct5": "5 أكتوبر",
-        "oct8": "8 أكتوبر",
-        "oct12": "12 أكتوبر",
-        "oct1": "1 أكتوبر",
-        "sep30": "30 سبتمبر",
-        "sep20": "20 سبتمبر",
-        "sep15": "15",
-        "aug30": "30 أغسطس",
-        "aug25": "25 أغسطس"
-      },
-      "posted": {
-        "sep20": "20 سبتمبر",
-        "sep18": "18 سبتمبر",
-        "sep22": "22 سبتمبر",
-        "sep15": "15",
-        "sep12": "12 سبتمبر",
-        "sep10": "10 سبتمبر",
-        "aug28": "28 أغسطس",
-        "aug20": "20 أغسطس",
-        "aug5": "5 أغسطس",
-        "jul30": "30 يوليو"
-      },
-      "replied": {
-        "h3": "3 ساعات",
-        "d1": "يوم",
-        "d2": "يومان",
-        "d3": "3 أيام",
-        "d4": "4 أيام",
-        "d5": "5 أيام"
-      }
-    },
     "facts": {
-      "category": "التصنيف",
+      "category": "الفئة",
       "city": "المدينة",
       "eventDates": "تواريخ الفعالية",
-      "budget": "الميزانية المعلنة"
-    },
-    "factValues": {
-      "stagingLighting": "مسارح وإضاءة",
-      "catering": "الإعاشة",
-      "brandActivation": "تفعيل علامة",
-      "venueAv": "صوت وصورة للموقع",
-      "ledScreens": "شاشات LED",
-      "security": "الأمن",
-      "transport": "النقل",
-      "merchandise": "هدايا ترويجية",
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "alUla": "العلا",
-      "oct21to23": "21 – 23 أكتوبر",
-      "oct10": "10 أكتوبر",
-      "nov2to4": "2 – 4 نوفمبر",
-      "oct28": "28 أكتوبر",
-      "oct15": "15 أكتوبر",
-      "oct5to7": "5 – 7 أكتوبر",
-      "sep25to27": "25 – 27 سبتمبر",
-      "oct1": "1 أكتوبر",
-      "sep8": "8 سبتمبر",
-      "sep12": "12 سبتمبر",
-      "sar40to60k": "40 – 60 ألف ريال",
-      "sar120kPlus": "أكثر من 120 ألف ر.س",
-      "sar25to35k": "25 – 35 ألف ريال",
-      "sar15to25k": "15–25 ألف ر.س",
-      "sar30to45k": "30–45 ألف ر.س",
-      "sar18to22k": "18–22 ألف ر.س",
-      "sar50to70k": "50–70 ألف ر.س",
-      "sar12to18k": "12–18 ألف ر.س",
-      "sar80k": "80 ألف ر.س",
-      "sar20to30k": "20–30 ألف ر.س"
-    },
-    "suppliers": {
-      "lumenStageCo": "لومن للمسارح",
-      "neonBeamAv": "Neon Beam AV",
-      "desertRigHire": "Desert Rig Hire",
-      "najdBackline": "نجد باكلاين",
-      "riggingProKsa": "ريغينغ برو",
-      "arabianLights": "الأضواء العربية",
-      "summitRigCo": "Summit Rig Co.",
-      "pulseAv": "Pulse AV",
-      "horizonStage": "Horizon Stage"
+      "budget": "الميزانية"
     },
     "responseStatuses": {
       "shortlisted": "مختصر",
       "new": "جديد",
-      "declined": "مرفوض"
+      "declined": "مرفوض",
+      "awarded": "تمت الترسية",
+      "hidden": "مخفي"
     },
     "responses": {
       "sectionTitle": "العروض",
       "empty": "لا توجد ردود بعد.",
       "verified": "موثّقة",
-      "replied": "رد خلال {{when}}"
+      "replied": "ردّ في {{when}}",
+      "pricesHidden": "لا تظهر الأسعار للفريق: يراها فقط صاحب الطلب والمورّد."
     },
     "detail": {
       "statusOpen": "مفتوح · {{count}} ردود",
@@ -1152,17 +930,26 @@
       },
       "postedMeta": "{{company}} · نُشر {{posted}}"
     },
-    "toasts": {
-      "exportResponses": "تصدير الردود غير متاح بعد.",
-      "reportIssue": "الإبلاغ عن مشكلة غير متاح بعد.",
-      "openListing": "فتح القائمة غير متاح بعد."
-    },
     "states": {
       "loading": "جاري تحميل طلبات الموردين…",
       "errorTitle": "تعذّر تحميل طلبات الموردين",
       "errorDescription": "حدث خطأ أثناء تحميل طلبات الموردين. يُرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد طلبات تطابق هذه الفلاتر.",
       "pickRequest": "اختر طلبًا لمراجعته."
+    },
+    "tabNames": {
+      "open": "مفتوحة",
+      "awarded": "تمت الترسية",
+      "closed": "مغلقة"
+    },
+    "companyTypes": {
+      "EVENT_ORGANIZER": "منظمو الفعاليات",
+      "SUPPLIER": "المورّدون",
+      "VENUE": "أماكن الفعاليات",
+      "PRODUCTION": "الإنتاج",
+      "AGENCY": "الوكالات",
+      "SERVICE_PROVIDER": "مقدمو الخدمات",
+      "OTHER": "أخرى"
     }
   },
   "users": {

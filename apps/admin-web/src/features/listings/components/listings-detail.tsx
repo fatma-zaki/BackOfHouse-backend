@@ -5,41 +5,57 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { initialsOf } from '@/features/auth/lib/roles'
 import { ListingsToneBadge } from '@/features/listings/components/listings-tone-badge'
-import { isOpenListing } from '@/features/listings/lib/filter-listings'
-import { cn } from '@/lib/utils'
-import type { ListingSubmission } from '@/features/listings/types/listings.types'
+import type {
+  ListingCheck,
+  ListingSubmission,
+} from '@/features/listings/types/listings.types'
+import { useDateFormat } from '@/lib/format'
+
+function CheckIcon({ result }: { result: ListingCheck['result'] }) {
+  const className =
+    'flex size-5 shrink-0 items-center justify-center rounded-full'
+  if (result === 'PASS') {
+    return (
+      <span className={`${className} bg-success/15 text-success`}>
+        <Check className="size-3" aria-hidden="true" />
+      </span>
+    )
+  }
+  if (result === 'WARN') {
+    return (
+      <span className={`${className} bg-warning/15 text-warning`}>
+        <AlertTriangle className="size-3" aria-hidden="true" />
+      </span>
+    )
+  }
+  return (
+    <span className={`${className} bg-destructive/10 text-destructive`}>
+      <X className="size-3" aria-hidden="true" />
+    </span>
+  )
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+      {children}
+    </p>
+  )
+}
 
 type ListingsDetailProps = {
   listing: ListingSubmission | null
   isLoading?: boolean
   note: string
   onNoteChange: (value: string) => void
-  onReject: () => void
-  onRequestChanges: () => void
-  onApprove: () => void
-}
-
-function CheckIcon({ state }: { state: 'pass' | 'warn' | 'fail' }) {
-  if (state === 'pass') {
-    return (
-      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-        <Check className="size-3" aria-hidden="true" />
-      </span>
-    )
-  }
-  if (state === 'warn') {
-    return (
-      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-        <AlertTriangle className="size-3" aria-hidden="true" />
-      </span>
-    )
-  }
-  return (
-    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-      <X className="size-3" aria-hidden="true" />
-    </span>
-  )
+  /** Passed only with opportunities.review. */
+  onReject?: () => void
+  onRequestChanges?: () => void
+  onApprove?: () => void
+  onClose?: () => void
+  pending?: boolean
 }
 
 export function ListingsDetail({
@@ -50,8 +66,11 @@ export function ListingsDetail({
   onReject,
   onRequestChanges,
   onApprove,
+  onClose,
+  pending = false,
 }: ListingsDetailProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   if (isLoading) {
     return (
@@ -69,7 +88,8 @@ export function ListingsDetail({
     )
   }
 
-  const open = isOpenListing(listing.statusId)
+  const canReview = listing.open && onApprove && onReject && onRequestChanges
+  const canClose = listing.statusId === 'live' && onClose
 
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden shadow-sm ring-1 ring-primary/15">
@@ -85,94 +105,167 @@ export function ListingsDetail({
 
         <div className="space-y-2">
           <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
-            {t(`listings.items.${listing.titleKey}`)}
+            {listing.title}
           </h2>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
-              {t(`listings.companies.${listing.companyKey}`)
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join('')}
+              {initialsOf(listing.companyName)}
             </span>
             <span className="inline-flex items-center gap-1 font-bold text-foreground">
-              {t(`listings.companies.${listing.companyKey}`)}
+              {listing.companyName}
               {listing.companyVerified ? (
-                <BadgeCheck className="size-4 text-primary" aria-label={t('listings.verified')} />
+                <BadgeCheck
+                  className="size-4 text-primary"
+                  aria-label={t('listings.verified')}
+                />
               ) : null}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {t('listings.submittedMeta', {
-                when: t(`listings.submitted.${listing.submittedKey}`),
-              })}
-            </span>
+            {listing.submittedAt ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {t('listings.submittedMeta', {
+                    when: format.fullDate(listing.submittedAt),
+                  })}
+                </span>
+              </>
+            ) : null}
+            {listing.city ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{listing.city}</span>
+              </>
+            ) : null}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {listing.facts.map((fact) => (
-            <div
-              key={`${fact.labelKey}-${fact.valueKey}`}
-              className="rounded-xl bg-muted/70 px-3 py-2.5"
-            >
-              <p className="text-[11px] font-bold text-muted-foreground">
-                {t(`listings.facts.${fact.labelKey}`)}
-              </p>
-              <p className="text-sm font-bold text-foreground">
-                {t(`listings.factValues.${fact.valueKey}`)}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <p className="text-[13px] leading-relaxed text-foreground">
-          {t(`listings.descriptions.${listing.descriptionKey}`)}
-        </p>
-
-        <div className="space-y-2">
-          <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-            {t('listings.checks.title')}
-          </p>
-          <ul className="flex flex-col gap-2">
-            {listing.checks.map((check) => (
-              <li
-                key={check.textKey}
-                className="flex items-start gap-2 text-[13px] text-foreground"
+        {listing.facts.length > 0 ? (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {listing.facts.map((fact) => (
+              <div
+                key={fact.labelKey}
+                className="rounded-xl bg-muted/70 px-3 py-2.5"
               >
-                <CheckIcon state={check.state} />
-                <span>{t(`listings.checks.items.${check.textKey}`)}</span>
-              </li>
+                <p className="text-[11px] font-bold text-muted-foreground">
+                  {t(`listings.facts.${fact.labelKey}`)}
+                </p>
+                <p className="text-sm font-bold break-words text-foreground">
+                  {t(`listings.factValues.${fact.value}`, {
+                    defaultValue: fact.value,
+                  })}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {listing.changes.length > 0 ? (
+          <div className="space-y-2">
+            <SectionTitle>{t('listings.revision.title')}</SectionTitle>
+            <ul className="flex flex-col gap-1.5 text-[13px]">
+              {listing.changes.map((change) => (
+                <li
+                  key={change.field}
+                  className="rounded-lg border border-border px-3 py-2"
+                >
+                  <p className="font-bold text-foreground">
+                    {t(`listings.fields.${change.field}`, {
+                      defaultValue: change.field,
+                    })}
+                  </p>
+                  <p className="text-muted-foreground line-through">
+                    {change.before}
+                  </p>
+                  <p className="text-foreground">{change.after}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {listing.summary ? (
+          <p className="text-[13px] font-bold text-foreground">
+            {listing.summary}
+          </p>
+        ) : null}
+        <p className="text-[13px] leading-relaxed whitespace-pre-line text-foreground">
+          {listing.description}
+        </p>
+        {listing.requirements.length > 0 ? (
+          <ul className="list-disc space-y-1 ps-5 text-[13px] text-foreground">
+            {listing.requirements.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
-        </div>
+        ) : null}
 
-        {open ? (
+        {listing.checks.length > 0 ? (
           <div className="space-y-2">
-            <Label
-              htmlFor="listings-company-note"
-              className="text-[11px] font-bold tracking-wide text-foreground uppercase"
-            >
-              {t('listings.note.label')}
-            </Label>
+            <SectionTitle>{t('listings.checks.title')}</SectionTitle>
+            <ul className="flex flex-col gap-2">
+              {listing.checks.map((check) => (
+                <li
+                  key={check.key}
+                  className="flex items-start gap-2 text-[13px] text-foreground"
+                >
+                  <CheckIcon result={check.result} />
+                  <span>
+                    {t(`listings.checks.keys.${check.key}`, {
+                      defaultValue: check.message,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {listing.history.length > 0 ? (
+          <div className="space-y-2">
+            <SectionTitle>{t('listings.history.title')}</SectionTitle>
+            <ul className="flex flex-col gap-1.5 text-[13px]">
+              {listing.history.map((entry) => (
+                <li key={entry.id} className="text-muted-foreground">
+                  <span className="font-bold text-foreground">
+                    {t(`listings.history.decisions.${entry.decision}`)}
+                  </span>
+                  {entry.reviewer ? ` · ${entry.reviewer}` : ''}
+                  {entry.createdAt
+                    ? ` · ${format.fullDate(entry.createdAt)}`
+                    : ''}
+                  {entry.message ? (
+                    <span className="block whitespace-pre-line">
+                      {entry.message}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {canReview ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="listing-note">{t('listings.note.label')}</Label>
             <Textarea
-              id="listings-company-note"
+              id="listing-note"
               rows={3}
+              maxLength={2000}
               value={note}
-              onChange={(event) => onNoteChange(event.target.value)}
               placeholder={t('listings.note.placeholder')}
-              className="min-h-20 resize-none rounded-xl bg-muted/50 shadow-none"
+              onChange={(event) => onNoteChange(event.target.value)}
             />
           </div>
         ) : null}
       </CardContent>
 
-      {open ? (
-        <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20">
+      {canReview ? (
+        <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20 px-4 py-3 sm:px-5">
           <Button
             type="button"
             variant="ghost"
             className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            disabled={pending}
             onClick={onReject}
           >
             {t('listings.actions.reject')}
@@ -181,17 +274,27 @@ export function ListingsDetail({
             <Button
               type="button"
               variant="outline"
-              className={cn(
-                'border-warning/40 bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning',
-              )}
+              disabled={pending}
               onClick={onRequestChanges}
             >
               {t('listings.actions.requestChanges')}
             </Button>
-            <Button type="button" onClick={onApprove}>
+            <Button type="button" disabled={pending} onClick={onApprove}>
               {t('listings.actions.approve')}
             </Button>
           </div>
+        </CardFooter>
+      ) : canClose ? (
+        <CardFooter className="flex justify-end border-t bg-muted/20 px-4 py-3 sm:px-5">
+          <Button
+            type="button"
+            variant="outline"
+            className="text-destructive"
+            disabled={pending}
+            onClick={onClose}
+          >
+            {t('listings.actions.close')}
+          </Button>
         </CardFooter>
       ) : null}
     </Card>
