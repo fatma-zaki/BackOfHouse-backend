@@ -122,6 +122,11 @@ export class ApplicationsAdminService {
     return { items: await this.views(rows), total };
   }
 
+  /** How many applications a member has sent (user detail stats). */
+  countOfUser(userId: string): Promise<number> {
+    return this.prisma.application.count({ where: { applicantUserId: userId } });
+  }
+
   /** GET /users/{id}/applications (`users.view`), newest first, by cursor. */
   async ofUser(
     actor: Actor | undefined,

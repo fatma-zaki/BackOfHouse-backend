@@ -1173,12 +1173,7 @@
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "importUsers": "Import users",
       "importDisabledHint": "Import is unavailable until an import contract is available.",
-      "view": "View",
-      "exportUserData": "Export user data",
-      "exportUserDisabledHint": "User data export is unavailable until an export contract is available.",
-      "sendMessage": "Send message",
-      "downloadCsv": "Download CSV",
-      "downloadCsvDisabledHint": "CSV download is unavailable until an export contract is available."
+      "view": "View"
     },
     "tabs": {
       "label": "User type",
@@ -1216,52 +1211,9 @@
       "company": "Company",
       "student": "Student"
     },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alUla": "AlUla"
-    },
     "verification": {
       "verified": "Verified",
       "notVerified": "Not verified"
-    },
-    "people": {
-      "reemAlharbi": "Reem Alharbi",
-      "faisalAlotaibi": "Faisal Alotaibi",
-      "saudiEventsGroup": "Saudi Events Group",
-      "nouraAlshehri": "Noura Alshehri",
-      "omarAlghamdi": "Omar Alghamdi",
-      "laylaHassan": "Layla Hassan",
-      "gulfProduceCo": "Gulf Produce Co.",
-      "yousefAlmalki": "Yousef Almalki",
-      "halaAlfarsi": "Hala Alfarsi",
-      "redSeaEvents": "Red Sea Events",
-      "khalidSuspended": "Khalid Almutairi",
-      "saraAlzahrani": "Sara Alzahrani",
-      "genericUser": "User"
-    },
-    "emails": {
-      "reemEmail": "reem.h@example.com",
-      "faisalEmail": "faisal.a@example.com",
-      "saudiEventsEmail": "ops@saudieventsgroup.example",
-      "nouraEmail": "noura.s@example.com",
-      "omarEmail": "omar.g@example.com",
-      "laylaEmail": "layla.h@example.com",
-      "gulfProduceEmail": "hello@gulfproduce.example",
-      "yousefEmail": "yousef.m@example.com",
-      "halaEmail": "hala.f@example.com",
-      "redSeaEmail": "team@redseaevents.example",
-      "khalidEmail": "khalid.m@example.com",
-      "saraEmail": "sara.z@example.com",
-      "genericEmail": "user@example.com"
-    },
-    "phones": {
-      "reemPhone": "+966 5·· ··· 4412",
-      "genericPhone": "+966 5·· ··· 0000"
-    },
-    "universities": {
-      "reemUniversity": "King Saud University"
     },
     "selection": {
       "count": "{{count}} selected",
@@ -1276,23 +1228,23 @@
     },
     "toasts": {
       "suspendConfirmTitle": "Suspend {{count}} selected users?",
-      "suspendConfirmDescription": "They will lose access until an admin restores the accounts. This is a demo confirmation only.",
-      "admin": {
-        "adjustPoints": "Adjust points is not available yet.",
-        "resetPassword": "Reset password link is not available yet.",
-        "removeVerification": "Verification removed (demo).",
-        "dataRequest": "Data request is not available yet.",
-        "suspendAccount": "Account suspended (demo)."
-      },
+      "suspendConfirmDescription": "They will lose access until an admin restores the accounts. It can take a minute.",
       "suspendQueued": "Suspending {{count}} accounts. It can take a minute.",
-      "suspendFailed": "Couldn’t suspend the selected accounts. Try again."
+      "suspendFailed": "Couldn’t suspend the selected accounts. Try again.",
+      "pointsAdjusted": "Points updated for {{name}}.",
+      "done": {
+        "resetPassword": "Reset link sent to {{name}}.",
+        "suspendAccount": "{{name}} is suspended.",
+        "unsuspendAccount": "{{name}} can sign in again.",
+        "removeVerification": "Verification removed for {{name}}."
+      }
     },
     "adminActions": {
       "adjustPoints": "Adjust points",
       "resetPassword": "Reset password link",
       "removeVerification": "Remove verification",
-      "dataRequest": "Data request",
-      "suspendAccount": "Suspend account"
+      "suspendAccount": "Suspend account",
+      "unsuspendAccount": "Lift suspension"
     },
     "dialogs": {
       "suspend": {
@@ -1302,10 +1254,34 @@
       "removeVerification": {
         "title": "Remove verification for {{name}}?",
         "description": "Their verified badge will be removed."
+      },
+      "reason": "Reason",
+      "reasonHint": "Saved in the audit log.",
+      "resetPassword": {
+        "title": "Send {{name}} a password reset link?",
+        "description": "They get an email with a link to choose a new password. No one on the team sees or sets it.",
+        "confirm": "Send link"
+      },
+      "unsuspend": {
+        "title": "Lift the suspension for {{name}}?",
+        "description": "They can sign in again right away."
+      },
+      "adjustPoints": {
+        "title": "Adjust points for {{name}}",
+        "description": "Add or remove points. The member sees the change in their history.",
+        "supportHint": "Support can add up to 500 points per member each month.",
+        "amount": "Points",
+        "reason": "Reason",
+        "note": "Note",
+        "noteHint": "At least 5 characters. The member sees it in their history.",
+        "reasons": {
+          "ATTENDANCE_NOT_RECORDED": "Attendance not recorded",
+          "VOLUNTEER_SHIFT_MISSING": "Volunteer shift missing",
+          "GOODWILL": "Goodwill",
+          "CORRECTION": "Correction",
+          "OTHER": "Other"
+        }
       }
-    },
-    "admins": {
-      "faisalAdmin": "Faisal A."
     },
     "detail": {
       "backToUsers": "Users",
@@ -1319,18 +1295,12 @@
         "verified": "Verified",
         "lastActive": "Last active"
       },
-      "reemVerifiedMeta": "Jun 4, 2026 · by Faisal A.",
-      "reemLastActive": "Today, 9:40",
-      "d3": "3 days ago",
       "tabs": {
         "label": "User activity",
         "points": "Points",
         "applications": "Applications",
-        "events": "Events",
-        "reports": "Reports",
-        "devices": "Devices"
+        "events": "Events"
       },
-      "tabPlaceholder": "{{tab}} activity will appear here when available.",
       "kpis": {
         "pointsBalance": "Points balance",
         "applications": "Applications",
@@ -1344,36 +1314,42 @@
         "points": "Points"
       },
       "emptyPoints": "No points activity yet.",
-      "pointDates": {
-        "sep26": "Sep 26",
-        "sep20": "Sep 20",
-        "sep5": "Sep 5",
-        "aug28": "Aug 28",
-        "aug14": "Aug 14"
-      },
-      "pointActivities": {
-        "attendedRiyadhTech": "Attended Riyadh Tech Summit",
-        "redeemedHighlight": "Redeemed Profile Highlight · 7 days",
-        "manualSep5Event": "Attended Jeddah Design Week",
-        "profileComplete": "Completed profile",
-        "companyReferral": "Volunteer shift confirmed · Expo Crew"
-      },
-      "pointSources": {
-        "checkInScan": "Check-in scan",
-        "reward": "Reward",
-        "manualFaisal": "Manual · Faisal A.",
-        "system": "System",
-        "company": "Company"
-      },
       "internalNotesTitle": "Internal notes",
       "internalNotesHint": "Only visible to admins",
       "addNotePlaceholder": "Add a note…",
       "addNote": "Add",
-      "noteDates": {
-        "sep12": "Sep 12"
+      "hiddenForRole": "Hidden for your role",
+      "verifiedOnBy": "{{date}} · by {{name}}",
+      "loadMore": "Load more",
+      "loadingMore": "Loading…",
+      "emptyApplications": "No applications yet.",
+      "emptyEvents": "No event registrations yet.",
+      "noNotes": "No notes yet.",
+      "noteFailed": "Couldn’t add the note. Try again.",
+      "manualBy": "Manual · {{name}}",
+      "applicationStatus": {
+        "APPLIED": "Applied",
+        "IN_REVIEW": "In review",
+        "SHORTLISTED": "Shortlisted",
+        "SELECTED": "Selected",
+        "NOT_SELECTED": "Not selected",
+        "WITHDRAWN": "Withdrawn"
       },
-      "noteBodies": {
-        "reemNoteSep12": "Manual +200 for Jeddah Design Week — attendance confirmed offline."
+      "registrationStatus": {
+        "REGISTERED": "Registered",
+        "CANCELLED": "Cancelled",
+        "ATTENDED": "Attended",
+        "NO_SHOW": "No show"
+      },
+      "pointTypes": {
+        "EVENT_ATTENDANCE": "Event attendance",
+        "VOLUNTEER_SHIFT": "Volunteer shift",
+        "PROFILE_COMPLETED": "Profile completed",
+        "REFERRAL": "Referral",
+        "WORKSHOP_ATTENDANCE": "Workshop",
+        "REWARD_REDEMPTION": "Reward",
+        "MANUAL_ADJUSTMENT": "Manual",
+        "REVERSAL": "Reversal"
       }
     },
     "states": {
@@ -1387,30 +1363,12 @@
       "missingIdTitle": "Missing user",
       "missingIdDescription": "Open a user from the directory to view their profile."
     },
-    "joined": {
-      "mar2025": "Mar 12, 2025",
-      "feb2025": "Feb 3, 2025",
-      "jan2025": "Jan 18, 2025",
-      "sep2025": "Sep 1, 2025",
-      "aug2025": "Aug 14, 2025",
-      "jul2025": "Jul 22, 2025",
-      "jun2025": "Jun 9, 2025",
-      "may2025": "May 2, 2025",
-      "apr2025": "Apr 19, 2025",
-      "dec2024": "Dec 11, 2024"
-    },
-    "lastActive": {
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "d1": "1 day ago",
-      "d2": "2 days ago",
-      "d3": "3 days ago",
-      "d5": "5 days ago",
-      "d7": "7 days ago",
-      "w1": "1 week ago",
-      "w2": "2 weeks ago",
-      "w3": "3 weeks ago",
-      "m1": "1 month ago"
+    "errors": {
+      "monthlyCap": "This would go over the 500-point monthly limit for this member.",
+      "forbidden": "You don’t have permission to do this.",
+      "invalid": "Check the details and try again.",
+      "invalidWith": "Check the details: {{detail}}.",
+      "generic": "Something went wrong. Try again."
     }
   },
   "companies": {

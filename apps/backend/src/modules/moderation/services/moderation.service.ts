@@ -163,6 +163,11 @@ export class ModerationService {
     );
   }
 
+  /** Reports made against content a member is answerable for (user detail stats). */
+  countAgainst(userId: string): Promise<number> {
+    return this.prisma.moderationCase.count({ where: { ownerUserId: userId } });
+  }
+
   async list(actor: Actor | undefined, input: unknown): Promise<{ items: ModerationCaseView[]; total: number }> {
     this.requireStaff(actor, 'moderation.view');
     const query = parseInput(listSchema, input);

@@ -1,13 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
-import type { UserDetailKpi } from '@/features/users/types/users.types'
+import type { UserDetailStats } from '@/features/users/types/users.types'
 
 type UserDetailKpiGridProps = {
-  kpis: readonly UserDetailKpi[]
+  stats: UserDetailStats
 }
 
-export function UserDetailKpiGrid({ kpis }: UserDetailKpiGridProps) {
-  const { t } = useTranslation()
+export function UserDetailKpiGrid({ stats }: UserDetailKpiGridProps) {
+  const { t, i18n } = useTranslation()
+  const kpis = [
+    { id: 'pointsBalance', value: stats.points },
+    { id: 'applications', value: stats.applications },
+    { id: 'eventsAttended', value: stats.eventsAttended },
+    { id: 'reportsAgainst', value: stats.reportsAgainst },
+  ]
 
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -18,7 +24,7 @@ export function UserDetailKpiGrid({ kpis }: UserDetailKpiGridProps) {
               {t(`users.detail.kpis.${kpi.id}`)}
             </p>
             <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
-              {kpi.value}
+              {kpi.value.toLocaleString(i18n.resolvedLanguage)}
             </p>
           </CardContent>
         </Card>

@@ -1173,12 +1173,7 @@
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
       "importUsers": "استيراد مستخدمين",
       "importDisabledHint": "الاستيراد غير متاح حتى يتوفر عقد استيراد.",
-      "view": "عرض",
-      "exportUserData": "تصدير بيانات المستخدم",
-      "exportUserDisabledHint": "تصدير بيانات المستخدم غير متاح حتى يتوفر عقد تصدير.",
-      "sendMessage": "إرسال رسالة",
-      "downloadCsv": "تنزيل CSV",
-      "downloadCsvDisabledHint": "تنزيل CSV غير متاح حتى يتوفر عقد تصدير."
+      "view": "عرض"
     },
     "tabs": {
       "label": "نوع المستخدم",
@@ -1216,52 +1211,9 @@
       "company": "الشركة",
       "student": "طالب"
     },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alUla": "العلا"
-    },
     "verification": {
       "verified": "موثّقة",
       "notVerified": "غير موثّق"
-    },
-    "people": {
-      "reemAlharbi": "ريم الحربي",
-      "faisalAlotaibi": "فيصل العتيبي",
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "nouraAlshehri": "نورة الشهري",
-      "omarAlghamdi": "عمر الغامدي",
-      "laylaHassan": "ليلى حسن",
-      "gulfProduceCo": "Gulf Produce Co.",
-      "yousefAlmalki": "يوسف المالكي",
-      "halaAlfarsi": "هالة الفارسي",
-      "redSeaEvents": "Red Sea Events",
-      "khalidSuspended": "خالد المطيري",
-      "saraAlzahrani": "سارة الزهراني",
-      "genericUser": "المستخدم"
-    },
-    "emails": {
-      "reemEmail": "reem.h@example.com",
-      "faisalEmail": "faisal.a@example.com",
-      "saudiEventsEmail": "ops@saudieventsgroup.example",
-      "nouraEmail": "noura.s@example.com",
-      "omarEmail": "omar.g@example.com",
-      "laylaEmail": "layla.h@example.com",
-      "gulfProduceEmail": "hello@gulfproduce.example",
-      "yousefEmail": "yousef.m@example.com",
-      "halaEmail": "hala.f@example.com",
-      "redSeaEmail": "team@redseaevents.example",
-      "khalidEmail": "khalid.m@example.com",
-      "saraEmail": "sara.z@example.com",
-      "genericEmail": "user@example.com"
-    },
-    "phones": {
-      "reemPhone": "+966 5·· ··· 4412",
-      "genericPhone": "+966 5·· ··· 0000"
-    },
-    "universities": {
-      "reemUniversity": "جامعة الملك سعود"
     },
     "selection": {
       "count": "{{count}} محدّد",
@@ -1276,23 +1228,23 @@
     },
     "toasts": {
       "suspendConfirmTitle": "إيقاف {{count}} من المستخدمين المحدّدين؟",
-      "suspendConfirmDescription": "سيفقدون الوصول حتى يعيد مشرف تفعيل الحسابات. هذا تأكيد تجريبي فقط.",
-      "admin": {
-        "adjustPoints": "تعديل النقاط غير متاح بعد.",
-        "resetPassword": "رابط إعادة كلمة المرور غير متاح بعد.",
-        "removeVerification": "أُزيل التوثيق (تجريبي).",
-        "dataRequest": "طلب البيانات غير متاح بعد.",
-        "suspendAccount": "تم إيقاف الحساب (تجريبي)."
-      },
+      "suspendConfirmDescription": "سيفقدون الوصول حتى يستعيد أحد المشرفين الحسابات. قد يستغرق ذلك دقيقة.",
       "suspendQueued": "جارٍ إيقاف {{count}} حساب. قد يستغرق ذلك دقيقة.",
-      "suspendFailed": "تعذّر إيقاف الحسابات المحددة. حاول مرة أخرى."
+      "suspendFailed": "تعذّر إيقاف الحسابات المحددة. حاول مرة أخرى.",
+      "pointsAdjusted": "تم تحديث نقاط {{name}}.",
+      "done": {
+        "resetPassword": "تم إرسال رابط إعادة التعيين إلى {{name}}.",
+        "suspendAccount": "تم إيقاف {{name}}.",
+        "unsuspendAccount": "يمكن لـ {{name}} تسجيل الدخول مجددًا.",
+        "removeVerification": "تمت إزالة توثيق {{name}}."
+      }
     },
     "adminActions": {
       "adjustPoints": "تعديل النقاط",
       "resetPassword": "رابط إعادة كلمة المرور",
       "removeVerification": "إزالة التوثيق",
-      "dataRequest": "طلب بيانات",
-      "suspendAccount": "إيقاف الحساب"
+      "suspendAccount": "إيقاف الحساب",
+      "unsuspendAccount": "رفع الإيقاف"
     },
     "dialogs": {
       "suspend": {
@@ -1302,10 +1254,34 @@
       "removeVerification": {
         "title": "إزالة توثيق {{name}}؟",
         "description": "ستُزال شارة التوثيق من حسابهم."
+      },
+      "reason": "السبب",
+      "reasonHint": "يُحفظ في سجل التدقيق.",
+      "resetPassword": {
+        "title": "إرسال رابط إعادة تعيين كلمة المرور إلى {{name}}؟",
+        "description": "سيصله بريد برابط لاختيار كلمة مرور جديدة. لا أحد في الفريق يراها أو يعيّنها.",
+        "confirm": "إرسال الرابط"
+      },
+      "unsuspend": {
+        "title": "رفع الإيقاف عن {{name}}؟",
+        "description": "يمكنه تسجيل الدخول فورًا."
+      },
+      "adjustPoints": {
+        "title": "تعديل نقاط {{name}}",
+        "description": "أضف نقاطًا أو اخصمها. يرى العضو التغيير في سجله.",
+        "supportHint": "يمكن للدعم إضافة 500 نقطة كحد أقصى لكل عضو شهريًا.",
+        "amount": "النقاط",
+        "reason": "السبب",
+        "note": "ملاحظة",
+        "noteHint": "5 أحرف على الأقل. يراها العضو في سجله.",
+        "reasons": {
+          "ATTENDANCE_NOT_RECORDED": "لم يُسجَّل الحضور",
+          "VOLUNTEER_SHIFT_MISSING": "مناوبة تطوعية غير مسجلة",
+          "GOODWILL": "بادرة حسن نية",
+          "CORRECTION": "تصحيح",
+          "OTHER": "أخرى"
+        }
       }
-    },
-    "admins": {
-      "faisalAdmin": "فيصل ع."
     },
     "detail": {
       "backToUsers": "المستخدمون",
@@ -1319,18 +1295,12 @@
         "verified": "موثّقة",
         "lastActive": "آخر نشاط"
       },
-      "reemVerifiedMeta": "4 يونيو 2026 · بواسطة فيصل ع.",
-      "reemLastActive": "اليوم 9:40",
-      "d3": "قبل 3 أيام",
       "tabs": {
         "label": "نشاط المستخدم",
         "points": "النقاط",
         "applications": "الطلبات",
-        "events": "الفعاليات",
-        "reports": "البلاغات",
-        "devices": "الأجهزة"
+        "events": "الفعاليات"
       },
-      "tabPlaceholder": "سيظهر نشاط {{tab}} هنا عند توفره.",
       "kpis": {
         "pointsBalance": "رصيد النقاط",
         "applications": "الطلبات",
@@ -1344,36 +1314,42 @@
         "points": "النقاط"
       },
       "emptyPoints": "لا يوجد نشاط نقاط بعد.",
-      "pointDates": {
-        "sep26": "26 سبتمبر",
-        "sep20": "20 سبتمبر",
-        "sep5": "5 سبتمبر",
-        "aug28": "28 أغسطس",
-        "aug14": "14 أغسطس"
-      },
-      "pointActivities": {
-        "attendedRiyadhTech": "حضور قمة الرياض التقنية",
-        "redeemedHighlight": "استبدال إبراز الملف · 7 أيام",
-        "manualSep5Event": "حضور أسبوع جدة للتصميم",
-        "profileComplete": "إكمال الملف الشخصي",
-        "companyReferral": "تأكيد نوبة تطوع · فريق المعرض"
-      },
-      "pointSources": {
-        "checkInScan": "مسح دخول",
-        "reward": "المكافأة",
-        "manualFaisal": "يدوي · فيصل أ.",
-        "system": "النظام",
-        "company": "الشركة"
-      },
       "internalNotesTitle": "ملاحظات داخلية",
       "internalNotesHint": "تظهر للمشرفين فقط",
       "addNotePlaceholder": "أضف ملاحظة…",
       "addNote": "إضافة",
-      "noteDates": {
-        "sep12": "12 سبتمبر"
+      "hiddenForRole": "مخفي لدورك",
+      "verifiedOnBy": "{{date}} · بواسطة {{name}}",
+      "loadMore": "عرض المزيد",
+      "loadingMore": "جارٍ التحميل…",
+      "emptyApplications": "لا توجد طلبات بعد.",
+      "emptyEvents": "لا توجد تسجيلات في فعاليات بعد.",
+      "noNotes": "لا توجد ملاحظات بعد.",
+      "noteFailed": "تعذّرت إضافة الملاحظة. حاول مرة أخرى.",
+      "manualBy": "يدوي · {{name}}",
+      "applicationStatus": {
+        "APPLIED": "تم التقديم",
+        "IN_REVIEW": "قيد المراجعة",
+        "SHORTLISTED": "في القائمة المختصرة",
+        "SELECTED": "تم الاختيار",
+        "NOT_SELECTED": "لم يتم الاختيار",
+        "WITHDRAWN": "منسحب"
       },
-      "noteBodies": {
-        "reemNoteSep12": "إضافة يدوية +200 لأسبوع جدة للتصميم — تأكيد الحضور خارج المنصة."
+      "registrationStatus": {
+        "REGISTERED": "مسجّل",
+        "CANCELLED": "ملغى",
+        "ATTENDED": "حضر",
+        "NO_SHOW": "لم يحضر"
+      },
+      "pointTypes": {
+        "EVENT_ATTENDANCE": "حضور فعالية",
+        "VOLUNTEER_SHIFT": "مناوبة تطوعية",
+        "PROFILE_COMPLETED": "إكمال الملف",
+        "REFERRAL": "دعوة صديق",
+        "WORKSHOP_ATTENDANCE": "ورشة عمل",
+        "REWARD_REDEMPTION": "مكافأة",
+        "MANUAL_ADJUSTMENT": "يدوي",
+        "REVERSAL": "عكس"
       }
     },
     "states": {
@@ -1387,30 +1363,12 @@
       "missingIdTitle": "معرّف المستخدم مفقود",
       "missingIdDescription": "افتح مستخدماً من الدليل لعرض ملفه."
     },
-    "joined": {
-      "mar2025": "12 مارس 2025",
-      "feb2025": "3 فبراير 2025",
-      "jan2025": "18 يناير 2025",
-      "sep2025": "1 سبتمبر 2025",
-      "aug2025": "14 أغسطس 2025",
-      "jul2025": "22 يوليو 2025",
-      "jun2025": "9 يونيو 2025",
-      "may2025": "2 مايو 2025",
-      "apr2025": "19 أبريل 2025",
-      "dec2024": "11 ديسمبر 2024"
-    },
-    "lastActive": {
-      "today": "اليوم",
-      "yesterday": "أمس",
-      "d1": "قبل يوم",
-      "d2": "قبل يومين",
-      "d3": "قبل 3 أيام",
-      "d5": "قبل 5 أيام",
-      "d7": "منذ 7 أيام",
-      "w1": "قبل أسبوع",
-      "w2": "قبل أسبوعين",
-      "w3": "منذ 3 أسابيع",
-      "m1": "قبل شهر"
+    "errors": {
+      "monthlyCap": "سيتجاوز هذا حد 500 نقطة الشهري لهذا العضو.",
+      "forbidden": "ليست لديك صلاحية القيام بذلك.",
+      "invalid": "راجع البيانات وحاول مرة أخرى.",
+      "invalidWith": "راجع البيانات: {{detail}}.",
+      "generic": "حدث خطأ. حاول مرة أخرى."
     }
   },
   "companies": {

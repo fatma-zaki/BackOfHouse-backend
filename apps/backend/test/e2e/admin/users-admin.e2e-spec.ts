@@ -90,6 +90,22 @@ describe('Users and notes in the back office (e2e)', () => {
       expect((await staff('get', '/users?sort=email')).status).toBe(422);
     });
 
+    it('shows each member’s points balance and the detail’s activity counts', async () => {
+      await admin.query(
+        `INSERT INTO app.point_balances (user_id, balance, total_earned, total_spent, updated_at)
+         VALUES ($1, 350, 400, 50, now())`,
+        [sara.userId],
+      );
+      const rows = (await staff('get', '/users')).body.data as { id: string; points: number }[];
+      expect(rows.find((r) => r.id === sara.userId)?.points).toBe(350);
+      expect(rows.find((r) => r.id === nora.userId)?.points).toBe(0);
+
+      const detail = await staff('get', `/users/${sara.userId}`);
+      expectAdmin(detail, 'get', '/users/{id}', 200);
+      expect(detail.body.data.user.points).toBe(350);
+      expect(detail.body.data.stats).toEqual({ points: 350, applications: 0, events_attended: 0, reports_against: 0 });
+    });
+
     it('shows contact details only to roles allowed to see them, and audits it', async () => {
       const full = await staff('get', `/users/${sara.userId}`);
       expectAdmin(full, 'get', '/users/{id}', 200);

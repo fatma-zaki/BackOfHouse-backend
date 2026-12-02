@@ -105,8 +105,6 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
     )
   }
 
-  const userName = t(`users.people.${data.profile.nameKey}`)
-
   return (
     <div className="flex flex-col gap-4">
       <UserDetailHeader profile={data.profile} />
@@ -114,13 +112,13 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <UserDetailProfileCard profile={data.profile} />
-          <UserDetailAdminActions userName={userName} />
+          <UserDetailAdminActions user={data} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <UserDetailKpiGrid kpis={data.kpis} />
-          <UserDetailMainPanel pointsEntries={data.pointsEntries} />
-          <UserDetailNotes key={userId} initialNotes={data.internalNotes} />
+          <UserDetailKpiGrid stats={data.stats} />
+          <UserDetailMainPanel userId={userId} />
+          <UserDetailNotes userId={userId} />
         </div>
       </div>
     </div>

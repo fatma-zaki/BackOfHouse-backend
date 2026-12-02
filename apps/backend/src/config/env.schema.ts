@@ -109,6 +109,14 @@ export const envSchema = z
     STORAGE_BUCKET_PRIVATE: z.string().default('private-documents'),
     STORAGE_BUCKET_QUARANTINE: z.string().default('quarantine'),
     SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+    // Cloudflare R2 (S3-compatible). The three keys go together: all or none.
+    R2_ACCOUNT_ID: z.string().min(1).optional(),
+    R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+    R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    // Defaults to https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com when unset.
+    R2_ENDPOINT: z.string().url().optional(),
+    // Public URL of the public-media bucket (custom domain or r2.dev).
+    R2_PUBLIC_BASE_URL: z.string().url().optional(),
   })
   .superRefine((env, ctx) => {
     for (const platform of ['IOS', 'ANDROID'] as const) {
@@ -157,6 +165,12 @@ export const envSchema = z
     if (fcm.some((key) => env[key]) && !fcm.every((key) => env[key])) {
       for (const key of fcm.filter((k) => !env[k])) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'is required when any FCM_* variable is set' });
+      }
+    }
+    const r2 = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'] as const;
+    if (r2.some((key) => env[key]) && !r2.every((key) => env[key])) {
+      for (const key of r2.filter((k) => !env[k])) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'is required when any R2_* key is set' });
       }
     }
     if (env.APP_ENV === 'production' && env.CORS_ALLOWED_ORIGINS.length === 0) {
