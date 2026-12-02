@@ -1,12 +1,14 @@
 import { BadgeCheck, Lock } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { UsersTypeBadge } from '@/features/users/components/users-type-badge'
-import { cn } from '@/lib/utils'
 import type {
   UserAvatarTone,
   UserDetailProfile,
 } from '@/features/users/types/users.types'
+import { useDateFormat } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 const avatarToneClassNames: Record<UserAvatarTone, string> = {
   violet: 'bg-primary/15 text-primary',
@@ -17,49 +19,51 @@ const avatarToneClassNames: Record<UserAvatarTone, string> = {
   slate: 'bg-muted text-muted-foreground',
 }
 
-const DETAIL_LAST_ACTIVE_KEYS = new Set(['reemLastActive'])
-
-function resolveLastActiveLabel(
-  lastActiveKey: string,
-  t: (key: string) => string,
-): string {
-  if (DETAIL_LAST_ACTIVE_KEYS.has(lastActiveKey)) {
-    return t(`users.detail.${lastActiveKey}`)
-  }
-  return t(`users.lastActive.${lastActiveKey}`)
-}
-
 type UserDetailProfileCardProps = {
   profile: UserDetailProfile
 }
 
 export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
+  const [now] = useState(() => Date.now())
+  // Email and phone come back null for roles without users.contact.view.
+  const hidden = t('users.detail.hiddenForRole')
 
-  const detailRows = [
-    { labelKey: 'email', value: t(`users.emails.${profile.emailKey}`) },
-    { labelKey: 'phone', value: t(`users.phones.${profile.phoneKey}`) },
-    ...(profile.universityKey
-      ? [
-          {
-            labelKey: 'university',
-            value: t(`users.universities.${profile.universityKey}`),
-          },
-        ]
+  const detailRows: { labelKey: string; value: string; ltr?: boolean }[] = [
+    {
+      labelKey: 'email',
+      value: profile.email ?? hidden,
+      ltr: Boolean(profile.email),
+    },
+    {
+      labelKey: 'phone',
+      value: profile.phone ?? hidden,
+      ltr: Boolean(profile.phone),
+    },
+    ...(profile.university
+      ? [{ labelKey: 'university', value: profile.university }]
       : []),
-    ...(profile.verifiedMetaKey
+    ...(profile.verifiedAt
       ? [
           {
-            labelKey: 'verifiedOn',
-            value: t(`users.detail.${profile.verifiedMetaKey}`),
+            labelKey: 'verified',
+            value: profile.verifiedBy
+              ? t('users.detail.verifiedOnBy', {
+                  date: format.fullDate(profile.verifiedAt),
+                  name: profile.verifiedBy,
+                })
+              : format.fullDate(profile.verifiedAt),
           },
         ]
       : []),
     {
       labelKey: 'lastActive',
-      value: resolveLastActiveLabel(profile.lastActiveKey, t),
+      value: profile.lastActiveAt
+        ? format.relative(profile.lastActiveAt, now)
+        : '—',
     },
-  ] as const
+  ]
 
   return (
     <Card className="shadow-sm">
@@ -76,7 +80,7 @@ export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
           </span>
           <div className="min-w-0 space-y-1.5">
             <p className="flex flex-wrap items-center gap-1.5 text-lg font-bold text-foreground">
-              {t(`users.people.${profile.nameKey}`)}
+              {profile.name}
               {profile.verified ? (
                 <BadgeCheck
                   className="size-4 text-primary"
@@ -85,11 +89,9 @@ export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
               ) : null}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {profile.typeIds.map((typeId) => (
-                <UsersTypeBadge key={typeId} typeId={typeId}>
-                  {t(`users.types.${typeId}`)}
-                </UsersTypeBadge>
-              ))}
+              <UsersTypeBadge typeId={profile.typeId}>
+                {t(`users.types.${profile.typeId}`)}
+              </UsersTypeBadge>
             </div>
           </div>
         </div>
@@ -103,7 +105,10 @@ export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
               <dt className="font-bold text-muted-foreground">
                 {t(`users.detail.fields.${row.labelKey}`)}
               </dt>
-              <dd className="min-w-0 font-medium text-foreground">
+              <dd
+                className="min-w-0 break-words font-medium text-foreground"
+                dir={row.ltr ? 'ltr' : undefined}
+              >
                 {row.value}
               </dd>
             </div>
@@ -112,11 +117,7 @@ export function UserDetailProfileCard({ profile }: UserDetailProfileCardProps) {
 
         <div className="flex gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <p>
-            {t('users.detail.privacyNote', {
-              name: t(`users.people.${profile.nameKey}`),
-            })}
-          </p>
+          <p>{t('users.detail.privacyNote', { name: profile.name })}</p>
         </div>
       </CardContent>
     </Card>

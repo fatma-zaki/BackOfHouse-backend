@@ -286,6 +286,16 @@ export class PointsService {
     return this.summaryOf(userId);
   }
 
+  /** Current balances for the back office users table; members with no entries are left out (0). */
+  async balancesOf(userIds: readonly string[]): Promise<Map<string, number>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.prisma.pointBalance.findMany({
+      where: { userId: { in: [...userIds] } },
+      select: { userId: true, balance: true },
+    });
+    return new Map(rows.map((r) => [r.userId, r.balance]));
+  }
+
   async summaryOf(userId: string): Promise<PointsSummaryView> {
     const [balance, month] = await Promise.all([
       this.prisma.pointBalance.findUnique({ where: { userId } }),

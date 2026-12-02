@@ -14,7 +14,11 @@ import type { Actor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { AdminPaginationQueryDto, Page, OffsetPageMeta } from '../../../common/pagination';
 import { UserAdminDetailView, UserAdminRowView, UsersAdminService } from '../../../modules/backoffice';
+import { PointsService } from '../../../modules/engagement';
+import { EventsService } from '../../../modules/events';
 import { AccountStatusService, MemberAuthService } from '../../../modules/identity';
+import { ModerationService } from '../../../modules/moderation';
+import { ApplicationsAdminService } from '../../../modules/opportunities';
 import { VerificationReviewService } from '../../../modules/verification';
 import { RequirePermission } from '../require-permission.decorator';
 
@@ -57,15 +61,22 @@ export class UsersQueryDto extends AdminPaginationQueryDto {
 const OK = { description: 'OK', schema: { type: 'object', properties: { data: {} } } };
 const OBJECT_BODY = { schema: { type: 'object' } };
 
-function presentRow(r: UserAdminRowView) {
+/** Activity counts on the user detail, from the modules that own them. */
+interface UserStats {
+  points: number;
+  applications: number;
+  events_attended: number;
+  reports_against: number;
+}
+
+function presentRow(r: UserAdminRowView, points: number | null) {
   return {
     id: r.id,
     full_name: r.fullName,
     email_masked: r.emailMasked,
     type: r.type,
     city: r.city,
-    // Points arrive with Phase 6.
-    points: null,
+    points,
     verification: r.verification,
     status: r.status,
     joined_at: r.joinedAt.toISOString(),
@@ -73,16 +84,16 @@ function presentRow(r: UserAdminRowView) {
   };
 }
 
-/** contracts/admin `UserAdminDetail`. Activity stats fill in with Phases 5 to 7. */
-function presentDetail(d: UserAdminDetailView) {
+/** contracts/admin `UserAdminDetail`. */
+function presentDetail(d: UserAdminDetailView, stats: UserStats) {
   return {
-    user: presentRow(d.user),
+    user: presentRow(d.user, stats.points),
     email: d.email,
     phone: d.phone,
     university: null,
     verified_at: d.verifiedAt?.toISOString() ?? null,
     verified_by: d.verifiedBy,
-    stats: { points: 0, applications: 0, events_attended: 0, reports_against: 0 },
+    stats,
     allowed_actions: d.allowedActions,
   };
 }
@@ -97,6 +108,10 @@ export class AdminUsersController {
     private readonly accounts: AccountStatusService,
     private readonly auth: MemberAuthService,
     private readonly verification: VerificationReviewService,
+    private readonly points: PointsService,
+    private readonly applications: ApplicationsAdminService,
+    private readonly events: EventsService,
+    private readonly moderation: ModerationService,
   ) {}
 
   @Get()
@@ -104,8 +119,9 @@ export class AdminUsersController {
   @ApiOkResponse(OK)
   async list(@CurrentActor() actor: Actor | undefined, @Query() query: UsersQueryDto) {
     const { items, total, counts } = await this.users.list(actor, query);
+    const balances = await this.points.balancesOf(items.map((r) => r.id));
     return new Page<ReturnType<typeof presentRow>, OffsetPageMeta>(
-      items.map(presentRow),
+      items.map((r) => presentRow(r, balances.get(r.id) ?? 0)),
       {
         page: query.page,
         page_size: query.page_size,
@@ -121,7 +137,7 @@ export class AdminUsersController {
   @RequirePermission('users.view')
   @ApiOkResponse(OK)
   async detail(@CurrentActor() actor: Actor | undefined, @Param('id') id: string) {
-    return presentDetail(await this.users.detail(actor, id));
+    return this.detailWithStats(actor, id);
   }
 
   @Post('bulk')
@@ -149,7 +165,7 @@ export class AdminUsersController {
   @ApiOkResponse(OK)
   async suspend(@CurrentActor() actor: Actor | undefined, @Param('id') id: string, @Body() body: unknown) {
     await this.accounts.suspend(actor, id, body);
-    return presentDetail(await this.users.detail(actor, id));
+    return this.detailWithStats(actor, id);
   }
 
   @Post(':id/unsuspend')
@@ -158,7 +174,7 @@ export class AdminUsersController {
   @ApiOkResponse(OK)
   async unsuspend(@CurrentActor() actor: Actor | undefined, @Param('id') id: string) {
     await this.accounts.unsuspend(actor, id);
-    return presentDetail(await this.users.detail(actor, id));
+    return this.detailWithStats(actor, id);
   }
 
   @Post(':id/verification/remove')
@@ -168,6 +184,24 @@ export class AdminUsersController {
   @ApiOkResponse(OK)
   async removeVerification(@CurrentActor() actor: Actor | undefined, @Param('id') id: string, @Body() body: unknown) {
     await this.verification.removeForUser(actor, id, body);
-    return presentDetail(await this.users.detail(actor, id));
+    return this.detailWithStats(actor, id);
+  }
+
+  /** The detail with activity counts. detail() checks the permission and that the user exists first. */
+  private async detailWithStats(actor: Actor | undefined, id: string) {
+    const detail = await this.users.detail(actor, id);
+    const userId = detail.user.id;
+    const [summary, applications, eventsAttended, reportsAgainst] = await Promise.all([
+      this.points.summaryOf(userId),
+      this.applications.countOfUser(userId),
+      this.events.attendedCountOf(userId),
+      this.moderation.countAgainst(userId),
+    ]);
+    return presentDetail(detail, {
+      points: summary.balance,
+      applications,
+      events_attended: eventsAttended,
+      reports_against: reportsAgainst,
+    });
   }
 }

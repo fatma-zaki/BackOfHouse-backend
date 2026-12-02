@@ -604,6 +604,11 @@ export class EventsService {
     return { awarded, pointsEach: event.pointsForAttendance, skippedAlreadyAwarded: skipped };
   }
 
+  /** Events a member attended, verified at the door (user detail stats). */
+  attendedCountOf(userId: string): Promise<number> {
+    return this.prisma.eventRegistration.count({ where: { userId, status: 'ATTENDED' } });
+  }
+
   /** GET /users/{id}/events (`users.view`): the member's registrations, newest first. */
   async ofUser(
     actor: Actor | undefined,

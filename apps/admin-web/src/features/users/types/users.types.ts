@@ -45,64 +45,49 @@ export type UsersDashboardData = {
   total: number
 }
 
-export type UserDetailTabId =
-  'points' | 'applications' | 'events' | 'reports' | 'devices'
+export type UserDetailTabId = 'points' | 'applications' | 'events'
 
 export type UserPointsSourceTone =
   'success' | 'violet' | 'warning' | 'neutral' | 'info'
 
-export type UserPointsEntry = {
-  id: string
-  dateKey: string
-  activityKey: string
-  sourceId: string
-  sourceTone: UserPointsSourceTone
-  points: number
-}
+/** The API's allowed actions for the signed-in staff member on this user. */
+export type UserAllowedAction =
+  | 'ADJUST_POINTS'
+  | 'RESET_PASSWORD'
+  | 'REMOVE_VERIFICATION'
+  | 'DATA_REQUEST'
+  | 'SUSPEND'
+  | 'UNSUSPEND'
 
-export type UserDetailKpiId =
-  'pointsBalance' | 'applications' | 'eventsAttended' | 'reportsAgainst'
-
-export type UserDetailKpi = {
-  id: UserDetailKpiId
-  value: string
-}
-
-export type UserAdminActionId =
-  | 'adjustPoints'
-  | 'resetPassword'
-  | 'removeVerification'
-  | 'dataRequest'
-  | 'suspendAccount'
-
-export type UserInternalNote = {
-  id: string
-  authorInitials: string
-  authorNameKey: string
-  dateKey: string
-  bodyKey: string
-}
-
+/** `GET /users/{id}`, ready for the page. */
 export type UserDetailProfile = {
   id: string
-  nameKey: string
-  emailKey: string
-  phoneKey: string
-  universityKey?: string
+  name: string
+  /** Only for roles with users.contact.view. */
+  email: string | null
+  phone: string | null
+  university: string | null
   initials: string
   avatarTone: UserAvatarTone
   verified: boolean
-  typeIds: readonly UserTypeId[]
-  cityId: string
-  memberSinceKey: string
-  verifiedMetaKey?: string
-  lastActiveKey: string
-  subtitleTypeKeys: readonly string[]
+  typeId: UserTypeId
+  city: string | null
+  suspended: boolean
+  joinedAt: string | null
+  lastActiveAt: string | null
+  verifiedAt: string | null
+  verifiedBy: string | null
+}
+
+export type UserDetailStats = {
+  points: number
+  applications: number
+  eventsAttended: number
+  reportsAgainst: number
 }
 
 export type UserDetailData = {
   profile: UserDetailProfile
-  kpis: readonly UserDetailKpi[]
-  pointsEntries: readonly UserPointsEntry[]
-  internalNotes: readonly UserInternalNote[]
+  stats: UserDetailStats
+  allowedActions: readonly UserAllowedAction[]
 }

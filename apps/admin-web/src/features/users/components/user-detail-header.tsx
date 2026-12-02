@@ -1,9 +1,8 @@
-import { ChevronLeft, Download, Send } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import type { UserDetailProfile } from '@/features/users/types/users.types'
+import { useDateFormat } from '@/lib/format'
 
 type UserDetailHeaderProps = {
   profile: UserDetailProfile
@@ -11,14 +10,18 @@ type UserDetailHeaderProps = {
 
 export function UserDetailHeader({ profile }: UserDetailHeaderProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   const subtitleParts = [
-    ...profile.subtitleTypeKeys.map((key) => t(`users.types.${key}`)),
-    t(`users.cities.${profile.cityId}`),
-    t('users.detail.memberSince', {
-      date: t(`users.joined.${profile.memberSinceKey}`),
-    }),
-  ]
+    t(`users.types.${profile.typeId}`),
+    profile.city,
+    profile.joinedAt
+      ? t('users.detail.memberSince', {
+          date: format.monthYear(profile.joinedAt),
+        })
+      : null,
+    profile.suspended ? t('users.table.suspended') : null,
+  ].filter(Boolean)
 
   return (
     <div className="flex flex-col gap-3">
@@ -30,38 +33,13 @@ export function UserDetailHeader({ profile }: UserDetailHeaderProps) {
         {t('users.detail.backToUsers')}
       </Link>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-            {t(`users.people.${profile.nameKey}`)}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {subtitleParts.join(' · ')}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            aria-disabled="true"
-            title={t('users.actions.exportUserDisabledHint')}
-            className="h-9 rounded-full border-primary bg-transparent px-4 font-medium text-primary shadow-none hover:bg-transparent hover:text-primary disabled:pointer-events-none disabled:opacity-100"
-          >
-            <Download data-icon="inline-start" aria-hidden="true" />
-            {t('users.actions.exportUserData')}
-          </Button>
-
-          <Button
-            type="button"
-            className="h-9 rounded-full px-4 font-medium shadow-none"
-            onClick={() => toast.message(t('users.toasts.sendMessage'))}
-          >
-            <Send data-icon="inline-start" aria-hidden="true" />
-            {t('users.actions.sendMessage')}
-          </Button>
-        </div>
+      <div className="min-w-0 space-y-1">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+          {profile.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {subtitleParts.join(' · ')}
+        </p>
       </div>
     </div>
   )
