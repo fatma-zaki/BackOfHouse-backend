@@ -46,7 +46,11 @@ function FilterMenu({
           )}
         >
           {selected?.label ?? label}
-          <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+          <ChevronDown
+            data-icon="inline-end"
+            className="size-3"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[10rem]">
@@ -70,13 +74,12 @@ function FilterMenu({
 type CompaniesToolbarProps = {
   tab: CompaniesTabId
   onTabChange: (tab: CompaniesTabId) => void
-  pendingVerificationCount: number
   cityId: string
   onCityChange: (value: string) => void
   cityOptions: readonly { value: string; label: string }[]
-  industryKey: string
-  onIndustryChange: (value: string) => void
-  industryOptions: readonly { value: string; label: string }[]
+  category: string
+  onCategoryChange: (value: string) => void
+  categoryOptions: readonly { value: string; label: string }[]
   sort: CompaniesSortId
   onSortChange: (value: CompaniesSortId) => void
   sortOptions: readonly { value: string; label: string }[]
@@ -85,13 +88,12 @@ type CompaniesToolbarProps = {
 export function CompaniesToolbar({
   tab,
   onTabChange,
-  pendingVerificationCount,
   cityId,
   onCityChange,
   cityOptions,
-  industryKey,
-  onIndustryChange,
-  industryOptions,
+  category,
+  onCategoryChange,
+  categoryOptions,
   sort,
   onSortChange,
   sortOptions,
@@ -107,12 +109,7 @@ export function CompaniesToolbar({
       >
         {COMPANIES_TAB_IDS.map((tabId) => {
           const selected = tab === tabId
-          const label =
-            tabId === 'pendingVerification'
-              ? t('companies.tabs.pendingVerification', {
-                  count: pendingVerificationCount,
-                })
-              : t(`companies.tabs.${tabId}`)
+          const label = t(`companies.tabs.${tabId}`)
 
           return (
             <button
@@ -142,17 +139,17 @@ export function CompaniesToolbar({
           onChange={onCityChange}
         />
         <FilterMenu
-          label={t('companies.filters.industry')}
-          value={industryKey}
-          options={industryOptions}
-          onChange={onIndustryChange}
+          label={t('companies.filters.category')}
+          value={category}
+          options={categoryOptions}
+          onChange={onCategoryChange}
         />
         <FilterMenu
           label={t('companies.filters.sort')}
           value={sort}
           options={sortOptions}
           onChange={(value) => onSortChange(value as CompaniesSortId)}
-          inactiveValues={['mostActive']}
+          inactiveValues={['newest']}
         />
       </div>
     </div>

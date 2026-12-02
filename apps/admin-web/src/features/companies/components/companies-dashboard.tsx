@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorState } from '@/components/shared/error-state'
+import { SearchInput } from '@/components/shared/search-input'
+import type { CompaniesFilters } from '@/features/companies/api/get-companies-dashboard'
 import { CompaniesDetailDialog } from '@/features/companies/components/companies-detail-dialog'
 import { CompaniesHeader } from '@/features/companies/components/companies-header'
 import { CompaniesKpiGrid } from '@/features/companies/components/companies-kpi-grid'
@@ -8,96 +10,76 @@ import { CompaniesTable } from '@/features/companies/components/companies-table'
 import { CompaniesToolbar } from '@/features/companies/components/companies-toolbar'
 import { useCompaniesDashboard } from '@/features/companies/hooks/use-companies-dashboard'
 import {
-  filterAndSortCompanies,
-  paginateRows,
-  uniqueOptionValues,
-} from '@/features/companies/lib/filter-companies'
-import type {
-  CompaniesSortId,
-  CompaniesTabId,
-  CompanyRow,
+  COMPANY_CATEGORIES,
+  type CompaniesSortId,
+  type CompanyCategory,
 } from '@/features/companies/types/companies.types'
 
-const PAGE_SIZE = 7
+const PAGE_SIZE = 20
+
+const INITIAL: CompaniesFilters = {
+  tab: 'all',
+  city: 'all',
+  category: 'all',
+  sort: 'newest',
+  q: '',
+  page: 1,
+  pageSize: PAGE_SIZE,
+}
 
 export function CompaniesDashboard() {
   const { t } = useTranslation()
-
-  const [tab, setTab] = useState<CompaniesTabId>('all')
-  const [cityId, setCityId] = useState('all')
-  const [industryKey, setIndustryKey] = useState('all')
-  const [sort, setSort] = useState<CompaniesSortId>('mostActive')
-  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState<CompaniesFilters>(INITIAL)
   const [viewId, setViewId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
 
-  const { data, isPending, isError, refetch } = useCompaniesDashboard()
+  // Search after a pause in typing, not on every key.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((current) =>
+        current.q === search ? current : { ...current, q: search, page: 1 },
+      )
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
+  // Cities seen so far: the API filters by name and sends no city list.
+  const [knownCities, setKnownCities] = useState<string[]>([])
+  const { data, isPending, isError, isFetching, refetch } =
+    useCompaniesDashboard(filters)
 
   const rows = data?.companies ?? []
+  const pageCities = rows
+    .map((row) => row.city)
+    .filter((city): city is string => Boolean(city))
+  if (pageCities.some((city) => !knownCities.includes(city))) {
+    setKnownCities((current) =>
+      [...new Set([...current, ...pageCities])].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    )
+  }
 
-  const pendingVerificationCount = useMemo(
-    () => rows.filter((row) => row.verificationStatusId === 'pending').length,
-    [rows],
-  )
+  const update = (patch: Partial<CompaniesFilters>) =>
+    setFilters((current) => ({ ...current, ...patch, page: 1 }))
 
-  const filteredRows = useMemo(
-    () =>
-      filterAndSortCompanies(rows, {
-        tab,
-        cityId,
-        industryKey,
-        sort,
-        nameForSort: (row) => t(`companies.names.${row.companyKey}`),
-      }),
-    [rows, tab, cityId, industryKey, sort, t],
-  )
-
-  const pageRows = useMemo(
-    () => paginateRows(filteredRows, page, PAGE_SIZE),
-    [filteredRows, page],
-  )
-
-  // Paginate over loaded mock rows. KPI cards keep catalog totals (e.g. 1,146).
-  const paginationTotalItems = filteredRows.length
-
-  const viewing: CompanyRow | null =
-    rows.find((row) => row.id === viewId) ?? null
-
-  const cityOptions = useMemo(() => {
-    const values = uniqueOptionValues(rows, (row) => row.cityId)
-    return [
-      { value: 'all', label: t('companies.filters.city') },
-      ...values.map((value) => ({
-        value,
-        label: t(`companies.cities.${value}`),
-      })),
-    ]
-  }, [rows, t])
-
-  const industryOptions = useMemo(() => {
-    const values = uniqueOptionValues(rows, (row) => row.industryKey)
-    return [
-      { value: 'all', label: t('companies.filters.industry') },
-      ...values.map((value) => ({
-        value,
-        label: t(`companies.industries.${value}`),
-      })),
-    ]
-  }, [rows, t])
-
-  const sortOptions = useMemo(
-    () =>
-      (
-        [
-          'mostActive',
-          'leastActive',
-          'name',
-        ] as const satisfies readonly CompaniesSortId[]
-      ).map((value) => ({
-        value,
-        label: t(`companies.sorts.${value}`),
-      })),
-    [t],
-  )
+  const cityOptions = [
+    { value: 'all', label: t('companies.filters.city') },
+    ...knownCities.map((city) => ({ value: city, label: city })),
+  ]
+  const categoryOptions = [
+    { value: 'all', label: t('companies.filters.category') },
+    ...COMPANY_CATEGORIES.map((value) => ({
+      value,
+      label: t(`companies.categories.${value}`),
+    })),
+  ]
+  const sortOptions = (
+    [
+      'newest',
+      'mostFollowers',
+      'name',
+    ] as const satisfies readonly CompaniesSortId[]
+  ).map((value) => ({ value, label: t(`companies.sorts.${value}`) }))
 
   return (
     <div className="flex flex-col gap-4">
@@ -115,48 +97,47 @@ export function CompaniesDashboard() {
         <>
           <CompaniesKpiGrid kpis={data?.kpis ?? []} isLoading={isPending} />
 
+          <SearchInput
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            label={t('companies.searchPlaceholder')}
+            placeholder={t('companies.searchPlaceholder')}
+            className="max-w-sm"
+          />
+
           <CompaniesToolbar
-            tab={tab}
-            onTabChange={(next) => {
-              setTab(next)
-              setPage(1)
-            }}
-            pendingVerificationCount={pendingVerificationCount}
-            cityId={cityId}
-            onCityChange={(next) => {
-              setCityId(next)
-              setPage(1)
-            }}
+            tab={filters.tab}
+            onTabChange={(tab) => update({ tab })}
+            cityId={filters.city}
+            onCityChange={(city) => update({ city })}
             cityOptions={cityOptions}
-            industryKey={industryKey}
-            onIndustryChange={(next) => {
-              setIndustryKey(next)
-              setPage(1)
-            }}
-            industryOptions={industryOptions}
-            sort={sort}
-            onSortChange={(next) => {
-              setSort(next)
-              setPage(1)
-            }}
+            category={filters.category}
+            onCategoryChange={(category) =>
+              update({ category: category as CompanyCategory | 'all' })
+            }
+            categoryOptions={categoryOptions}
+            sort={filters.sort}
+            onSortChange={(sort) => update({ sort })}
             sortOptions={sortOptions}
           />
 
           <CompaniesTable
-            rows={pageRows}
+            rows={rows}
             isLoading={isPending}
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalItems={paginationTotalItems}
-            onPageChange={setPage}
+            isRefreshing={isFetching && !isPending}
+            page={filters.page}
+            pageSize={filters.pageSize}
+            totalItems={data?.total ?? 0}
+            onPageChange={(page) =>
+              setFilters((current) => ({ ...current, page }))
+            }
             onView={setViewId}
           />
         </>
       )}
 
       <CompaniesDetailDialog
-        open={viewId !== null}
-        company={viewing}
+        companyId={viewId}
         onOpenChange={(open) => {
           if (!open) setViewId(null)
         }}

@@ -20,7 +20,7 @@ const GUIDANCE_STEP_KEYS = ['checkEmail', 'askDocuments', 'handOver'] as const
 type ClaimsImportsPageClaimsCardProps = {
   tab: ClaimsTabId
   onTabChange: (tab: ClaimsTabId) => void
-  tabCounts: Record<ClaimsTabId, number>
+  tabCounts?: Record<ClaimsTabId, number>
   rows: readonly ClaimRow[]
   selectedId: string | null
   onSelect: (id: string) => void

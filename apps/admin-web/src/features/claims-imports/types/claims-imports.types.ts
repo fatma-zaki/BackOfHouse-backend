@@ -1,33 +1,33 @@
 export type ClaimsTabId = 'open' | 'decided'
 
-export const CLAIMS_TAB_IDS: readonly ClaimsTabId[] = ['open', 'decided'] as const
+export const CLAIMS_TAB_IDS: readonly ClaimsTabId[] = [
+  'open',
+  'decided',
+] as const
 
 export type ClaimEvidenceId =
   | 'domainMatches'
   | 'needsDocuments'
+  | 'documentsProvided'
   | 'approved'
   | 'rejected'
 
 export type ClaimAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
+/** A page claim from `GET /claims`. */
 export type ClaimRow = {
   id: string
-  tab: ClaimsTabId
-  companyPageKey: string
+  status: 'OPEN' | 'APPROVED' | 'REJECTED'
+  companyName: string
+  companyCity: string | null
   initials: string
   avatarTone: ClaimAvatarTone
-  importMonthKey: string
-  listingsCount: number
-  claimantNameKey: string
-  claimantEmailKey: string
+  claimantName: string
+  email: string
+  /** Open claims show the evidence; decided ones show the decision. */
   evidenceId: ClaimEvidenceId
-  submittedKey: string
+  createdAt: string | null
 }
 
 export type ImportStatusId = 'processing' | 'doneWithErrors' | 'done'
@@ -50,7 +50,7 @@ export type RecentImportRow = {
   showErrorReportLink?: boolean
 }
 
-export type ClaimsImportsDashboardData = {
-  claims: readonly ClaimRow[]
+/** Imports have no API yet (contracts/admin Phase 7): demo rows. */
+export type ImportsDemoData = {
   recentImports: readonly RecentImportRow[]
 }

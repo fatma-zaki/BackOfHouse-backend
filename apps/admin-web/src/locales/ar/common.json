@@ -1373,55 +1373,54 @@
   },
   "companies": {
     "title": "الشركات",
-    "description": "حسابات الشركات وفرصها ومدى استجابتها للمتقدمين.",
+    "description": "حسابات الشركات: من هي، ومن يتابعها، وحالة توثيقها.",
     "verifiedBadge": "شركة موثّقة",
     "actions": {
       "export": "تصدير",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
       "import": "استيراد شركات",
       "importDisabledHint": "الاستيراد غير متاح حتى يتوفر عقد استيراد.",
-      "view": "عرض"
+      "view": "عرض",
+      "suspend": "إيقاف الحساب",
+      "removeVerification": "إزالة التوثيق"
     },
     "tabs": {
       "label": "حالة التوثيق",
       "all": "الكل",
       "verified": "موثّقة",
-      "pendingVerification": "بانتظار التوثيق · {{count}}",
-      "notVerified": "غير موثّق",
+      "notVerified": "غير موثّقة",
       "suspended": "موقوفة"
     },
     "filters": {
       "city": "المدينة",
-      "industry": "القطاع",
-      "sort": "الأكثر نشاطًا"
+      "category": "الفئة",
+      "sort": "الترتيب"
     },
     "sorts": {
-      "mostActive": "الأكثر نشاطًا",
-      "leastActive": "الأقل نشاطًا",
+      "newest": "الأحدث",
+      "mostFollowers": "الأكثر متابعة",
       "name": "الاسم"
     },
     "columns": {
       "company": "الشركة",
       "city": "المدينة",
-      "liveListings": "فرص منشورة",
-      "applications": "الطلبات",
-      "respondsToApplicants": "نسبة الرد على المتقدمين",
+      "followers": "المتابعون",
+      "joined": "تاريخ الانضمام",
       "verification": "التوثيق",
-      "actions": "إجراءات"
+      "actions": "الإجراءات",
+      "category": "الفئة",
+      "verifiedOn": "التوثيق"
     },
     "kpis": {
       "sectionLabel": "ملخص الشركات",
-      "accounts": "حسابات الشركات",
-      "verified": "موثّقة",
-      "postingThisMonth": "نشرت هذا الشهر",
-      "avgResponse": "متوسط الرد على المتقدمين",
-      "months": {
-        "aug": "أغسطس"
-      },
-      "deltas": {
-        "countThisMonth": "{{sign}}{{value}} هذا الشهر",
-        "percentOfAccounts": "{{value}}%",
-        "slowerThanMonth": "أبطأ من {{month}}"
+      "keys": {
+        "companies": "الشركات",
+        "verified": "موثّقة",
+        "suspended": "موقوفة",
+        "featured_to_watch": "شركات تستحق المتابعة",
+        "followers": "المتابعون",
+        "projects": "مشاريع المعرض",
+        "profile_views_30d": "مشاهدات الملف، 30 يومًا"
       }
     },
     "verification": {
@@ -1430,42 +1429,20 @@
       "notVerified": "غير موثّق",
       "suspended": "موقوفة"
     },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alula": "العلا"
-    },
-    "industries": {
-      "eventProduction": "إنتاج الفعاليات",
-      "entertainment": "الترفيه",
-      "avTechnical": "الصوتيات والتقنية",
-      "exhibitions": "المعارض",
-      "experiential": "التجارب",
-      "venues": "القاعات",
-      "staffing": "التوظيف"
-    },
-    "names": {
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "riyadhSeason": "موسم الرياض",
-      "liveTech": "لايف تك للحلول",
-      "creativeExpo": "شركة المعرض الإبداعي",
-      "desertStage": "مسرح الصحراء",
-      "riyadhFrontEvents": "فعاليات واجهة الرياض",
-      "quickCrewKsa": "كويك كرو",
-      "gulfExperienceCo": "Gulf Experience Co.",
-      "redSeaProductions": "Red Sea Productions",
-      "easternProvinceEvents": "Eastern Province Events",
-      "alulaCultural": "AlUla Cultural",
-      "stagecraftKsa": "Stagecraft KSA",
-      "nomadStaffing": "Nomad Staffing",
-      "heritageExpo": "Heritage Expo"
-    },
     "dialogs": {
       "close": "إغلاق",
       "view": {
         "title": "تفاصيل الشركة",
-        "description": "عرض للقراءة فقط لحساب هذه الشركة."
+        "description": "حساب الشركة وما يمكنك فعله به."
+      },
+      "reason": "السبب",
+      "suspend": {
+        "title": "إيقاف {{name}}؟",
+        "description": "يفقد حساب الشركة الوصول وتُخفى فرصها حتى يستعيده أحد المشرفين. يُحفظ في سجل التدقيق."
+      },
+      "removeVerification": {
+        "title": "إزالة توثيق {{name}}؟",
+        "description": "تُزال شارة التوثيق. يُحفظ في سجل التدقيق."
       }
     },
     "states": {
@@ -1473,6 +1450,24 @@
       "errorTitle": "تعذّر تحميل الشركات",
       "errorDescription": "حدث خطأ أثناء تحميل الشركات. يُرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد شركات تطابق هذه الفلاتر."
+    },
+    "searchPlaceholder": "ابحث عن شركة",
+    "featuredToWatch": "شركات تستحق المتابعة",
+    "featuredHint": "تظهر في قائمة «شركات تستحق المتابعة» في التطبيق.",
+    "verifiedOnBy": "{{date}} · بواسطة {{name}}",
+    "categories": {
+      "ORGANIZER": "منظم فعاليات",
+      "VENUE": "مكان فعاليات",
+      "SUPPLIER": "مورّد",
+      "AGENCY": "وكالة",
+      "PRODUCTION": "إنتاج"
+    },
+    "toasts": {
+      "suspend": "تم إيقاف حساب الشركة.",
+      "removeVerification": "تمت إزالة التوثيق."
+    },
+    "errors": {
+      "generic": "تعذّر الحفظ. حاول مرة أخرى."
     }
   },
   "rewards": {
@@ -1899,12 +1894,13 @@
       "export": "تصدير",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد التصدير.",
       "review": "مراجعة",
-      "view": "عرض"
+      "view": "عرض",
+      "approve": "قبول المطالبة",
+      "reject": "رفض"
     },
     "pageClaims": {
       "title": "مطالبات الصفحات",
       "description": "شخص يفيد بأنه يدير صفحة شركة أنشأناها من ملف استيراد.",
-      "importMeta": "استُورد {{month}} · {{count}} إعلان",
       "tabs": {
         "label": "حالة المطالبة",
         "open": "مفتوحة - {{count}}",
@@ -1923,6 +1919,10 @@
           "title": "سلّم الصفحة",
           "description": "المطالبون المعتمدون يصبحون مشرفين؛ المرفوضون يبقون محظورين."
         }
+      },
+      "tabNames": {
+        "open": "مفتوحة",
+        "decided": "تم البت"
       }
     },
     "columns": {
@@ -1956,40 +1956,12 @@
       "emptyClaims": "لا مطالبات في هذا التبويب.",
       "emptyImports": "لا عمليات استيراد حديثة بعد."
     },
-    "companies": {
-      "arabianVenues": "القاعات العربية",
-      "jeddahSoundHire": "جدة لتأجير الصوتيات",
-      "najdProductions": "نجد للإنتاج",
-      "eventlinkKsa": "إيفنت لينك"
-    },
-    "claimants": {
-      "mahaAlsubaie": "مها السبيعي",
-      "omarAlharbi": "عمر الحربي",
-      "nouraAlqahtani": "نورة القحطاني",
-      "faisalAlotaibi": "فيصل العتيبي"
-    },
-    "emails": {
-      "mahaAlsubaieEmail": "maha@arabianvenues.sa",
-      "omarAlharbiEmail": "omar@jeddahsound.sa",
-      "nouraAlqahtaniEmail": "noura@najdproductions.sa",
-      "faisalAlotaibiEmail": "faisal@eventlink.sa"
-    },
     "evidence": {
       "domainMatches": "النطاق مطابق",
       "needsDocuments": "تحتاج مستندات",
       "approved": "مقبولة",
-      "rejected": "مرفوضة"
-    },
-    "dates": {
-      "sep27": "27 سبتمبر",
-      "sep26": "26 سبتمبر",
-      "sep20": "20 سبتمبر",
-      "sep18": "18 سبتمبر"
-    },
-    "importMonths": {
-      "aug14": "14 أغسطس",
-      "jul22": "22 يوليو",
-      "aug2": "2 أغسطس"
+      "rejected": "مرفوضة",
+      "documentsProvided": "تم تقديم المستندات"
     },
     "files": {
       "riyadhTechSummit": "Riyadh Tech Summit - attendance.csv",
@@ -2015,7 +1987,9 @@
       "view": {
         "title": "قرار المطالبة",
         "description": "ملخص للقرار المتخذ."
-      }
+      },
+      "rejectMessage": "رسالة إلى صاحب المطالبة",
+      "rejectHint": "سيرى هذه الرسالة. تُحفظ في سجل التدقيق."
     },
     "toasts": {
       "dropzone": "رفع الملفات غير متصل بعد.",
@@ -2026,7 +2000,14 @@
         "users": "تنزيل قالب المستخدمين غير متصل بعد.",
         "attendance": "تنزيل قالب الحضور غير متصل بعد."
       },
-      "errorReport": "تنزيل تقرير الأخطاء غير متصل بعد."
+      "errorReport": "تنزيل تقرير الأخطاء غير متصل بعد.",
+      "approved": "تم قبول المطالبة. أصبح صاحبها يدير صفحة الشركة.",
+      "rejected": "تم رفض المطالبة."
+    },
+    "importsDemoNote": "الاستيراد غير متصل بعد. الملفات أدناه أمثلة.",
+    "errors": {
+      "alreadyDecided": "تم البت في هذه المطالبة بالفعل. تم تحديث القائمة.",
+      "generic": "تعذّر حفظ القرار. حاول مرة أخرى."
     }
   },
   "verification": {
@@ -2040,22 +2021,9 @@
       "decided": "مُبتَ فيها · {{count}}"
     },
     "list": {
-      "label": "طلبات التوثيق",
-      "roleDocuments": "{{role}} · {{count}} مستندات",
-      "documentsCity": "{{count}} مستندات · {{city}}"
-    },
-    "listSubtitles": {
-      "lightingDesigner": "مصمم إضاءة",
-      "studentIdDoc": "هوية طالب",
-      "stageManager": "مدير مسرح",
-      "avTechnician": "فني صوت وصورة"
+      "label": "طلبات التوثيق"
     },
     "types": {
-      "company": "الشركة",
-      "pro": "محترف",
-      "student": "طالب"
-    },
-    "applicantLabels": {
       "company": "الشركة",
       "pro": "محترف",
       "student": "طالب"
@@ -2067,153 +2035,47 @@
       "askMoreInfo": "طلب معلومات إضافية",
       "approve": "اعتماد"
     },
-    "detail": {
-      "requestedMeta": "تحقق {{type}} · طلب من {{requester}}{{role}} · أُرسل {{submitted}}"
-    },
     "checks": {
       "title": "فحوصات آلية",
-      "items": {
-        "crValid": "السجل التجاري ساري",
-        "requesterEmailDomain": "بريد مقدم الطلب يطابق نطاق الشركة",
-        "noOpenReports": "لا بلاغات مفتوحة",
-        "authorizationNotStamped": "خطاب التفويض غير مختوم",
-        "idMatchesName": "اسم الهوية يطابق مقدم الطلب",
-        "portfolioLinked": "رابط معرض الأعمال موثّق",
-        "addressPending": "العنوان الوطني بانتظار التأكيد",
-        "studentIdValid": "هوية الطالب سارية",
-        "enrollmentConfirmed": "التسجيل مؤكد للفصل الحالي",
-        "experienceLetterMissing": "خطاب خبرة مفقود",
-        "nationalAddressMismatch": "عدم تطابق العنوان الوطني",
-        "idExpired": "الهوية منتهية",
-        "documentsIllegible": "مستندات غير واضحة"
+      "keys": {
+        "COMPANY_VERIFIED": "الشركة موثّقة",
+        "NO_CONTACT_DETAILS": "لا توجد بيانات تواصل في النص",
+        "WORKING_HOURS_PRESENT": "ساعات العمل مذكورة",
+        "PAY_PRESENT": "الأجر مذكور",
+        "NO_FEE_LANGUAGE": "لا رسوم مطلوبة من المتقدمين",
+        "CATEGORY_MATCH": "الفئة تطابق المحتوى"
       }
     },
     "documents": {
       "sectionTitle": "المستندات",
-      "previewPlaceholder": "معاينة المستند تجريبية — لا تُحمَّل الملفات في هذا العرض.",
-      "files": {
-        "commercialRegistrationPdf": "commercial_registration.pdf",
-        "nationalAddressPdf": "national_address.pdf",
-        "authorizationLetterJpg": "authorization_letter.jpg",
-        "nationalIdPdf": "national_id.pdf",
-        "portfolioPdf": "portfolio.pdf",
-        "studentIdPdf": "student_id.pdf"
-      },
-      "sizes": {
-        "kb420": "420 ك.ب",
-        "kb180": "180 ك.ب",
-        "mb11": "1.1 م.ب",
-        "kb240": "240 ك.ب",
-        "mb2": "2.0 م.ب",
-        "kb390": "390 ك.ب",
-        "kb160": "160 ك.ب",
-        "kb310": "310 ك.ب",
-        "kb220": "220 ك.ب",
-        "kb400": "400 ك.ب",
-        "mb09": "0.9 م.ب",
-        "kb410": "410 ك.ب",
-        "kb175": "175 ك.ب",
-        "mb10": "1.0 م.ب",
-        "kb430": "430 ك.ب",
-        "kb200": "200 ك.ب"
-      },
-      "captions": {
-        "commercialRegistrationPage1": "السجل التجاري · صفحة 1",
-        "nationalAddressPage1": "العنوان الوطني · صفحة 1",
-        "authorizationLetterPage1": "خطاب التفويض · صفحة 1",
-        "nationalIdPage1": "الهوية الوطنية · صفحة 1",
-        "portfolioPage1": "معرض الأعمال · صفحة 1",
-        "studentIdPage1": "هوية الطالب · صفحة 1"
-      }
-    },
-    "names": {
-      "creativeExpo": "شركة المعرض الإبداعي",
-      "hassanAlmalki": "حسن المالكي",
-      "desertStage": "مسرح الصحراء",
-      "nouraAlshehri": "نورة الشهري",
-      "majedAlbishi": "ماجد البيشي",
-      "gulfExperienceCo": "Gulf Experience Co.",
-      "redSeaEvents": "Red Sea Events",
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "yousefAlmalki": "يوسف المالكي"
-    },
-    "people": {
-      "hindAlzahrani": "Hind Alzahrani",
-      "hassanAlmalki": "حسن المالكي",
-      "omarAlghamdi": "عمر الغامدي",
-      "nouraAlshehri": "نورة الشهري",
-      "majedAlbishi": "ماجد البيشي",
-      "laylaHassan": "Layla Hassan",
-      "halaAlfarsi": "Hala Alfarsi",
-      "faisalAlotaibi": "فيصل العتيبي",
-      "yousefAlmalki": "يوسف المالكي"
-    },
-    "requesterRoles": {
-      "operationsLead": "قائد العمليات",
-      "founder": "المؤسس",
-      "financeLead": "قائد المالية"
+      "none": "لا توجد مستندات مرفوعة.",
+      "open": "فتح المستند",
+      "previewAlt": "مستند {{kind}}",
+      "expiryNote": "تنتهي الروابط بعد 5 دقائق وتتجدد ما دامت الصفحة مفتوحة. كل عرض يُسجَّل."
     },
     "facts": {
-      "commercialRegistration": "رقم السجل",
-      "legalName": "الاسم القانوني",
+      "type": "النوع",
+      "requestedBy": "مقدم الطلب",
+      "submitted": "تاريخ التقديم",
       "city": "المدينة",
-      "accountCreated": "إنشاء الحساب",
-      "listingsPosted": "فرص منشورة",
-      "profession": "المهنة",
-      "university": "الجامعة"
-    },
-    "factValues": {
-      "creativeExpoCr": "1010987654",
-      "creativeExpoLegal": "شركة المعرض الإبداعي",
-      "dammam": "الدمام",
-      "feb22025": "22 فبراير 2025",
-      "nine": "9",
-      "lightingDesigner": "مصمم إضاءة",
-      "riyadh": "الرياض",
-      "jan182025": "18 يناير 2025",
-      "four": "4",
-      "desertStageCr": "1010456123",
-      "desertStageLegal": "Desert Stage LLC",
-      "alUla": "العلا",
-      "aug142025": "14 أغسطس 2025",
-      "three": "3",
-      "ksu": "جامعة الملك سعود",
-      "sep12025": "1 سبتمبر 2025",
-      "zero": "0",
-      "stageManager": "مدير مسرح",
-      "jeddah": "جدة",
-      "jul222025": "22 يوليو 2025",
-      "two": "2",
-      "gulfExperienceCr": "1010112233",
-      "gulfExperienceLegal": "Gulf Experience Co.",
-      "may22025": "2 مايو 2025",
-      "six": "6",
-      "redSeaCr": "1010778899",
-      "redSeaLegal": "Red Sea Events",
-      "apr192025": "19 أبريل 2025",
-      "eleven": "11",
-      "saudiEventsCr": "1010334455",
-      "saudiEventsLegal": "مجموعة الفعاليات السعودية",
-      "dec112024": "11 ديسمبر 2024",
-      "twentyFour": "24",
-      "avTechnician": "فني صوت وصورة",
-      "jun92025": "9 يونيو 2025",
-      "one": "1"
-    },
-    "cities": {
-      "dammam": "الدمام",
-      "riyadh": "الرياض",
-      "alUla": "العلا",
-      "jeddah": "جدة"
+      "due": "موعد القرار"
     },
     "sla": {
-      "d1Left": "يوم متبقٍ",
-      "d2Left": "يومان متبقيان",
-      "d3Left": "3 أيام متبقية",
-      "d4Left": "4 أيام متبقية",
       "waitingOnApplicant": "بانتظار مقدم الطلب",
       "decidedApproved": "مقبولة",
-      "decidedRejected": "مرفوضة"
+      "decidedRejected": "مرفوضة",
+      "dueIn_zero": "مستحق خلال {{count}} س",
+      "dueIn_one": "مستحق خلال ساعة",
+      "dueIn_two": "مستحق خلال ساعتين",
+      "dueIn_few": "مستحق خلال {{count}} ساعات",
+      "dueIn_many": "مستحق خلال {{count}} ساعة",
+      "dueIn_other": "مستحق خلال {{count}} ساعة",
+      "overdue_zero": "متأخر {{count}} س",
+      "overdue_one": "متأخر ساعة",
+      "overdue_two": "متأخر ساعتين",
+      "overdue_few": "متأخر {{count}} ساعات",
+      "overdue_many": "متأخر {{count}} ساعة",
+      "overdue_other": "متأخر {{count}} ساعة"
     },
     "decided": {
       "approved": "تمت الموافقة على هذا الطلب.",
@@ -2232,7 +2094,11 @@
       "approve": {
         "title": "الموافقة على {{name}}؟",
         "description": "سيحصل على شارة توثيق فوراً."
-      }
+      },
+      "messageLabel": "رسالة إلى مقدم الطلب",
+      "messageHint": "سيرى هذه الرسالة. حتى 2000 حرف.",
+      "noteLabel": "ملاحظة داخلية (اختيارية)",
+      "noteHint": "لا يراها إلا الفريق."
     },
     "toasts": {
       "rejected": "تم رفض التحقق.",
@@ -2246,18 +2112,22 @@
       "emptyList": "لا طلبات في هذا التبويب.",
       "pickRequest": "اختر طلباً لمراجعة المستندات واتخاذ قرار."
     },
-    "dates": {
-      "submitted": {
-        "sep26": "26 سبتمبر",
-        "sep25": "25 سبتمبر",
-        "sep24": "24 سبتمبر",
-        "sep23": "23 سبتمبر",
-        "sep22": "22 سبتمبر",
-        "sep18": "18 سبتمبر",
-        "sep15": "15",
-        "sep10": "10 سبتمبر",
-        "sep8": "8 سبتمبر"
-      }
+    "detail": {
+      "note": "ملاحظة القرار",
+      "noteBy": "ملاحظة من {{name}}"
+    },
+    "tabNames": {
+      "waiting": "بانتظار المراجعة",
+      "moreInfo": "معلومات إضافية",
+      "decided": "تم البت"
+    },
+    "subjects": {
+      "USER": "عضو",
+      "COMPANY": "شركة"
+    },
+    "errors": {
+      "alreadyDecided": "تم البت في هذا الطلب أو تغييره بالفعل. تم تحديث القائمة.",
+      "generic": "تعذّر حفظ القرار. حاول مرة أخرى."
     }
   },
   "settings": {

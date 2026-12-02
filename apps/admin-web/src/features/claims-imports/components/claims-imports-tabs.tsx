@@ -8,7 +8,7 @@ import {
 type ClaimsImportsTabsProps = {
   value: ClaimsTabId
   onChange: (tab: ClaimsTabId) => void
-  counts: Record<ClaimsTabId, number>
+  counts?: Record<ClaimsTabId, number>
 }
 
 export function ClaimsImportsTabs({
@@ -41,9 +41,11 @@ export function ClaimsImportsTabs({
                 : 'bg-transparent text-muted-foreground hover:text-foreground',
             )}
           >
-            {t(`claimsImports.pageClaims.tabs.${tabId}`, {
-              count: counts[tabId],
-            })}
+            {counts
+              ? t(`claimsImports.pageClaims.tabs.${tabId}`, {
+                  count: counts[tabId],
+                })
+              : t(`claimsImports.pageClaims.tabNames.${tabId}`)}
           </button>
         )
       })}

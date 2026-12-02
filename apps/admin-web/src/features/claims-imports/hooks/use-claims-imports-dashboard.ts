@@ -1,17 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import { getClaimsImportsDashboard } from '@/features/claims-imports/api/get-claims-imports-dashboard'
+import {
+  getClaimCounts,
+  getClaims,
+} from '@/features/claims-imports/api/get-claims-imports-dashboard'
 import { claimsImportsKeys } from '@/features/claims-imports/query-keys'
+import type { ClaimsTabId } from '@/features/claims-imports/types/claims-imports.types'
 
-type UseClaimsImportsDashboardParams = {
-  enabled?: boolean
+export function useClaims(tab: ClaimsTabId) {
+  return useQuery({
+    queryKey: claimsImportsKeys.claims(tab),
+    queryFn: () => getClaims(tab),
+  })
 }
 
-export function useClaimsImportsDashboard({
-  enabled = true,
-}: UseClaimsImportsDashboardParams = {}) {
+export function useClaimCounts() {
   return useQuery({
-    queryKey: claimsImportsKeys.dashboard(),
-    queryFn: () => getClaimsImportsDashboard(),
-    enabled,
+    queryKey: claimsImportsKeys.counts(),
+    queryFn: getClaimCounts,
   })
 }

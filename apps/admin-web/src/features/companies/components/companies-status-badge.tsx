@@ -24,10 +24,7 @@ export function CompaniesStatusBadge({
   className,
 }: CompaniesStatusBadgeProps) {
   return (
-    <StatusBadge
-      status={statusMap[verificationStatusId]}
-      className={className}
-    >
+    <StatusBadge status={statusMap[verificationStatusId]} className={className}>
       {children}
     </StatusBadge>
   )

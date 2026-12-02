@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,12 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { ClaimsImportsEvidenceBadge } from '@/features/claims-imports/components/claims-imports-evidence-badge'
-import { cn } from '@/lib/utils'
 import type {
   ClaimAvatarTone,
   ClaimRow,
 } from '@/features/claims-imports/types/claims-imports.types'
+import { useDateFormat } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 const avatarToneClassNames: Record<ClaimAvatarTone, string> = {
   violet: 'bg-primary/15 text-primary',
@@ -25,22 +29,38 @@ const avatarToneClassNames: Record<ClaimAvatarTone, string> = {
 }
 
 type ClaimsImportsClaimDetailDialogProps = {
-  open: boolean
   claim: ClaimRow | null
   onOpenChange: (open: boolean) => void
+  /** Passed only with claims.decide. */
+  onApprove?: () => void
+  onReject?: (message: string) => void
+  pending?: boolean
 }
 
 export function ClaimsImportsClaimDetailDialog({
-  open,
   claim,
   onOpenChange,
+  onApprove,
+  onReject,
+  pending = false,
 }: ClaimsImportsClaimDetailDialogProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
+  const [rejecting, setRejecting] = useState(false)
+  const [message, setMessage] = useState('')
+  const isOpenClaim = claim?.status === 'OPEN'
+  const canDecide = isOpenClaim && onApprove && onReject
 
-  const isOpenClaim = claim?.tab === 'open'
+  const close = (open: boolean) => {
+    if (!open) {
+      setRejecting(false)
+      setMessage('')
+    }
+    onOpenChange(open)
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={claim !== null} onOpenChange={close}>
       <DialogContent
         className="sm:max-w-md"
         closeLabel={t('claimsImports.dialogs.close')}
@@ -76,15 +96,10 @@ export function ClaimsImportsClaimDetailDialog({
               </span>
               <div className="min-w-0">
                 <p className="truncate text-base font-bold text-foreground">
-                  {t(`claimsImports.companies.${claim.companyPageKey}`)}
+                  {claim.companyName}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {t('claimsImports.pageClaims.importMeta', {
-                    month: t(
-                      `claimsImports.importMonths.${claim.importMonthKey}`,
-                    ),
-                    count: claim.listingsCount,
-                  })}
+                  {claim.companyCity ?? '—'}
                 </p>
               </div>
             </div>
@@ -95,10 +110,13 @@ export function ClaimsImportsClaimDetailDialog({
                   {t('claimsImports.columns.claimedBy')}
                 </dt>
                 <dd className="text-sm font-bold text-foreground">
-                  {t(`claimsImports.claimants.${claim.claimantNameKey}`)}
+                  {claim.claimantName}
                 </dd>
-                <dd className="text-xs text-muted-foreground">
-                  {t(`claimsImports.emails.${claim.claimantEmailKey}`)}
+                <dd
+                  className="truncate text-xs text-muted-foreground"
+                  dir="ltr"
+                >
+                  {claim.email}
                 </dd>
               </div>
               <div className="rounded-xl bg-muted/70 px-3 py-2.5">
@@ -106,7 +124,7 @@ export function ClaimsImportsClaimDetailDialog({
                   {t('claimsImports.columns.submitted')}
                 </dt>
                 <dd className="text-sm font-bold text-foreground">
-                  {t(`claimsImports.dates.${claim.submittedKey}`)}
+                  {claim.createdAt ? format.fullDate(claim.createdAt) : '—'}
                 </dd>
               </div>
               <div className="rounded-xl bg-muted/70 px-3 py-2.5 sm:col-span-2">
@@ -120,17 +138,72 @@ export function ClaimsImportsClaimDetailDialog({
                 </dd>
               </div>
             </dl>
+
+            {rejecting ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="claim-reject-message">
+                  {t('claimsImports.dialogs.rejectMessage')}
+                </Label>
+                <Textarea
+                  id="claim-reject-message"
+                  rows={3}
+                  maxLength={2000}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('claimsImports.dialogs.rejectHint')}
+                </p>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
-            {t('claimsImports.dialogs.close')}
-          </Button>
+        <DialogFooter className="gap-2 sm:justify-between">
+          {canDecide ? (
+            rejecting ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setRejecting(false)}
+                >
+                  {t('actions.cancel')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={!message.trim() || pending}
+                  onClick={() => onReject(message.trim())}
+                >
+                  {t('claimsImports.actions.reject')}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-destructive"
+                  disabled={pending}
+                  onClick={() => setRejecting(true)}
+                >
+                  {t('claimsImports.actions.reject')}
+                </Button>
+                <Button type="button" disabled={pending} onClick={onApprove}>
+                  {t('claimsImports.actions.approve')}
+                </Button>
+              </>
+            )
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => close(false)}
+            >
+              {t('claimsImports.dialogs.close')}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TableSkeleton } from '@/components/shared/table-skeleton'
 import { Button } from '@/components/ui/button'
 import { ClaimsImportsEvidenceBadge } from '@/features/claims-imports/components/claims-imports-evidence-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   ClaimAvatarTone,
@@ -36,6 +37,7 @@ export function ClaimsImportsClaimsTable({
   onReview,
 }: ClaimsImportsClaimsTableProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <>
@@ -121,15 +123,10 @@ export function ClaimsImportsClaimsTable({
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-foreground">
-                          {t(`claimsImports.companies.${row.companyPageKey}`)}
+                          {row.companyName}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {t('claimsImports.pageClaims.importMeta', {
-                            month: t(
-                              `claimsImports.importMonths.${row.importMonthKey}`,
-                            ),
-                            count: row.listingsCount,
-                          })}
+                          {row.companyCity ?? '—'}
                         </p>
                       </div>
                     </div>
@@ -137,10 +134,13 @@ export function ClaimsImportsClaimsTable({
 
                   <div role="cell" className="min-w-0 px-3 py-2.5">
                     <p className="truncate text-sm font-bold text-foreground">
-                      {t(`claimsImports.claimants.${row.claimantNameKey}`)}
+                      {row.claimantName}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {t(`claimsImports.emails.${row.claimantEmailKey}`)}
+                    <p
+                      className="truncate text-xs text-muted-foreground"
+                      dir="ltr"
+                    >
+                      {row.email}
                     </p>
                   </div>
 
@@ -154,7 +154,7 @@ export function ClaimsImportsClaimsTable({
                     role="cell"
                     className="px-3 py-2.5 text-sm font-medium text-foreground"
                   >
-                    {t(`claimsImports.dates.${row.submittedKey}`)}
+                    {row.createdAt ? format.shortDate(row.createdAt) : '—'}
                   </div>
 
                   <div
@@ -170,7 +170,7 @@ export function ClaimsImportsClaimsTable({
                       onClick={() => onReview(row.id)}
                     >
                       {t(
-                        row.tab === 'open'
+                        row.status === 'OPEN'
                           ? 'claimsImports.actions.review'
                           : 'claimsImports.actions.view',
                       )}

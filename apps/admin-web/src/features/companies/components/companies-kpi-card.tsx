@@ -4,12 +4,7 @@ import {
   StatusBadge,
   type StatusBadgeStatus,
 } from '@/components/shared/status-badge'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 type CompaniesKpiCardProps = {
