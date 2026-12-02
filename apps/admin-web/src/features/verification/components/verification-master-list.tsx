@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
-import { VerificationTypeBadge } from '@/features/verification/components/verification-type-badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { VerificationTypeBadge } from '@/features/verification/components/verification-type-badge'
+import { useSlaLabel } from '@/features/verification/hooks/use-sla-label'
 import type {
-  VerificationRequest,
+  VerificationRow,
   VerificationTabId,
 } from '@/features/verification/types/verification.types'
+import { cn } from '@/lib/utils'
 
 const TABS: readonly VerificationTabId[] = ['waiting', 'moreInfo', 'decided']
 
@@ -20,12 +21,12 @@ const avatarToneClassNames = {
 } as const
 
 type VerificationMasterListProps = {
-  rows: readonly VerificationRequest[]
+  rows: readonly VerificationRow[]
   selectedId: string | null
   isLoading?: boolean
   tab: VerificationTabId
   onTabChange: (tab: VerificationTabId) => void
-  tabCounts: Record<VerificationTabId, number>
+  tabCounts?: Record<VerificationTabId, number>
   onSelect: (id: string) => void
 }
 
@@ -39,6 +40,7 @@ export function VerificationMasterList({
   onSelect,
 }: VerificationMasterListProps) {
   const { t } = useTranslation()
+  const sla = useSlaLabel()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -64,7 +66,9 @@ export function VerificationMasterList({
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
-                {t(`verification.tabs.${tabId}`, { count: tabCounts[tabId] })}
+                {tabCounts
+                  ? t(`verification.tabs.${tabId}`, { count: tabCounts[tabId] })
+                  : t(`verification.tabNames.${tabId}`)}
               </button>
             )
           })}
@@ -79,26 +83,19 @@ export function VerificationMasterList({
             {t('verification.states.emptyList')}
           </p>
         ) : (
-          <ul className="flex flex-col" aria-label={t('verification.list.label')}>
+          <ul
+            className="flex flex-col"
+            aria-label={t('verification.list.label')}
+          >
             {rows.map((row) => {
               const active = row.id === selectedId
-              const meta = row.listSubtitleKey
-                ? t('verification.list.roleDocuments', {
-                    role: t(
-                      `verification.listSubtitles.${row.listSubtitleKey}`,
-                    ),
-                    count: row.documentCount,
-                  })
-                : t('verification.list.documentsCity', {
-                    count: row.documentCount,
-                    city: t(`verification.cities.${row.cityId}`),
-                  })
-
+              const due = sla(row)
               return (
                 <li key={row.id}>
                   <button
                     type="button"
                     onClick={() => onSelect(row.id)}
+                    aria-current={active ? 'true' : undefined}
                     className={cn(
                       'flex w-full items-center gap-3 border-b border-border px-4 py-3 text-start transition-colors last:border-b-0',
                       'border-s-[3px] border-s-transparent hover:bg-muted/40',
@@ -115,30 +112,21 @@ export function VerificationMasterList({
                     >
                       {row.initials}
                     </span>
-
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-bold text-foreground">
-                        {t(`verification.names.${row.nameKey}`)}
+                        {row.name}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {meta}
+                        {row.city ??
+                          t(`verification.subjects.${row.subjectType}`)}
                       </span>
                     </span>
-
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <VerificationTypeBadge typeId={row.applicantTypeId}>
                         {t(`verification.types.${row.applicantTypeId}`)}
                       </VerificationTypeBadge>
-                      <span
-                        className={cn(
-                          'text-[11px] font-bold',
-                          row.slaTone === 'warning' && 'text-warning',
-                          row.slaTone === 'success' && 'text-success',
-                          row.slaTone === 'danger' && 'text-destructive',
-                          row.slaTone === 'muted' && 'text-muted-foreground',
-                        )}
-                      >
-                        {t(`verification.sla.${row.slaLabelKey}`)}
+                      <span className={cn('text-[11px] font-bold', due.tone)}>
+                        {due.label}
                       </span>
                     </span>
                   </button>

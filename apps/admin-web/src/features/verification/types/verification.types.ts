@@ -1,68 +1,51 @@
-export type VerificationTabId = 'waiting' | 'moreInfo' | 'decided'
+import type { AdminSchema } from '@/lib/admin-api'
 
-export type VerificationQueueStatusId =
-  | 'waiting'
-  | 'moreInfo'
-  | 'approved'
-  | 'rejected'
+export type VerificationTabId = 'waiting' | 'moreInfo' | 'decided'
 
 export type VerificationApplicantTypeId = 'company' | 'pro' | 'student'
 
-export type VerificationSlaTone = 'warning' | 'success' | 'muted' | 'danger'
-
 export type VerificationAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
-export type VerificationCheckState = 'pass' | 'warn' | 'fail'
+export type VerificationStatus = AdminSchema<'VerificationRequest'>['status']
 
-export type VerificationCheck = {
-  state: VerificationCheckState
-  textKey: string
-}
-
-export type VerificationFact = {
-  labelKey: string
-  valueKey: string
-}
-
-export type VerificationDocument = {
+/** A row of `GET /verification-requests`. */
+export type VerificationRow = {
   id: string
-  fileNameKey: string
-  sizeKey: string
-  previewCaptionKey: string
-}
-
-export type VerificationRequest = {
-  id: string
-  nameKey: string
+  subjectId: string | null
+  subjectType: 'USER' | 'COMPANY'
+  name: string
   initials: string
   avatarTone: VerificationAvatarTone
   applicantTypeId: VerificationApplicantTypeId
-  /** Optional second line in list meta (role, doc type label, etc.). */
-  listSubtitleKey?: string
-  documentCount: number
-  cityId: string
-  slaLabelKey: string
-  slaTone: VerificationSlaTone
-  queueStatusId: VerificationQueueStatusId
-  requestedMeta: {
-    typeLabelKey: string
-    requesterKey: string
-    requesterRoleKey: string
-    submittedKey: string
-  }
-  facts: readonly VerificationFact[]
-  checks: readonly VerificationCheck[]
-  documents: readonly VerificationDocument[]
-  defaultDocumentId: string
+  status: VerificationStatus
+  city: string | null
+  /** Review SLA: when a decision is due. */
+  dueAt: string | null
+  createdAt: string | null
+  decisionNote: string | null
+  decidedBy: string | null
 }
 
-export type VerificationReviewData = {
-  requests: readonly VerificationRequest[]
-  tabCounts: Record<VerificationTabId, number>
+export type VerificationCheck = {
+  key: string
+  result: 'PASS' | 'WARN' | 'FAIL'
+  /** Written by the API, in English. */
+  message: string
+}
+
+/** A document with a signed URL that expires after 5 minutes. */
+export type VerificationDocument = {
+  id: string
+  kind: string
+  url: string
+  mime: string
+  size: number
+}
+
+/** `GET /verification-requests/{id}`. */
+export type VerificationRequestDetail = VerificationRow & {
+  requestedBy: string | null
+  checks: VerificationCheck[]
+  documents: VerificationDocument[]
 }

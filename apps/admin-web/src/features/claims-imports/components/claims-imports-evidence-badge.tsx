@@ -8,6 +8,7 @@ import type { ClaimEvidenceId } from '@/features/claims-imports/types/claims-imp
 const evidenceStatus: Record<ClaimEvidenceId, StatusBadgeStatus> = {
   domainMatches: 'success',
   needsDocuments: 'warning',
+  documentsProvided: 'info',
   approved: 'neutral',
   rejected: 'destructive',
 }
@@ -24,10 +25,7 @@ export function ClaimsImportsEvidenceBadge({
   className,
 }: ClaimsImportsEvidenceBadgeProps) {
   return (
-    <StatusBadge
-      status={evidenceStatus[evidenceId]}
-      className={className}
-    >
+    <StatusBadge status={evidenceStatus[evidenceId]} className={className}>
       {children}
     </StatusBadge>
   )

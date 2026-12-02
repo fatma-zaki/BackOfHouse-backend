@@ -5,6 +5,7 @@ import { Pagination } from '@/components/shared/pagination'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { CompaniesStatusBadge } from '@/features/companies/components/companies-status-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   CompanyAvatarTone,
@@ -12,7 +13,7 @@ import type {
 } from '@/features/companies/types/companies.types'
 
 const GRID =
-  'grid min-w-[880px] grid-cols-[minmax(0,1.6fr)_minmax(5rem,0.75fr)_minmax(4.5rem,0.65fr)_minmax(5.5rem,0.75fr)_minmax(0,1fr)_minmax(6.5rem,0.85fr)_minmax(3.5rem,0.5fr)] items-center'
+  'grid min-w-[760px] grid-cols-[minmax(0,1.7fr)_minmax(5rem,0.8fr)_minmax(4.5rem,0.6fr)_minmax(5.5rem,0.7fr)_minmax(6.5rem,0.85fr)_minmax(3.5rem,0.5fr)] items-center'
 
 const avatarToneClassNames: Record<CompanyAvatarTone, string> = {
   violet: 'bg-primary/15 text-primary',
@@ -26,6 +27,8 @@ const avatarToneClassNames: Record<CompanyAvatarTone, string> = {
 type CompaniesTableProps = {
   rows: readonly CompanyRow[]
   isLoading?: boolean
+  /** A new page or filter is loading; the current rows stay, dimmed. */
+  isRefreshing?: boolean
   page: number
   pageSize: number
   totalItems: number
@@ -33,40 +36,18 @@ type CompaniesTableProps = {
   onView: (id: string) => void
 }
 
-function ResponseRateBar({ percent }: { percent: number }) {
-  const clamped = Math.min(100, Math.max(0, percent))
-
-  return (
-    <div className="flex min-w-0 items-center gap-2">
-      <div
-        className="h-2 min-w-[4.5rem] flex-1 max-w-[5.5rem] overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuenow={clamped}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-[width]"
-          style={{ width: `${clamped}%` }}
-        />
-      </div>
-      <span className="shrink-0 text-[13px] font-medium tabular-nums text-foreground">
-        {clamped}%
-      </span>
-    </div>
-  )
-}
-
 export function CompaniesTable({
   rows,
   isLoading = false,
+  isRefreshing = false,
   page,
   pageSize,
   totalItems,
   onPageChange,
   onView,
 }: CompaniesTableProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -75,7 +56,7 @@ export function CompaniesTable({
           <div className="px-0 py-2">
             <TableSkeleton
               rows={7}
-              columns={7}
+              columns={6}
               dense
               label={t('companies.states.loading')}
             />
@@ -86,7 +67,11 @@ export function CompaniesTable({
           </p>
         ) : (
           <div
-            className="overflow-x-auto"
+            className={cn(
+              'overflow-x-auto transition-opacity',
+              isRefreshing && 'opacity-60',
+            )}
+            aria-busy={isRefreshing}
             role="table"
             aria-label={t('companies.title')}
           >
@@ -98,9 +83,8 @@ export function CompaniesTable({
                 [
                   'company',
                   'city',
-                  'liveListings',
-                  'applications',
-                  'respondsToApplicants',
+                  'followers',
+                  'joined',
                   'verification',
                   'actions',
                 ] as const
@@ -141,10 +125,8 @@ export function CompaniesTable({
                       </span>
                       <div className="min-w-0">
                         <p className="flex min-w-0 items-center gap-1 truncate text-[13px] font-bold text-foreground">
-                          <span className="truncate">
-                            {t(`companies.names.${row.companyKey}`)}
-                          </span>
-                          {row.showVerifiedBadge ? (
+                          <span className="truncate">{row.name}</span>
+                          {row.verified ? (
                             <BadgeCheck
                               className="size-3.5 shrink-0 text-primary"
                               aria-label={t('companies.verifiedBadge')}
@@ -152,7 +134,16 @@ export function CompaniesTable({
                           ) : null}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {t(`companies.industries.${row.industryKey}`)}
+                          {[
+                            row.category
+                              ? t(`companies.categories.${row.category}`)
+                              : null,
+                            row.featuredToWatch
+                              ? t('companies.featuredToWatch')
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </p>
                       </div>
                     </div>
@@ -162,25 +153,21 @@ export function CompaniesTable({
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {t(`companies.cities.${row.cityId}`)}
+                    {row.city ?? '—'}
                   </div>
 
                   <div
                     role="cell"
                     className="px-3 py-2.5 text-[13px] font-bold tabular-nums text-foreground"
                   >
-                    {row.liveListings}
+                    {row.followers.toLocaleString(i18n.resolvedLanguage)}
                   </div>
 
                   <div
                     role="cell"
-                    className="px-3 py-2.5 text-[13px] tabular-nums text-muted-foreground"
+                    className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {row.applicationsDisplay}
-                  </div>
-
-                  <div role="cell" className="px-3 py-2.5">
-                    <ResponseRateBar percent={row.responseRatePercent} />
+                    {row.createdAt ? format.monthYear(row.createdAt) : '—'}
                   </div>
 
                   <div role="cell" className="px-3 py-2.5">
@@ -188,9 +175,7 @@ export function CompaniesTable({
                       verificationStatusId={row.verificationStatusId}
                       className="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                     >
-                      {t(
-                        `companies.verification.${row.verificationStatusId}`,
-                      )}
+                      {t(`companies.verification.${row.verificationStatusId}`)}
                     </CompaniesStatusBadge>
                   </div>
 

@@ -1,80 +1,71 @@
-export type CompaniesTabId =
-  | 'all'
-  | 'verified'
-  | 'pendingVerification'
-  | 'notVerified'
-  | 'suspended'
+import type { AdminSchema } from '@/lib/admin-api'
+
+export type CompaniesTabId = 'all' | 'verified' | 'notVerified' | 'suspended'
 
 export const COMPANIES_TAB_IDS: readonly CompaniesTabId[] = [
   'all',
   'verified',
-  'pendingVerification',
   'notVerified',
   'suspended',
 ] as const
 
 export type CompanyVerificationStatusId =
-  | 'verified'
-  | 'pending'
-  | 'notVerified'
-  | 'suspended'
+  'verified' | 'pending' | 'notVerified' | 'suspended'
 
 export type CompanyAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
-export type CompaniesSortId = 'mostActive' | 'leastActive' | 'name'
+/** API sorts: newest, most followers, name. */
+export type CompaniesSortId = 'newest' | 'mostFollowers' | 'name'
 
-export type CompaniesKpiId =
-  | 'accounts'
-  | 'verified'
-  | 'postingThisMonth'
-  | 'avgResponse'
+export type CompanyCategory = NonNullable<
+  AdminSchema<'CompanySummary'>['category']
+>
 
-export type CompaniesKpiDelta =
-  | {
-      kind: 'countThisMonth'
-      value: number
-      tone: 'up' | 'down' | 'neutral'
-    }
-  | {
-      kind: 'percentOfAccounts'
-      value: number
-      tone: 'neutral'
-    }
-  | {
-      kind: 'slowerThanMonth'
-      monthKey: string
-      tone: 'warning'
-    }
+export const COMPANY_CATEGORIES: readonly CompanyCategory[] = [
+  'ORGANIZER',
+  'VENUE',
+  'SUPPLIER',
+  'AGENCY',
+  'PRODUCTION',
+]
 
+/** A Kpi from the API: `key` picks the label, `value` is the number. */
 export type CompaniesKpiMetric = {
-  id: CompaniesKpiId
-  value: string
-  delta?: CompaniesKpiDelta
+  key: string
+  value: number
 }
 
+/** A row of `GET /companies`. */
 export type CompanyRow = {
   id: string
-  companyKey: string
+  name: string
   initials: string
   avatarTone: CompanyAvatarTone
-  industryKey: string
-  cityId: string
-  liveListings: number
-  applicationsDisplay: string
-  responseRatePercent: number
+  category: CompanyCategory | null
+  industry: string | null
+  city: string | null
+  followers: number
+  createdAt: string | null
+  verified: boolean
+  verifiedAt: string | null
+  verifiedBy: string | null
+  suspended: boolean
+  featuredToWatch: boolean
   verificationStatusId: CompanyVerificationStatusId
-  showVerifiedBadge: boolean
 }
 
 export type CompaniesDashboardData = {
   kpis: readonly CompaniesKpiMetric[]
+  /** The current page. */
   companies: readonly CompanyRow[]
-  totalCount: number
-  pendingVerificationCount: number
+  total: number
+}
+
+/** `GET /companies/{id}`. */
+export type CompanyDetail = {
+  company: CompanyRow
+  kpis: readonly CompaniesKpiMetric[]
+  /** EDIT, FEATURE, SUSPEND, REMOVE_VERIFICATION. */
+  allowedActions: readonly string[]
 }

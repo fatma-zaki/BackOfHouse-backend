@@ -1,50 +1,46 @@
+import { ExternalLink, FileText } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/lib/utils'
 import type { VerificationDocument } from '@/features/verification/types/verification.types'
+import { cn } from '@/lib/utils'
+
+function sizeLabel(bytes: number, language: string): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toLocaleString(language, { maximumFractionDigits: 1 })} MB`
+  }
+  return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString(language)} KB`
+}
 
 type VerificationDocumentPanelProps = {
   documents: readonly VerificationDocument[]
-  selectedDocumentId: string
-  onSelectDocument: (id: string) => void
 }
 
-function DocumentPreviewPlaceholder() {
-  return (
-    <div
-      className="flex min-h-[14rem] flex-col gap-2 rounded-xl border border-border bg-muted/50 p-4"
-      aria-hidden="true"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="h-2 w-16 rounded-full bg-muted-foreground/20" />
-        <div className="size-6 rounded-full bg-muted-foreground/15" />
-      </div>
-      <div className="mt-2 flex flex-col gap-2">
-        {['w-full', 'w-[92%]', 'w-full', 'w-[78%]', 'w-[88%]', 'w-[65%]'].map(
-          (widthClass, index) => (
-            <div
-              key={index}
-              className={cn('h-2 rounded-full bg-muted-foreground/15', widthClass)}
-            />
-          ),
-        )}
-      </div>
-    </div>
-  )
-}
-
+/**
+ * The request's documents. URLs are signed and expire after 5 minutes; images show
+ * inline, other files open in a new tab. Opening the request already audited the view.
+ */
 export function VerificationDocumentPanel({
   documents,
-  selectedDocumentId,
-  onSelectDocument,
 }: VerificationDocumentPanelProps) {
-  const { t } = useTranslation()
-
+  const { t, i18n } = useTranslation()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected =
-    documents.find((doc) => doc.id === selectedDocumentId) ?? documents[0]
+    documents.find((doc) => doc.id === selectedId) ?? documents[0] ?? null
 
   if (!selected) {
-    return null
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+          {t('verification.documents.sectionTitle')}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {t('verification.documents.none')}
+        </p>
+      </div>
+    )
   }
+
+  const isImage = selected.mime.startsWith('image/')
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,13 +48,36 @@ export function VerificationDocumentPanel({
         {t('verification.documents.sectionTitle')}
       </p>
 
-      <DocumentPreviewPlaceholder />
-
+      {isImage ? (
+        <a href={selected.url} target="_blank" rel="noopener noreferrer">
+          <img
+            src={selected.url}
+            alt={t('verification.documents.previewAlt', {
+              kind: selected.kind,
+            })}
+            className="max-h-[18rem] w-full rounded-xl border border-border bg-muted/50 object-contain"
+            referrerPolicy="no-referrer"
+          />
+        </a>
+      ) : (
+        <div className="flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 p-4 text-center">
+          <FileText
+            className="size-8 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <a
+            href={selected.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+          >
+            {t('verification.documents.open')}
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      )}
       <p className="text-center text-[11px] text-muted-foreground">
-        {t('verification.documents.previewPlaceholder')}
-      </p>
-      <p className="text-center text-[11px] text-muted-foreground">
-        {t(`verification.documents.captions.${selected.previewCaptionKey}`)}
+        {t('verification.documents.expiryNote')}
       </p>
 
       <ul className="flex flex-col gap-2">
@@ -68,7 +87,7 @@ export function VerificationDocumentPanel({
             <li key={doc.id}>
               <button
                 type="button"
-                onClick={() => onSelectDocument(doc.id)}
+                onClick={() => setSelectedId(doc.id)}
                 className={cn(
                   'flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-start text-[13px] transition-colors',
                   active
@@ -77,10 +96,12 @@ export function VerificationDocumentPanel({
                 )}
               >
                 <span className="min-w-0 truncate font-bold text-foreground">
-                  {t(`verification.documents.files.${doc.fileNameKey}`)}
+                  {t(`verification.documents.kinds.${doc.kind}`, {
+                    defaultValue: doc.kind,
+                  })}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {t(`verification.documents.sizes.${doc.sizeKey}`)}
+                  {sizeLabel(doc.size, i18n.resolvedLanguage ?? 'en')}
                 </span>
               </button>
             </li>

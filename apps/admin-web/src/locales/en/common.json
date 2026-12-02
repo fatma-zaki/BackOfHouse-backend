@@ -1373,55 +1373,54 @@
   },
   "companies": {
     "title": "Companies",
-    "description": "Company accounts, their listings and how well they respond to applicants.",
+    "description": "Company accounts: who they are, who follows them, and their verification.",
     "verifiedBadge": "Verified company",
     "actions": {
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "import": "Import companies",
       "importDisabledHint": "Import is unavailable until an import contract is available.",
-      "view": "View"
+      "view": "View",
+      "suspend": "Suspend account",
+      "removeVerification": "Remove verification"
     },
     "tabs": {
       "label": "Verification status",
       "all": "All",
       "verified": "Verified",
-      "pendingVerification": "Pending verification · {{count}}",
       "notVerified": "Not verified",
       "suspended": "Suspended"
     },
     "filters": {
       "city": "City",
-      "industry": "Industry",
-      "sort": "Most active"
+      "category": "Category",
+      "sort": "Sort"
     },
     "sorts": {
-      "mostActive": "Most active",
-      "leastActive": "Least active",
+      "newest": "Newest",
+      "mostFollowers": "Most followers",
       "name": "Name"
     },
     "columns": {
       "company": "Company",
       "city": "City",
-      "liveListings": "Live listings",
-      "applications": "Applications",
-      "respondsToApplicants": "Responds to applicants",
+      "followers": "Followers",
+      "joined": "Joined",
       "verification": "Verification",
-      "actions": "Actions"
+      "actions": "Actions",
+      "category": "Category",
+      "verifiedOn": "Verified"
     },
     "kpis": {
       "sectionLabel": "Company summary",
-      "accounts": "Company accounts",
-      "verified": "Verified",
-      "postingThisMonth": "Posting this month",
-      "avgResponse": "Avg. response to applicants",
-      "months": {
-        "aug": "Aug"
-      },
-      "deltas": {
-        "countThisMonth": "{{sign}}{{value}} this month",
-        "percentOfAccounts": "{{value}}%",
-        "slowerThanMonth": "Slower than {{month}}"
+      "keys": {
+        "companies": "Companies",
+        "verified": "Verified",
+        "suspended": "Suspended",
+        "featured_to_watch": "Companies to Watch",
+        "followers": "Followers",
+        "projects": "Portfolio projects",
+        "profile_views_30d": "Profile views, 30 days"
       }
     },
     "verification": {
@@ -1430,42 +1429,20 @@
       "notVerified": "Not verified",
       "suspended": "Suspended"
     },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alula": "AlUla"
-    },
-    "industries": {
-      "eventProduction": "Event production",
-      "entertainment": "Entertainment",
-      "avTechnical": "AV & technical",
-      "exhibitions": "Exhibitions",
-      "experiential": "Experiential",
-      "venues": "Venues",
-      "staffing": "Staffing"
-    },
-    "names": {
-      "saudiEventsGroup": "Saudi Events Group",
-      "riyadhSeason": "Riyadh Season",
-      "liveTech": "LiveTech Solutions",
-      "creativeExpo": "Creative Expo Co.",
-      "desertStage": "Desert Stage",
-      "riyadhFrontEvents": "Riyadh Front Events",
-      "quickCrewKsa": "Quick Crew KSA",
-      "gulfExperienceCo": "Gulf Experience Co.",
-      "redSeaProductions": "Red Sea Productions",
-      "easternProvinceEvents": "Eastern Province Events",
-      "alulaCultural": "AlUla Cultural",
-      "stagecraftKsa": "Stagecraft KSA",
-      "nomadStaffing": "Nomad Staffing",
-      "heritageExpo": "Heritage Expo"
-    },
     "dialogs": {
       "close": "Close",
       "view": {
         "title": "Company details",
-        "description": "Read-only view of this company account."
+        "description": "The company account and what you can do with it."
+      },
+      "reason": "Reason",
+      "suspend": {
+        "title": "Suspend {{name}}?",
+        "description": "The company account loses access and its listings are hidden until an admin restores it. Saved in the audit log."
+      },
+      "removeVerification": {
+        "title": "Remove verification for {{name}}?",
+        "description": "The verified badge is removed. Saved in the audit log."
       }
     },
     "states": {
@@ -1473,6 +1450,24 @@
       "errorTitle": "Couldn't load companies",
       "errorDescription": "Something went wrong while loading companies. Please try again.",
       "emptyList": "No companies match these filters."
+    },
+    "searchPlaceholder": "Search companies",
+    "featuredToWatch": "Companies to Watch",
+    "featuredHint": "Shown in the app’s Companies to Watch list.",
+    "verifiedOnBy": "{{date}} · by {{name}}",
+    "categories": {
+      "ORGANIZER": "Organizer",
+      "VENUE": "Venue",
+      "SUPPLIER": "Supplier",
+      "AGENCY": "Agency",
+      "PRODUCTION": "Production"
+    },
+    "toasts": {
+      "suspend": "Company account suspended.",
+      "removeVerification": "Verification removed."
+    },
+    "errors": {
+      "generic": "Couldn’t save. Try again."
     }
   },
   "rewards": {
@@ -1899,12 +1894,13 @@
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "review": "Review",
-      "view": "View"
+      "view": "View",
+      "approve": "Approve claim",
+      "reject": "Reject"
     },
     "pageClaims": {
       "title": "Page claims",
       "description": "Someone says they run a company page that we created from an import.",
-      "importMeta": "Imported {{month}} · {{count}} listings",
       "tabs": {
         "label": "Claim status",
         "open": "Open - {{count}}",
@@ -1923,6 +1919,10 @@
           "title": "Hand over the page",
           "description": "Approved claimants become page admins; rejected claimants stay blocked."
         }
+      },
+      "tabNames": {
+        "open": "Open",
+        "decided": "Decided"
       }
     },
     "columns": {
@@ -1956,40 +1956,12 @@
       "emptyClaims": "No claims in this tab.",
       "emptyImports": "No recent imports yet."
     },
-    "companies": {
-      "arabianVenues": "Arabian Venues",
-      "jeddahSoundHire": "Jeddah Sound Hire",
-      "najdProductions": "Najd Productions",
-      "eventlinkKsa": "Eventlink KSA"
-    },
-    "claimants": {
-      "mahaAlsubaie": "Maha Alsubaie",
-      "omarAlharbi": "Omar Alharbi",
-      "nouraAlqahtani": "Noura Al-Qahtani",
-      "faisalAlotaibi": "Faisal Alotaibi"
-    },
-    "emails": {
-      "mahaAlsubaieEmail": "maha@arabianvenues.sa",
-      "omarAlharbiEmail": "omar@jeddahsound.sa",
-      "nouraAlqahtaniEmail": "noura@najdproductions.sa",
-      "faisalAlotaibiEmail": "faisal@eventlink.sa"
-    },
     "evidence": {
       "domainMatches": "Domain matches",
       "needsDocuments": "Needs documents",
       "approved": "Approved",
-      "rejected": "Rejected"
-    },
-    "dates": {
-      "sep27": "Sep 27",
-      "sep26": "Sep 26",
-      "sep20": "Sep 20",
-      "sep18": "Sep 18"
-    },
-    "importMonths": {
-      "aug14": "Aug 14",
-      "jul22": "Jul 22",
-      "aug2": "Aug 2"
+      "rejected": "Rejected",
+      "documentsProvided": "Documents provided"
     },
     "files": {
       "riyadhTechSummit": "Riyadh Tech Summit - attendance.csv",
@@ -2015,7 +1987,9 @@
       "view": {
         "title": "Claim decision",
         "description": "Read-only summary of this decided claim."
-      }
+      },
+      "rejectMessage": "Message to the claimant",
+      "rejectHint": "They see this message. Saved in the audit log."
     },
     "toasts": {
       "dropzone": "File upload is not connected yet.",
@@ -2026,7 +2000,14 @@
         "users": "Users template download is not connected yet.",
         "attendance": "Attendance template download is not connected yet."
       },
-      "errorReport": "Error report download is not connected yet."
+      "errorReport": "Error report download is not connected yet.",
+      "approved": "Claim approved. The claimant now manages the company page.",
+      "rejected": "Claim rejected."
+    },
+    "importsDemoNote": "Imports aren’t connected yet. The files below are examples.",
+    "errors": {
+      "alreadyDecided": "This claim was already decided. The list is refreshed.",
+      "generic": "Couldn’t save the decision. Try again."
     }
   },
   "verification": {
@@ -2040,22 +2021,9 @@
       "decided": "Decided · {{count}}"
     },
     "list": {
-      "label": "Verification requests",
-      "roleDocuments": "{{role}} · {{count}} documents",
-      "documentsCity": "{{count}} documents · {{city}}"
-    },
-    "listSubtitles": {
-      "lightingDesigner": "Lighting designer",
-      "studentIdDoc": "Student ID",
-      "stageManager": "Stage manager",
-      "avTechnician": "AV technician"
+      "label": "Verification requests"
     },
     "types": {
-      "company": "Company",
-      "pro": "Pro",
-      "student": "Student"
-    },
-    "applicantLabels": {
       "company": "Company",
       "pro": "Pro",
       "student": "Student"
@@ -2067,153 +2035,39 @@
       "askMoreInfo": "Ask for more info",
       "approve": "Approve"
     },
-    "detail": {
-      "requestedMeta": "{{type}} verification · requested by {{requester}}{{role}} · submitted {{submitted}}"
-    },
     "checks": {
       "title": "Automated checks",
-      "items": {
-        "crValid": "Commercial registration is valid",
-        "requesterEmailDomain": "Requester email matches company domain",
-        "noOpenReports": "No open trust & safety reports",
-        "authorizationNotStamped": "Authorization letter not stamped",
-        "idMatchesName": "ID name matches applicant",
-        "portfolioLinked": "Portfolio link verified",
-        "addressPending": "National address pending confirmation",
-        "studentIdValid": "Student ID is valid",
-        "enrollmentConfirmed": "Enrollment confirmed for current term",
-        "experienceLetterMissing": "Experience letter missing",
-        "nationalAddressMismatch": "National address mismatch",
-        "idExpired": "ID appears expired",
-        "documentsIllegible": "Documents illegible"
+      "keys": {
+        "COMPANY_VERIFIED": "Company is verified",
+        "NO_CONTACT_DETAILS": "No contact details in the text",
+        "WORKING_HOURS_PRESENT": "Working hours are given",
+        "PAY_PRESENT": "Pay is given",
+        "NO_FEE_LANGUAGE": "No fees asked of applicants",
+        "CATEGORY_MATCH": "Category matches the content"
       }
     },
     "documents": {
       "sectionTitle": "Documents",
-      "previewPlaceholder": "Document preview placeholder — files are not loaded in this demo.",
-      "files": {
-        "commercialRegistrationPdf": "commercial_registration.pdf",
-        "nationalAddressPdf": "national_address.pdf",
-        "authorizationLetterJpg": "authorization_letter.jpg",
-        "nationalIdPdf": "national_id.pdf",
-        "portfolioPdf": "portfolio.pdf",
-        "studentIdPdf": "student_id.pdf"
-      },
-      "sizes": {
-        "kb420": "420 KB",
-        "kb180": "180 KB",
-        "mb11": "1.1 MB",
-        "kb240": "240 KB",
-        "mb2": "2.0 MB",
-        "kb390": "390 KB",
-        "kb160": "160 KB",
-        "kb310": "310 KB",
-        "kb220": "220 KB",
-        "kb400": "400 KB",
-        "mb09": "0.9 MB",
-        "kb410": "410 KB",
-        "kb175": "175 KB",
-        "mb10": "1.0 MB",
-        "kb430": "430 KB",
-        "kb200": "200 KB"
-      },
-      "captions": {
-        "commercialRegistrationPage1": "Commercial registration · page 1",
-        "nationalAddressPage1": "National address · page 1",
-        "authorizationLetterPage1": "Authorization letter · page 1",
-        "nationalIdPage1": "National ID · page 1",
-        "portfolioPage1": "Portfolio · page 1",
-        "studentIdPage1": "Student ID · page 1"
-      }
-    },
-    "names": {
-      "creativeExpo": "Creative Expo Co.",
-      "hassanAlmalki": "Hassan Almalki",
-      "desertStage": "Desert Stage",
-      "nouraAlshehri": "Noura Alshehri",
-      "majedAlbishi": "Majed Albishi",
-      "gulfExperienceCo": "Gulf Experience Co.",
-      "redSeaEvents": "Red Sea Events",
-      "saudiEventsGroup": "Saudi Events Group",
-      "yousefAlmalki": "Yousef Almalki"
-    },
-    "people": {
-      "hindAlzahrani": "Hind Alzahrani",
-      "hassanAlmalki": "Hassan Almalki",
-      "omarAlghamdi": "Omar Alghamdi",
-      "nouraAlshehri": "Noura Alshehri",
-      "majedAlbishi": "Majed Albishi",
-      "laylaHassan": "Layla Hassan",
-      "halaAlfarsi": "Hala Alfarsi",
-      "faisalAlotaibi": "Faisal Alotaibi",
-      "yousefAlmalki": "Yousef Almalki"
-    },
-    "requesterRoles": {
-      "operationsLead": "Operations lead",
-      "founder": "Founder",
-      "financeLead": "Finance lead"
+      "none": "No documents uploaded.",
+      "open": "Open document",
+      "previewAlt": "{{kind}} document",
+      "expiryNote": "Links expire after 5 minutes and refresh while this page is open. Each view is logged."
     },
     "facts": {
-      "commercialRegistration": "CR number",
-      "legalName": "Legal name",
+      "type": "Type",
+      "requestedBy": "Requested by",
+      "submitted": "Submitted",
       "city": "City",
-      "accountCreated": "Account created",
-      "listingsPosted": "Listings posted",
-      "profession": "Profession",
-      "university": "University"
-    },
-    "factValues": {
-      "creativeExpoCr": "1010987654",
-      "creativeExpoLegal": "Creative Expo Co.",
-      "dammam": "Dammam",
-      "feb22025": "Feb 22, 2025",
-      "nine": "9",
-      "lightingDesigner": "Lighting designer",
-      "riyadh": "Riyadh",
-      "jan182025": "Jan 18, 2025",
-      "four": "4",
-      "desertStageCr": "1010456123",
-      "desertStageLegal": "Desert Stage LLC",
-      "alUla": "AlUla",
-      "aug142025": "Aug 14, 2025",
-      "three": "3",
-      "ksu": "King Saud University",
-      "sep12025": "Sep 1, 2025",
-      "zero": "0",
-      "stageManager": "Stage manager",
-      "jeddah": "Jeddah",
-      "jul222025": "Jul 22, 2025",
-      "two": "2",
-      "gulfExperienceCr": "1010112233",
-      "gulfExperienceLegal": "Gulf Experience Co.",
-      "may22025": "May 2, 2025",
-      "six": "6",
-      "redSeaCr": "1010778899",
-      "redSeaLegal": "Red Sea Events",
-      "apr192025": "Apr 19, 2025",
-      "eleven": "11",
-      "saudiEventsCr": "1010334455",
-      "saudiEventsLegal": "Saudi Events Group",
-      "dec112024": "Dec 11, 2024",
-      "twentyFour": "24",
-      "avTechnician": "AV technician",
-      "jun92025": "Jun 9, 2025",
-      "one": "1"
-    },
-    "cities": {
-      "dammam": "Dammam",
-      "riyadh": "Riyadh",
-      "alUla": "AlUla",
-      "jeddah": "Jeddah"
+      "due": "Decision due"
     },
     "sla": {
-      "d1Left": "1d left",
-      "d2Left": "2d left",
-      "d3Left": "3d left",
-      "d4Left": "4d left",
       "waitingOnApplicant": "Waiting on applicant",
       "decidedApproved": "Approved",
-      "decidedRejected": "Rejected"
+      "decidedRejected": "Rejected",
+      "dueIn_one": "Due in {{count}} h",
+      "dueIn_other": "Due in {{count}} h",
+      "overdue_one": "Overdue {{count}} h",
+      "overdue_other": "Overdue {{count}} h"
     },
     "decided": {
       "approved": "This request was approved.",
@@ -2232,7 +2086,11 @@
       "approve": {
         "title": "Approve {{name}}?",
         "description": "They will receive a verified badge immediately."
-      }
+      },
+      "messageLabel": "Message to the applicant",
+      "messageHint": "They see this message. Up to 2000 characters.",
+      "noteLabel": "Internal note (optional)",
+      "noteHint": "Only the team sees this note."
     },
     "toasts": {
       "rejected": "Verification rejected.",
@@ -2246,18 +2104,22 @@
       "emptyList": "No requests in this tab.",
       "pickRequest": "Select a request to review documents and decide."
     },
-    "dates": {
-      "submitted": {
-        "sep26": "Sep 26",
-        "sep25": "Sep 25",
-        "sep24": "Sep 24",
-        "sep23": "Sep 23",
-        "sep22": "Sep 22",
-        "sep18": "Sep 18",
-        "sep15": "Sep 15",
-        "sep10": "Sep 10",
-        "sep8": "Sep 8"
-      }
+    "detail": {
+      "note": "Decision note",
+      "noteBy": "Note from {{name}}"
+    },
+    "tabNames": {
+      "waiting": "Waiting",
+      "moreInfo": "More info",
+      "decided": "Decided"
+    },
+    "subjects": {
+      "USER": "Member",
+      "COMPANY": "Company"
+    },
+    "errors": {
+      "alreadyDecided": "This request was already decided or changed. The list is refreshed.",
+      "generic": "Couldn’t save the decision. Try again."
     }
   },
   "settings": {

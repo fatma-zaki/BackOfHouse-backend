@@ -1,12 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
 import { ClaimsImportsImportStatusBadge } from '@/features/claims-imports/components/claims-imports-import-status-badge'
 import { cn } from '@/lib/utils'
