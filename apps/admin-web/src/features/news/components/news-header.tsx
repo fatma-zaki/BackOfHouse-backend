@@ -4,7 +4,8 @@ import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
 
 type NewsHeaderProps = {
-  onNewStory: () => void
+  /** Passed only with news.manage. */
+  onNewStory?: () => void
 }
 
 export function NewsHeader({ onNewStory }: NewsHeaderProps) {
@@ -27,14 +28,16 @@ export function NewsHeader({ onNewStory }: NewsHeaderProps) {
             <Download data-icon="inline-start" aria-hidden="true" />
             {t('news.actions.export')}
           </Button>
-          <Button
-            type="button"
-            className="h-9 rounded-full px-4 font-bold shadow-none"
-            onClick={onNewStory}
-          >
-            <Plus data-icon="inline-start" aria-hidden="true" />
-            {t('news.actions.newStory')}
-          </Button>
+          {onNewStory ? (
+            <Button
+              type="button"
+              className="h-9 rounded-full px-4 font-bold shadow-none"
+              onClick={onNewStory}
+            >
+              <Plus data-icon="inline-start" aria-hidden="true" />
+              {t('news.actions.newStory')}
+            </Button>
+          ) : null}
         </div>
       }
     />

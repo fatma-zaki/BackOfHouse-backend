@@ -1,38 +1,42 @@
 import { useTranslation } from 'react-i18next'
 import { DetailPanelSkeleton } from '@/components/shared/detail-panel-skeleton'
-import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { ModerationTypeBadge } from '@/features/moderation/components/moderation-type-badge'
-import { isModerationActionable } from '@/features/moderation/lib/filter-moderation'
-import { cn } from '@/lib/utils'
-import type { ModerationReport } from '@/features/moderation/types/moderation.types'
+import type {
+  ModerationAction,
+  ModerationReport,
+} from '@/features/moderation/types/moderation.types'
+import { useDateFormat } from '@/lib/format'
 
 type ModerationDetailProps = {
   report: ModerationReport | null
   isLoading?: boolean
-  onDismiss: () => void
-  onWarn: () => void
-  onRemove: () => void
-  onSuspend: () => void
+  /** Passed only with moderation.act. */
+  onAction?: (action: ModerationAction) => void
+  pending?: boolean
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+      {children}
+    </p>
+  )
 }
 
 export function ModerationDetail({
   report,
   isLoading = false,
-  onDismiss,
-  onWarn,
-  onRemove,
-  onSuspend,
+  onAction,
+  pending = false,
 }: ModerationDetailProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   if (isLoading) {
     return (
-      <DetailPanelSkeleton
-        label={t('moderation.states.loading')}
-        showActions
-      />
+      <DetailPanelSkeleton label={t('moderation.states.loading')} showActions />
     )
   }
 
@@ -46,10 +50,11 @@ export function ModerationDetail({
     )
   }
 
-  const actionable = isModerationActionable(report.statusId)
+  const actionable =
+    report.statusId === 'open' || report.statusId === 'autoFlagged'
   const maxReasonCount = Math.max(
-    ...report.reportReasons.map((r) => r.count),
     1,
+    ...report.reportReasons.map((r) => r.count),
   )
 
   return (
@@ -60,50 +65,56 @@ export function ModerationDetail({
             {t(`moderation.contentTypes.${report.contentTypeId}`)}
           </ModerationTypeBadge>
           {report.reportCount > 0 ? (
-            <StatusBadge
-              status="warning"
-              className="rounded-full border-transparent bg-warning/15 text-[10px] font-bold tracking-wide text-warning uppercase"
-            >
-              {t('moderation.detail.reportsBadge', {
+            <span className="text-xs font-bold text-muted-foreground">
+              {t('moderation.detail.reportCount', {
                 count: report.reportCount,
               })}
-            </StatusBadge>
+            </span>
+          ) : null}
+          {report.autoFlagged ? (
+            <span className="text-xs font-bold text-warning">
+              {t('moderation.detail.autoFlagged')}
+            </span>
           ) : null}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1">
           <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
-            {t(`moderation.items.${report.titleKey}`)}
+            {report.title}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t(`moderation.meta.${report.metaKey}`)}
+            {[
+              report.owner,
+              report.createdAt ? format.fullDate(report.createdAt) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
 
-        <blockquote className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-[13px] leading-relaxed text-foreground">
-          {t(`moderation.quotes.${report.contentQuoteKey}`)}
-        </blockquote>
+        {report.preview ? (
+          <blockquote className="rounded-xl border-s-4 border-primary/40 bg-muted/60 px-3 py-2.5 text-[13px] leading-relaxed whitespace-pre-line text-foreground">
+            {report.preview}
+          </blockquote>
+        ) : null}
 
         {report.reportReasons.length > 0 ? (
-          <div className="space-y-3">
-            <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              {t('moderation.detail.whyReported')}
-            </p>
-            <ul className="flex flex-col gap-2.5">
+          <div className="space-y-2">
+            <SectionTitle>{t('moderation.detail.reasonsTitle')}</SectionTitle>
+            <ul className="flex flex-col gap-2">
               {report.reportReasons.map((reason) => (
-                <li key={reason.reasonKey} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 text-[13px]">
+                <li key={reason.reason} className="space-y-1">
+                  <div className="flex items-center justify-between text-[13px]">
                     <span className="font-bold text-foreground">
-                      {t(`moderation.reasons.${reason.reasonKey}`)}
+                      {t(`moderation.reasons.${reason.reason}`, {
+                        defaultValue: reason.reason,
+                      })}
                     </span>
-                    <span className="tabular-nums text-muted-foreground">
+                    <span className="text-muted-foreground tabular-nums">
                       {reason.count}
                     </span>
                   </div>
-                  <div
-                    className="h-1.5 overflow-hidden rounded-full bg-muted"
-                    role="presentation"
-                  >
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{
@@ -117,59 +128,72 @@ export function ModerationDetail({
           </div>
         ) : null}
 
-        {report.reporterQuotes.length > 0 ? (
+        {report.notes.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              {t('moderation.detail.fromReporters')}
-            </p>
+            <SectionTitle>{t('moderation.detail.notesTitle')}</SectionTitle>
             <ul className="flex flex-col gap-2">
-              {report.reporterQuotes.map((entry) => (
-                <li
-                  key={entry.quoteKey}
-                  className="text-[13px] leading-relaxed text-foreground"
-                >
-                  <span className="italic">
-                    &ldquo;{t(`moderation.reporterQuotes.${entry.quoteKey}`)}
-                    &rdquo;
-                  </span>
-                  <span className="text-muted-foreground">
-                    {' '}
-                    — {t(`moderation.reporterAttribution.${entry.attributionKey}`)}
-                  </span>
+              {report.notes.map((note, index) => (
+                <li key={index} className="text-[13px]">
+                  <p className="whitespace-pre-line text-foreground">
+                    &ldquo;{note.text}&rdquo;
+                  </p>
+                  {note.by ? (
+                    <p className="text-xs text-muted-foreground">— {note.by}</p>
+                  ) : null}
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
 
-        <p className="text-xs text-muted-foreground">
-          {t(`moderation.accountHistory.${report.accountHistoryKey}`)}
-        </p>
+        {report.accountHistory ? (
+          <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+            {report.accountHistory}
+          </p>
+        ) : null}
       </CardContent>
 
-      {actionable ? (
-        <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20">
-          <Button type="button" variant="ghost" onClick={onDismiss}>
+      {actionable && onAction ? (
+        <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20 px-4 py-3 sm:px-5">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => onAction('DISMISS')}
+          >
             {t('moderation.actions.dismiss')}
           </Button>
           <div className="ms-auto flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={onWarn}>
-              {t('moderation.actions.warn')}
-            </Button>
-            <Button type="button" onClick={onRemove}>
-              {t('moderation.actions.removeListing')}
-            </Button>
             <Button
               type="button"
               variant="outline"
-              className={cn(
-                'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive',
-              )}
-              onClick={onSuspend}
+              disabled={pending}
+              onClick={() => onAction('WARN')}
+            >
+              {t('moderation.actions.warn')}
+            </Button>
+            <Button
+              type="button"
+              disabled={pending}
+              onClick={() => onAction('REMOVE_CONTENT')}
+            >
+              {t('moderation.actions.remove')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => onAction('SUSPEND_ACCOUNT')}
             >
               {t('moderation.actions.suspend')}
             </Button>
           </div>
+        </CardFooter>
+      ) : !actionable ? (
+        <CardFooter className="border-t bg-muted/20 px-4 py-3 sm:px-5">
+          <p className="text-sm text-muted-foreground">
+            {t(`moderation.statuses.${report.statusId}`)}
+          </p>
         </CardFooter>
       ) : null}
     </Card>

@@ -5,7 +5,7 @@ import type { ModerationContentTypeId } from '@/features/moderation/types/modera
 const typeClassNames: Record<ModerationContentTypeId, string> = {
   listing: 'border-transparent bg-primary/10 text-primary',
   profile: 'border-transparent bg-success/10 text-success',
-  response: 'border-transparent bg-warning/15 text-warning',
+  project: 'border-transparent bg-warning/15 text-warning',
   company: 'border-transparent bg-info/10 text-info',
 }
 

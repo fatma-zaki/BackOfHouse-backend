@@ -1372,9 +1372,12 @@
       "export": "تصدير",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد التصدير.",
       "newStory": "قصة جديدة",
-      "preview": "معاينة",
       "schedule": "جدولة",
-      "publish": "نشر"
+      "publish": "نشر",
+      "save": "حفظ المسودة",
+      "saving": "جارٍ الحفظ…",
+      "unpublish": "إلغاء النشر",
+      "unschedule": "إلغاء الجدولة"
     },
     "states": {
       "loading": "جاري تحميل القصص…",
@@ -1383,26 +1386,20 @@
       "emptyList": "لا توجد قصص في هذا التبويب.",
       "pickStory": "اختر قصة للتحرير."
     },
-    "stories": {
-      "riyadhSeason2026": "موسم الرياض 2026 يفتح 1,200 وظيفة للطواقم",
-      "jeddahDesignWeek": "أسبوع جدة للتصميم يختتم بـ 4,200 تسجيل حضور",
-      "volunteerSpotlight": "متطوعة الشهر: نورة الشهري",
-      "safetyBriefing": "إحاطة السلامة: التركيب الليلي",
-      "supplierSpotlight": "تسليط الضوء على مورد: Desert Stage AV",
-      "untitledStory": "قصة بلا عنوان"
-    },
     "statuses": {
       "draft": "مسودة",
       "published": "منشورة",
-      "scheduled": "مجدولة"
+      "scheduled": "مجدولة",
+      "unpublished": "أُلغي نشرها"
     },
     "meta": {
-      "authorNora": "نورة ق.",
-      "publishedSep22Reads": "22 سبتمبر · 3,410 قراءة",
-      "publishedSep18Reads": "18 سبتمبر · 890 قراءة",
-      "scheduledOct3": "3 أكتوبر · 09:00",
-      "authorKhalid": "خالد أ.",
-      "authorYou": "أنت"
+      "scheduledFor": "مجدولة · {{date}}",
+      "reads_zero": "{{count}} قراءة",
+      "reads_one": "قراءة واحدة",
+      "reads_two": "قراءتان",
+      "reads_few": "{{count}} قراءات",
+      "reads_many": "{{count}} قراءة",
+      "reads_other": "{{count}} قراءة"
     },
     "editor": {
       "languageLabel": "لغة المحرر",
@@ -1410,52 +1407,67 @@
         "en": "English",
         "ar": "العربية"
       },
-      "savedAgo": "حُفظت المسودة قبل دقيقتين",
       "coverAlt": "غلاف القصة",
-      "changeCover": "تغيير الغلاف",
       "headline": "العنوان",
       "category": "التصنيف",
-      "linkTo": "رابط إلى",
-      "notify": "إشعار",
       "story": "النص",
-      "toolbarLabel": "التنسيق",
       "body": "المحتوى",
-      "publishHint": "يلزم إكمال النسختين العربية والإنجليزية قبل النشر.",
-      "tools": {
-        "bold": "عريض",
-        "italic": "مائل",
-        "heading": "عنوان",
-        "quote": "اقتباس",
-        "list": "قائمة",
-        "link": "رابط"
-      }
+      "publishHint": "يجب أن تكتمل اللغتان قبل النشر.",
+      "languageComplete": "مكتملة",
+      "unsaved": "تغييرات غير محفوظة",
+      "savedAt": "حُفظت {{date}}",
+      "noCover": "لا توجد صورة غلاف بعد. رفع الصور يأتي مع مكتبة الوسائط.",
+      "excerpt": "المقتطف (يظهر على البطاقة)",
+      "pickCategory": "اختر فئة"
     },
     "categories": {
-      "opportunities": "الفرص",
-      "culture": "ثقافة",
-      "safety": "سلامة",
-      "community": "مجتمع"
-    },
-    "linkTo": {
-      "eventCoordinatorListing": "فرصة منسق فعاليات",
-      "designWeekHub": "مركز أسبوع التصميم",
-      "safetyTraining": "تدريب السلامة",
-      "volunteerProgram": "برنامج التطوع",
-      "supplierPortal": "بوابة الموردين",
-      "arenaTour": "جولة الساحة",
-      "none": "لا شيء"
-    },
-    "notify": {
-      "pushRiyadhMembers": "إشعار لأعضاء الرياض",
-      "pushAllMembers": "إشعار لكل الأعضاء",
-      "none": "دون إشعار"
+      "TECHNICAL": "تقني",
+      "REGULATORY": "تنظيمي",
+      "MARKET": "السوق"
     },
     "toasts": {
       "newDraft": "تم إنشاء مسودة جديدة.",
-      "changeCover": "رفع الغلاف غير متصل بعد.",
-      "preview": "المعاينة غير متصلة بعد.",
-      "schedule": "الجدولة غير متصلة بعد.",
-      "publish": "النشر غير متصل بعد."
+      "saved": "تم حفظ المسودة.",
+      "published": "تم نشر القصة.",
+      "scheduled": "تمت جدولة القصة.",
+      "unpublish": "تم إلغاء نشر القصة.",
+      "unschedule": "تم إلغاء الجدولة."
+    },
+    "untitled": "قصة بلا عنوان",
+    "publish": {
+      "title": "نشر هذه القصة",
+      "description": "راجع القائمة، ثم انشر الآن أو اختر وقتًا.",
+      "checks": "قبل النشر",
+      "checkKeys": {
+        "BOTH_LANGUAGES": "الإنجليزية والعربية مكتملتان",
+        "COVER_ALT": "للغلاف وصف",
+        "LINKED_ITEM_LIVE": "العنصر المرتبط منشور",
+        "HEADLINE_LENGTH": "العنوان يتسع في البطاقة",
+        "PARTNER_MENTION": "ذِكر الشركاء موثّق"
+      },
+      "when": "متى",
+      "now": "الآن",
+      "later": "لاحقًا",
+      "at": "النشر في (بتوقيتك المحلي)",
+      "push": "إرسال إشعار",
+      "pushHint": "لكل عضو يسمح بإشعارات الأخبار.",
+      "fixFirst": "أصلح الفحوص الفاشلة أولًا.",
+      "pastTime": "اختر وقتًا في المستقبل."
+    },
+    "confirm": {
+      "unpublish": {
+        "title": "إلغاء نشر هذه القصة؟",
+        "description": "تُزال من التطبيق فورًا. يمكنك نشرها مجددًا لاحقًا."
+      },
+      "unschedule": {
+        "title": "إلغاء النشر المجدول؟",
+        "description": "تعود القصة إلى المسودات."
+      }
+    },
+    "errors": {
+      "translationMissing": "أكمل الإنجليزية والعربية قبل النشر.",
+      "invalid": "بعض الحقول طويلة جدًا أو ناقصة. راجع القصة وحاول مرة أخرى.",
+      "generic": "تعذّر الحفظ. حاول مرة أخرى."
     }
   },
   "broadcasts": {
@@ -2417,8 +2429,8 @@
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
       "dismiss": "تجاهل",
       "warn": "تنبيه",
-      "removeListing": "حذف الفرصة",
-      "suspend": "إيقاف الحساب"
+      "suspend": "إيقاف الحساب",
+      "remove": "إزالة المحتوى"
     },
     "filters": {
       "allContentTypes": "كل الأنواع",
@@ -2440,10 +2452,10 @@
       "status": "الحالة"
     },
     "contentTypes": {
-      "listing": "الفرصة",
-      "profile": "ملف",
-      "response": "رد",
-      "company": "الشركة"
+      "listing": "فرصة",
+      "profile": "ملف شخصي",
+      "project": "مشروع",
+      "company": "شركة"
     },
     "statuses": {
       "open": "مفتوح",
@@ -2461,85 +2473,62 @@
       "pickReport": "اختر بلاغًا لمراجعة التفاصيل واتخاذ إجراء."
     },
     "toasts": {
-      "dismiss": "تم رفض البلاغ (عرض توضيحي فقط).",
-      "warn": "تم إرسال تحذير (عرض توضيحي فقط).",
-      "remove": "تمت إزالة الإعلان (عرض توضيحي فقط).",
-      "suspend": "تم تعليق الحساب (عرض توضيحي فقط)."
-    },
-    "items": {
-      "quickCashPromoters": "Quick Cash Promoters KSA",
-      "majedBProfilePhoto": "Majed B. · صورة الملف",
-      "arabianLightsQuote": "Arabian Lights · رد عرض",
-      "quickCrewKsa": "كويك كرو",
-      "stageHandWeekend": "عامل مسرح · عطلة",
-      "omarGMessage": "Omar G. · رسالة"
-    },
-    "subtitles": {
-      "asksApplicantsFee": "يطلب رسومًا من المتقدمين",
-      "inappropriateImage": "صورة غير لائقة",
-      "contactInResponse": "رقم هاتف في الرد",
-      "companyDidntPay": "الشركة لم تدفع للطاقم",
-      "phoneInDescription": "هاتف في الوصف",
-      "harassment": "مضايقة"
-    },
-    "meta": {
-      "unverifiedSep28": "إعلان غير موثّق · 28 سبتمبر",
-      "profilePhotoMeta": "صورة ملف · بلاغان",
-      "responseMeta": "رد على طلب · تلقائي",
-      "companyReportMeta": "صفحة شركة · 7 بلاغات",
-      "autoFlaggedListingMeta": "إعلان · تمييز تلقائي للتواصل",
-      "messageMeta": "رسالة مباشرة · بلاغ واحد"
-    },
-    "quotes": {
-      "quickCashPromotersQuote": "ادفع 200 ر.س رسوم تدريب مقدمًا لتأمين مكانك. واتساب 05xxxxxxxx.",
-      "majedBQuote": "صورة الملف أُبلغ عنها كغير لائقة من عضوين.",
-      "arabianLightsQuoteBody": "اتصل بي على 05xxxxxxxx إن أردت الوردية — أسرع من المراسلة هنا.",
-      "quickCrewKsaQuote": "عملنا عطلة مهرجان جدة ولم نُدفع بعد.",
-      "stageHandWeekendQuote": "مطلوب عمال مسرح — راسل 05xxxxxxxx الليلة.",
-      "omarGQuote": "محتوى الرسالة مخفي · بلاغ تحرش."
+      "dismiss": "تم رفض البلاغ.",
+      "warn": "تم إرسال التحذير.",
+      "remove": "تمت إزالة المحتوى.",
+      "suspend": "تم إيقاف الحساب."
     },
     "reasons": {
-      "scamOrFee": "احتيال أو رسوم مقدمة",
-      "misleadingPay": "أجر مضلل",
-      "offPlatformContact": "تواصل خارج المنصة",
-      "inappropriateImage": "صورة غير لائقة",
-      "unpaidWork": "عمل غير مدفوع",
-      "harassment": "مضايقة"
-    },
-    "reporterQuotes": {
-      "reporter1": "طلبوا مني الدفع قبل المقابلة.",
-      "reporter2": "نفس طلب الرسوم — يبدو احتيالًا.",
-      "majedReporter1": "هذه الصورة غير مناسبة لشبكة مهنية.",
-      "crewReporter1": "أنهينا العمل ولم نُدفع.",
-      "omarReporter1": "أرسل رسائل تهديد بعد أن رفضت الوردية."
-    },
-    "reporterAttribution": {
-      "applicantJeddah": "متقدم · جدة",
-      "applicantRiyadh": "متقدم · الرياض",
-      "memberRiyadh": "عضو · الرياض",
-      "crewMemberJeddah": "عضو طاقم · جدة",
-      "memberDammam": "عضو · الدمام"
-    },
-    "accountHistory": {
-      "quickCashAccountHistory": "حساب أُنشئ 27 سبتمبر · 0 توظيف موثّق · 5 بلاغات في 24 س",
-      "majedAccountHistory": "عضو منذ 2024 · تحذير سابق · ملف مكتمل",
-      "arabianLightsAccountHistory": "شركة موثّقة · 12 إعلانًا · لا بلاغات سابقة",
-      "quickCrewAccountHistory": "صفحة شركة · 7 بلاغات مفتوحة · نزاعات أجور",
-      "stageHandAccountHistory": "إعلان جديد · تمييز تلقائي لرقم هاتف",
-      "omarAccountHistory": "عضو منذ 2023 · بلاغ تحرش سابق · تحذير في مايو"
-    },
-    "when": {
-      "h1": "قبل ساعة",
-      "h5": "قبل 5 س",
-      "h9": "قبل 9 س",
-      "d1": "منذ يوم",
-      "d1b": "منذ يوم",
-      "d3": "منذ 3 أيام"
+      "SPAM": "رسائل مزعجة",
+      "SCAM": "احتيال أو رسوم مسبقة",
+      "FAKE_PROFILE": "ملف مزيف",
+      "INAPPROPRIATE": "غير لائق",
+      "HARASSMENT": "تحرش أو إساءة",
+      "OTHER": "أخرى"
     },
     "detail": {
-      "reportsBadge": "{{count}} بلاغات",
-      "whyReported": "سبب البلاغ",
-      "fromReporters": "من المُبلّغين"
+      "reportCount_zero": "{{count}} بلاغ",
+      "reportCount_one": "بلاغ واحد",
+      "reportCount_two": "بلاغان",
+      "reportCount_few": "{{count}} بلاغات",
+      "reportCount_many": "{{count}} بلاغًا",
+      "reportCount_other": "{{count}} بلاغ",
+      "autoFlagged": "علّمته الفحوص التلقائية",
+      "reasonsTitle": "سبب البلاغ",
+      "notesTitle": "من المبلّغين"
+    },
+    "tabNames": {
+      "open": "مفتوحة",
+      "autoFlagged": "مُعلَّمة تلقائيًا",
+      "resolved": "تم حلها"
+    },
+    "targetTypes": {
+      "OPPORTUNITY": "الفرص",
+      "USER": "ملفات الأعضاء",
+      "COMPANY": "صفحات الشركات",
+      "COMPANY_PROJECT": "مشاريع الشركات",
+      "PROFILE_PROJECT": "مشاريع الأعضاء"
+    },
+    "dialogs": {
+      "warn": {
+        "title": "تحذير صاحب «{{title}}»؟",
+        "description": "يبقى المحتوى منشورًا. تصل رسالتك إلى صاحبه."
+      },
+      "remove": {
+        "title": "إزالة «{{title}}»؟",
+        "description": "يُزال المحتوى من التطبيق ويُبلَّغ صاحبه بالسبب."
+      },
+      "suspend": {
+        "title": "إيقاف الحساب صاحب «{{title}}»؟",
+        "description": "يفقد الحساب الوصول حتى يستعيده أحد المشرفين. يُحفظ في سجل التدقيق."
+      },
+      "messageRequired": "رسالة إلى صاحب المحتوى",
+      "messageOptional": "رسالة إلى صاحب المحتوى (اختيارية)",
+      "messageHint": "سيرى صاحب المحتوى هذه الرسالة. حتى 2000 حرف."
+    },
+    "errors": {
+      "alreadyResolved": "تم حل هذه الحالة بالفعل. تم تحديث القائمة.",
+      "generic": "تعذّر الحفظ. حاول مرة أخرى."
     }
   },
   "myWork": {

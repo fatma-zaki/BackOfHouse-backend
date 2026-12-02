@@ -1,116 +1,115 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useSession } from '@/app/providers/session'
+import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ErrorState } from '@/components/shared/error-state'
+import {
+  createArticle,
+  saveArticle,
+  scheduleArticle,
+  unpublishArticle,
+  unscheduleArticle,
+  type ArticleEdit,
+} from '@/features/news/api/get-news-stories'
 import { NewsHeader } from '@/features/news/components/news-header'
+import { NewsPublishDialog } from '@/features/news/components/news-publish-dialog'
 import { NewsStoryEditor } from '@/features/news/components/news-story-editor'
 import { NewsStoryList } from '@/features/news/components/news-story-list'
-import { useNewsDashboard } from '@/features/news/hooks/use-news-dashboard'
-import { filterNewsStories } from '@/features/news/lib/filter-news-stories'
-import { NEWS_NEW_DRAFT_TEMPLATE } from '@/features/news/lib/create-news-draft'
-import type {
-  NewsEditorLocale,
-  NewsStory,
-  NewsTabId,
-} from '@/features/news/types/news.types'
-
-function mergeStoryEdits(
-  base: NewsStory,
-  patch: Partial<NewsStory> | undefined,
-): NewsStory {
-  if (!patch) return base
-  return {
-    ...base,
-    ...patch,
-    content: patch.content
-      ? {
-          en: { ...base.content.en, ...patch.content.en },
-          ar: { ...base.content.ar, ...patch.content.ar },
-        }
-      : base.content,
-  }
-}
+import { useNewsStories } from '@/features/news/hooks/use-news-dashboard'
+import { newsKeys } from '@/features/news/query-keys'
+import type { NewsTabId } from '@/features/news/types/news.types'
+import { apiErrorCode } from '@/lib/api-client'
 
 export function NewsDashboard() {
   const { t } = useTranslation()
-  const { data, isPending, isError, refetch } = useNewsDashboard()
-
+  const queryClient = useQueryClient()
+  const canManage = useSession().hasPermission('news.manage')
   const [tab, setTab] = useState<NewsTabId>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [editorLocale, setEditorLocale] = useState<NewsEditorLocale>('en')
-  const [extraStories, setExtraStories] = useState<NewsStory[]>([])
-  const [editsById, setEditsById] = useState<
-    Record<string, Partial<NewsStory>>
-  >({})
-
-  const baseRows = useMemo(() => {
-    const fromApi = data?.stories ?? []
-    return [...fromApi, ...extraStories]
-  }, [data?.stories, extraStories])
-
-  const rows = useMemo(
-    () => baseRows.map((story) => mergeStoryEdits(story, editsById[story.id])),
-    [baseRows, editsById],
+  const [publishId, setPublishId] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState<'unpublish' | 'unschedule' | null>(
+    null,
   )
 
-  const visibleRows = useMemo(
-    () => filterNewsStories(rows, tab),
-    [rows, tab],
-  )
+  const stories = useNewsStories(tab)
+  const rows = stories.data ?? []
+  const selected = rows.find((row) => row.id === selectedId) ?? rows[0] ?? null
 
-  const selected =
-    visibleRows.find((row) => row.id === selectedId) ??
-    visibleRows[0] ??
-    null
-
-  const effectiveSelectedId = selected?.id ?? null
-
-  const patchStory = useCallback((id: string, patch: Partial<NewsStory>) => {
-    setEditsById((prev) => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        ...patch,
-        content: patch.content
-          ? {
-              ...(prev[id]?.content ?? {}),
-              en: {
-                ...(prev[id]?.content?.en ?? {}),
-                ...patch.content.en,
-              },
-              ar: {
-                ...(prev[id]?.content?.ar ?? {}),
-                ...patch.content.ar,
-              },
-            }
-          : prev[id]?.content,
-      },
-    }))
-  }, [])
-
-  const handleNewStory = () => {
-    const id = `draft-${Date.now()}`
-    const draft: NewsStory = {
-      ...NEWS_NEW_DRAFT_TEMPLATE,
-      id,
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: newsKeys.all })
+  const errorMessage = (error: unknown) => {
+    switch (apiErrorCode(error)) {
+      case 'TRANSLATION_MISSING':
+        return t('news.errors.translationMissing')
+      case 'VALIDATION_FAILED':
+        return t('news.errors.invalid')
+      default:
+        return t('news.errors.generic')
     }
-    setExtraStories((prev) => [draft, ...prev])
-    setTab('drafts')
-    setSelectedId(id)
-    setEditorLocale('en')
-    toast.message(t('news.toasts.newDraft'))
   }
+
+  const create = useMutation({
+    mutationFn: createArticle,
+    onSuccess: async (story) => {
+      setTab('drafts')
+      setSelectedId(story.id)
+      toast.success(t('news.toasts.newDraft'))
+      await refresh()
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  const save = useMutation({
+    mutationFn: ({ id, edit }: { id: string; edit: ArticleEdit }) =>
+      saveArticle(id, edit),
+    onSuccess: () => refresh(),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  const publish = useMutation({
+    mutationFn: (args: {
+      id: string
+      publishAt: string | null
+      notifyPush: boolean
+    }) => scheduleArticle(args.id, args),
+    onSuccess: async (_data, { publishAt }) => {
+      toast.success(
+        t(publishAt ? 'news.toasts.scheduled' : 'news.toasts.published'),
+      )
+      setPublishId(null)
+      await refresh()
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  const takeDown = useMutation({
+    mutationFn: ({
+      id,
+      kind,
+    }: {
+      id: string
+      kind: 'unpublish' | 'unschedule'
+    }) => (kind === 'unpublish' ? unpublishArticle(id) : unscheduleArticle(id)),
+    onSuccess: async (_data, { kind }) => {
+      toast.success(t(`news.toasts.${kind}`))
+      setConfirm(null)
+      await refresh()
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
 
   return (
     <div className="flex flex-col gap-4">
-      <NewsHeader onNewStory={handleNewStory} />
+      <NewsHeader onNewStory={canManage ? () => create.mutate() : undefined} />
 
-      {!isPending && isError ? (
+      {!stories.isPending && stories.isError ? (
         <ErrorState
           title={t('news.states.errorTitle')}
           description={t('news.states.errorDescription')}
           onRetry={() => {
-            void refetch()
+            void stories.refetch()
           }}
         />
       ) : (
@@ -121,56 +120,67 @@ export function NewsDashboard() {
               setTab(next)
               setSelectedId(null)
             }}
-            rows={visibleRows}
-            selectedId={effectiveSelectedId}
-            isLoading={isPending}
+            rows={rows}
+            selectedId={selected?.id ?? null}
+            isLoading={stories.isPending}
             onSelect={setSelectedId}
           />
           <NewsStoryEditor
             story={selected}
-            isLoading={isPending}
-            locale={editorLocale}
-            onLocaleChange={setEditorLocale}
-            onFieldChange={(loc, field, value) => {
+            isLoading={stories.isPending}
+            canManage={canManage}
+            saving={save.isPending}
+            onSave={async (edit) => {
               if (!selected) return
-              patchStory(selected.id, {
-                content: {
-                  en: selected.content.en,
-                  ar: selected.content.ar,
-                  [loc]: {
-                    ...selected.content[loc],
-                    [field]: value,
-                  },
-                },
-              })
+              try {
+                await save.mutateAsync({ id: selected.id, edit })
+                toast.success(t('news.toasts.saved'))
+              } catch {
+                // onError already showed the message.
+              }
             }}
-            onCategoryChange={(categoryId) => {
+            onPublish={async (edit) => {
               if (!selected) return
-              patchStory(selected.id, { categoryId })
+              // Save what is on screen first; the checklist reads the saved article.
+              try {
+                await save.mutateAsync({ id: selected.id, edit })
+                setPublishId(selected.id)
+              } catch {
+                // onError already showed the message.
+              }
             }}
-            onLinkToChange={(linkToKey) => {
-              if (!selected) return
-              patchStory(selected.id, { linkToKey })
-            }}
-            onNotifyChange={(notifyKey) => {
-              if (!selected) return
-              patchStory(selected.id, { notifyKey })
-            }}
-            onChangeCover={() => {
-              toast.message(t('news.toasts.changeCover'))
-            }}
-            onPreview={() => {
-              toast.message(t('news.toasts.preview'))
-            }}
-            onSchedule={() => {
-              toast.message(t('news.toasts.schedule'))
-            }}
-            onPublish={() => {
-              toast.message(t('news.toasts.publish'))
-            }}
+            onUnpublish={() => setConfirm('unpublish')}
+            onUnschedule={() => setConfirm('unschedule')}
           />
         </div>
       )}
+
+      <NewsPublishDialog
+        articleId={publishId}
+        onOpenChange={(open) => {
+          if (!open) setPublishId(null)
+        }}
+        pending={publish.isPending}
+        onConfirm={(body) => {
+          if (publishId) publish.mutate({ id: publishId, ...body })
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirm !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirm(null)
+        }}
+        title={t(`news.confirm.${confirm ?? 'unpublish'}.title`)}
+        description={t(`news.confirm.${confirm ?? 'unpublish'}.description`)}
+        confirmLabel={t(`news.actions.${confirm ?? 'unpublish'}`)}
+        destructive={confirm === 'unpublish'}
+        isLoading={takeDown.isPending}
+        onConfirm={() => {
+          if (selected && confirm)
+            takeDown.mutate({ id: selected.id, kind: confirm })
+        }}
+      />
     </div>
   )
 }
