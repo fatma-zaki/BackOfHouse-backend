@@ -3,6 +3,7 @@ import { TableSkeleton } from '@/components/shared/table-skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { ModerationStatusBadge } from '@/features/moderation/components/moderation-status-badge'
 import { ModerationTypeBadge } from '@/features/moderation/components/moderation-type-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ModerationReport } from '@/features/moderation/types/moderation.types'
 
@@ -23,6 +24,7 @@ export function ModerationTable({
   onSelect,
 }: ModerationTableProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -88,10 +90,10 @@ export function ModerationTable({
                   >
                     <div role="cell" className="min-w-0 px-3 py-2.5 ps-4">
                       <p className="truncate text-[13px] font-bold text-foreground">
-                        {t(`moderation.items.${row.titleKey}`)}
+                        {row.title}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {t(`moderation.subtitles.${row.subtitleKey}`)}
+                        {row.owner ?? '—'}
                       </p>
                     </div>
                     <div role="cell" className="px-3 py-2.5">
@@ -109,7 +111,7 @@ export function ModerationTable({
                       role="cell"
                       className="px-3 py-2.5 text-[13px] text-muted-foreground"
                     >
-                      {t(`moderation.when.${row.whenKey}`)}
+                      {row.createdAt ? format.shortDate(row.createdAt) : '—'}
                     </div>
                     <div role="cell" className="px-3 py-2.5 pe-4">
                       <ModerationStatusBadge statusId={row.statusId}>

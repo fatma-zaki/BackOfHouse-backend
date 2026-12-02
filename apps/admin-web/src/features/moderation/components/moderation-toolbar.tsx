@@ -37,7 +37,11 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
           )}
         >
           {selected?.label ?? label}
-          <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+          <ChevronDown
+            data-icon="inline-end"
+            className="size-3"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[10rem]">
@@ -61,7 +65,7 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
 type ModerationToolbarProps = {
   tab: ModerationTabId
   onTabChange: (tab: ModerationTabId) => void
-  tabCounts: Record<ModerationTabId, number>
+  tabCounts?: Record<ModerationTabId, number>
   contentTypeId: string
   onContentTypeChange: (value: string) => void
   contentTypeOptions: readonly { value: string; label: string }[]
@@ -106,7 +110,9 @@ export function ModerationToolbar({
                   : 'bg-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              {t(`moderation.tabs.${tabId}`, { count: tabCounts[tabId] })}
+              {tabCounts
+                ? t(`moderation.tabs.${tabId}`, { count: tabCounts[tabId] })
+                : t(`moderation.tabNames.${tabId}`)}
             </button>
           )
         })}

@@ -1360,9 +1360,12 @@
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "newStory": "New story",
-      "preview": "Preview",
       "schedule": "Schedule",
-      "publish": "Publish"
+      "publish": "Publish",
+      "save": "Save draft",
+      "saving": "Saving…",
+      "unpublish": "Unpublish",
+      "unschedule": "Unschedule"
     },
     "states": {
       "loading": "Loading stories…",
@@ -1371,26 +1374,16 @@
       "emptyList": "No stories match this tab.",
       "pickStory": "Select a story to edit."
     },
-    "stories": {
-      "riyadhSeason2026": "Riyadh Season 2026 opens 1,200 crew roles",
-      "jeddahDesignWeek": "Jeddah Design Week wraps with 4,200 check-ins",
-      "volunteerSpotlight": "Volunteer of the month: Noura Alshehri",
-      "safetyBriefing": "Safety briefing: night-time load-in",
-      "supplierSpotlight": "Supplier spotlight: Desert Stage AV",
-      "untitledStory": "Untitled story"
-    },
     "statuses": {
       "draft": "Draft",
       "published": "Published",
-      "scheduled": "Scheduled"
+      "scheduled": "Scheduled",
+      "unpublished": "Unpublished"
     },
     "meta": {
-      "authorNora": "Nora Q.",
-      "publishedSep22Reads": "Sep 22 · 3,410 reads",
-      "publishedSep18Reads": "Sep 18 · 890 reads",
-      "scheduledOct3": "Oct 3 · 09:00",
-      "authorKhalid": "Khalid A.",
-      "authorYou": "You"
+      "scheduledFor": "Scheduled · {{date}}",
+      "reads_one": "{{count}} read",
+      "reads_other": "{{count}} reads"
     },
     "editor": {
       "languageLabel": "Editor language",
@@ -1398,52 +1391,67 @@
         "en": "English",
         "ar": "العربية"
       },
-      "savedAgo": "Draft saved 2 min ago",
       "coverAlt": "Story cover",
-      "changeCover": "Change cover",
       "headline": "Headline",
       "category": "Category",
-      "linkTo": "Link to",
-      "notify": "Notify",
       "story": "Story",
-      "toolbarLabel": "Formatting",
       "body": "Body",
-      "publishHint": "Both English and Arabic are needed before publishing.",
-      "tools": {
-        "bold": "Bold",
-        "italic": "Italic",
-        "heading": "Heading",
-        "quote": "Quote",
-        "list": "List",
-        "link": "Link"
-      }
+      "publishHint": "Both languages must be complete before publishing.",
+      "languageComplete": "Complete",
+      "unsaved": "Unsaved changes",
+      "savedAt": "Saved {{date}}",
+      "noCover": "No cover image yet. Cover uploads arrive with the media library.",
+      "excerpt": "Excerpt (shown on the card)",
+      "pickCategory": "Choose a category"
     },
     "categories": {
-      "opportunities": "Opportunities",
-      "culture": "Culture",
-      "safety": "Safety",
-      "community": "Community"
-    },
-    "linkTo": {
-      "eventCoordinatorListing": "Event Coordinator listing",
-      "designWeekHub": "Design Week hub",
-      "safetyTraining": "Safety training",
-      "volunteerProgram": "Volunteer program",
-      "supplierPortal": "Supplier portal",
-      "arenaTour": "Arena tour",
-      "none": "None"
-    },
-    "notify": {
-      "pushRiyadhMembers": "Push to Riyadh members",
-      "pushAllMembers": "Push to all members",
-      "none": "No notification"
+      "TECHNICAL": "Technical",
+      "REGULATORY": "Regulatory",
+      "MARKET": "Market"
     },
     "toasts": {
       "newDraft": "New draft created.",
-      "changeCover": "Cover upload is not connected yet.",
-      "preview": "Preview is not connected yet.",
-      "schedule": "Schedule flow is not connected yet.",
-      "publish": "Publish flow is not connected yet."
+      "saved": "Draft saved.",
+      "published": "Story published.",
+      "scheduled": "Story scheduled.",
+      "unpublish": "Story unpublished.",
+      "unschedule": "Schedule cancelled."
+    },
+    "untitled": "Untitled story",
+    "publish": {
+      "title": "Publish this story",
+      "description": "Check the list, then publish now or pick a time.",
+      "checks": "Before publishing",
+      "checkKeys": {
+        "BOTH_LANGUAGES": "English and Arabic are both complete",
+        "COVER_ALT": "The cover has a description",
+        "LINKED_ITEM_LIVE": "The linked item is live",
+        "HEADLINE_LENGTH": "The headline fits on the card",
+        "PARTNER_MENTION": "Partner mentions are credited"
+      },
+      "when": "When",
+      "now": "Now",
+      "later": "Later",
+      "at": "Publish at (your local time)",
+      "push": "Send a push notification",
+      "pushHint": "To every member who allows news notifications.",
+      "fixFirst": "Fix the failed checks first.",
+      "pastTime": "Pick a time in the future."
+    },
+    "confirm": {
+      "unpublish": {
+        "title": "Unpublish this story?",
+        "description": "It comes down from the app right away. You can publish it again later."
+      },
+      "unschedule": {
+        "title": "Cancel the scheduled publish?",
+        "description": "The story goes back to drafts."
+      }
+    },
+    "errors": {
+      "translationMissing": "Finish both English and Arabic before publishing.",
+      "invalid": "Some fields are too long or missing. Check the story and try again.",
+      "generic": "Couldn’t save. Try again."
     }
   },
   "broadcasts": {
@@ -2397,8 +2405,8 @@
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "dismiss": "Dismiss",
       "warn": "Warn",
-      "removeListing": "Remove listing",
-      "suspend": "Suspend account"
+      "suspend": "Suspend account",
+      "remove": "Remove content"
     },
     "filters": {
       "allContentTypes": "All types",
@@ -2422,7 +2430,7 @@
     "contentTypes": {
       "listing": "Listing",
       "profile": "Profile",
-      "response": "Response",
+      "project": "Project",
       "company": "Company"
     },
     "statuses": {
@@ -2441,85 +2449,58 @@
       "pickReport": "Select a report to review details and take action."
     },
     "toasts": {
-      "dismiss": "Report dismissed (demo only).",
-      "warn": "Warning sent (demo only).",
-      "remove": "Listing removed (demo only).",
-      "suspend": "Account suspended (demo only)."
-    },
-    "items": {
-      "quickCashPromoters": "Quick Cash Promoters KSA",
-      "majedBProfilePhoto": "Majed B. · profile photo",
-      "arabianLightsQuote": "Arabian Lights · quote response",
-      "quickCrewKsa": "Quick Crew KSA",
-      "stageHandWeekend": "Stage hand · weekend gig",
-      "omarGMessage": "Omar G. · message"
-    },
-    "subtitles": {
-      "asksApplicantsFee": "Asks applicants for a fee",
-      "inappropriateImage": "Inappropriate image",
-      "contactInResponse": "Phone number in response",
-      "companyDidntPay": "Company didn't pay crew",
-      "phoneInDescription": "Phone in description",
-      "harassment": "Harassment"
-    },
-    "meta": {
-      "unverifiedSep28": "Unverified listing · Sep 28",
-      "profilePhotoMeta": "Profile photo · reported twice",
-      "responseMeta": "Application response · auto-flagged",
-      "companyReportMeta": "Company page · 7 reports",
-      "autoFlaggedListingMeta": "Listing · auto-flagged contact",
-      "messageMeta": "Direct message · 1 report"
-    },
-    "quotes": {
-      "quickCashPromotersQuote": "Pay SAR 200 training fee upfront to secure your spot. WhatsApp 05xxxxxxxx.",
-      "majedBQuote": "Profile photo reported as inappropriate by two members.",
-      "arabianLightsQuoteBody": "Call me on 05xxxxxxxx if you want the shift — faster than messaging here.",
-      "quickCrewKsaQuote": "We worked the Jeddah festival weekend and still haven't been paid.",
-      "stageHandWeekendQuote": "Need stage hands — text 05xxxxxxxx tonight for details.",
-      "omarGQuote": "Message content withheld · harassment report."
+      "dismiss": "Report dismissed.",
+      "warn": "Warning sent.",
+      "remove": "Content removed.",
+      "suspend": "Account suspended."
     },
     "reasons": {
-      "scamOrFee": "Scam or upfront fee",
-      "misleadingPay": "Misleading pay",
-      "offPlatformContact": "Off-platform contact",
-      "inappropriateImage": "Inappropriate image",
-      "unpaidWork": "Unpaid work",
-      "harassment": "Harassment"
-    },
-    "reporterQuotes": {
-      "reporter1": "They asked me to pay before I even got an interview.",
-      "reporter2": "Same fee request — feels like a scam.",
-      "majedReporter1": "This photo isn't appropriate for a professional network.",
-      "crewReporter1": "We finished the gig and never got paid.",
-      "omarReporter1": "He sent threatening messages after I declined the shift."
-    },
-    "reporterAttribution": {
-      "applicantJeddah": "Applicant · Jeddah",
-      "applicantRiyadh": "Applicant · Riyadh",
-      "memberRiyadh": "Member · Riyadh",
-      "crewMemberJeddah": "Crew member · Jeddah",
-      "memberDammam": "Member · Dammam"
-    },
-    "accountHistory": {
-      "quickCashAccountHistory": "Account created Sep 27 · 0 verified hires · 5 reports in 24h",
-      "majedAccountHistory": "Member since 2024 · 1 prior warning · profile complete",
-      "arabianLightsAccountHistory": "Verified company · 12 listings · no prior reports",
-      "quickCrewAccountHistory": "Company page · 7 open reports · payment disputes",
-      "stageHandAccountHistory": "New listing · auto-flag triggered on phone number",
-      "omarAccountHistory": "Member since 2023 · 1 prior harassment report · warned in May"
-    },
-    "when": {
-      "h1": "1h ago",
-      "h5": "5h ago",
-      "h9": "9h ago",
-      "d1": "1d ago",
-      "d1b": "1d ago",
-      "d3": "3d ago"
+      "SPAM": "Spam",
+      "SCAM": "Scam or upfront fee",
+      "FAKE_PROFILE": "Fake profile",
+      "INAPPROPRIATE": "Inappropriate",
+      "HARASSMENT": "Harassment",
+      "OTHER": "Other"
     },
     "detail": {
-      "reportsBadge": "{{count}} reports",
-      "whyReported": "Why reported",
-      "fromReporters": "From reporters"
+      "reportCount_one": "{{count}} report",
+      "reportCount_other": "{{count}} reports",
+      "autoFlagged": "Flagged by the automated checks",
+      "reasonsTitle": "Why it was reported",
+      "notesTitle": "From reporters"
+    },
+    "tabNames": {
+      "open": "Open",
+      "autoFlagged": "Auto-flagged",
+      "resolved": "Resolved"
+    },
+    "targetTypes": {
+      "OPPORTUNITY": "Listings",
+      "USER": "Member profiles",
+      "COMPANY": "Company pages",
+      "COMPANY_PROJECT": "Company projects",
+      "PROFILE_PROJECT": "Member projects"
+    },
+    "dialogs": {
+      "warn": {
+        "title": "Warn the owner of “{{title}}”?",
+        "description": "The content stays up. The owner gets your message."
+      },
+      "remove": {
+        "title": "Remove “{{title}}”?",
+        "description": "The content comes down from the app. The owner is told why."
+      },
+      "suspend": {
+        "title": "Suspend the account behind “{{title}}”?",
+        "description": "The account loses access until an admin restores it. Saved in the audit log."
+      },
+      "messageRequired": "Message to the owner",
+      "messageOptional": "Message to the owner (optional)",
+      "messageHint": "The owner sees this message. Up to 2000 characters."
+    },
+    "errors": {
+      "alreadyResolved": "This case was already resolved. The list is refreshed.",
+      "generic": "Couldn’t save. Try again."
     }
   },
   "myWork": {

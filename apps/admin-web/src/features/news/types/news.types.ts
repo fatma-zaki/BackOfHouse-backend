@@ -1,41 +1,42 @@
-export type NewsStoryStatusId = 'draft' | 'published' | 'scheduled'
+import type { AdminSchema } from '@/lib/admin-api'
+
+export type NewsStoryStatusId =
+  'draft' | 'published' | 'scheduled' | 'unpublished'
 
 export type NewsTabId = 'all' | 'published' | 'scheduled' | 'drafts'
 
 export type NewsEditorLocale = 'en' | 'ar'
 
-export type NewsCategoryId =
-  | 'opportunities'
-  | 'culture'
-  | 'safety'
-  | 'community'
+/** contracts/app `NewsTopic`. */
+export type NewsCategoryId = 'TECHNICAL' | 'REGULATORY' | 'MARKET'
+
+export const NEWS_CATEGORIES: readonly NewsCategoryId[] = [
+  'TECHNICAL',
+  'REGULATORY',
+  'MARKET',
+]
 
 export type NewsStoryContent = {
   headline: string
+  excerpt: string
   body: string
 }
 
+export type ArticleCheck = AdminSchema<'ArticleCheck'>
+
+/** An article from `GET /articles`. */
 export type NewsStory = {
   id: string
-  titleKey: string
   statusId: NewsStoryStatusId
-  /** i18n key for list meta (author, reads, schedule hint) */
-  metaKey: string
-  thumbnailClass: string
-  coverClass: string
-  /** Optional photo cover; falls back to `coverClass` gradient. */
-  coverImageUrl?: string
-  /** Optional list thumbnail; falls back to `thumbnailClass` gradient. */
-  thumbnailImageUrl?: string
-  categoryId: NewsCategoryId
-  linkToKey: string
-  notifyKey: string
+  category: NewsCategoryId | null
+  coverUrl: string | null
+  authorName: string | null
+  reads: number
+  scheduledAt: string | null
+  publishedAt: string | null
+  updatedAt: string | null
   content: {
     en: NewsStoryContent
     ar: NewsStoryContent
   }
-}
-
-export type NewsStoriesData = {
-  stories: readonly NewsStory[]
 }
