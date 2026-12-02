@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { ApplicationsStatusBadge } from '@/features/applications/components/applications-status-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   ApplicationAvatarTone,
@@ -36,10 +37,14 @@ export function ApplicationsDetailDialog({
   onOpenChange,
 }: ApplicationsDetailDialogProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" closeLabel={t('applications.dialogs.close')}>
+      <DialogContent
+        className="sm:max-w-md"
+        closeLabel={t('applications.dialogs.close')}
+      >
         <DialogHeader>
           <DialogTitle>{t('applications.dialogs.view.title')}</DialogTitle>
           <DialogDescription>
@@ -61,12 +66,16 @@ export function ApplicationsDetailDialog({
               </span>
               <div className="min-w-0">
                 <p className="truncate text-base font-bold text-foreground">
-                  {t(`applications.applicants.${application.applicantNameKey}`)}
+                  {application.applicantName}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {t(`applications.cities.${application.cityId}`)}
+                  {application.applicantCity ?? '—'}
                   {' · '}
-                  {t(`applications.personas.${application.personaKey}`)}
+                  {t(
+                    application.isStudent
+                      ? 'applications.personas.student'
+                      : 'applications.personas.professional',
+                  )}
                 </p>
               </div>
             </div>
@@ -77,10 +86,10 @@ export function ApplicationsDetailDialog({
                   {t('applications.columns.listing')}
                 </dt>
                 <dd className="text-sm font-bold text-foreground">
-                  {t(`applications.listings.${application.listingTitleKey}`)}
+                  {application.listingTitle}
                 </dd>
                 <dd className="text-xs text-muted-foreground">
-                  {t(`applications.companies.${application.companyKey}`)}
+                  {application.companyName}
                 </dd>
               </div>
               <div className="rounded-xl bg-muted/70 px-3 py-2.5">
@@ -98,7 +107,9 @@ export function ApplicationsDetailDialog({
                   {t('applications.columns.applied')}
                 </dt>
                 <dd className="text-sm font-bold text-foreground">
-                  {t(`applications.applied.${application.appliedKey}`)}
+                  {application.appliedAt
+                    ? format.shortDate(application.appliedAt)
+                    : '—'}
                 </dd>
               </div>
               <div className="rounded-xl bg-muted/70 px-3 py-2.5">
@@ -106,7 +117,11 @@ export function ApplicationsDetailDialog({
                   {t('applications.columns.timeInStage')}
                 </dt>
                 <dd className="text-sm font-bold text-foreground">
-                  {t(`applications.timeInStage.${application.timeInStageKey}`)}
+                  {application.daysInStage == null
+                    ? '—'
+                    : t('applications.daysInStage', {
+                        count: application.daysInStage,
+                      })}
                 </dd>
               </div>
             </dl>
@@ -114,7 +129,11 @@ export function ApplicationsDetailDialog({
         ) : null}
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             {t('applications.dialogs.close')}
           </Button>
         </DialogFooter>

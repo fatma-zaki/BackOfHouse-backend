@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { DetailPanelSkeleton } from '@/components/shared/detail-panel-skeleton'
+import { ListSkeleton } from '@/components/shared/list-skeleton'
 import { SupplierRequestsCategoryBadge } from '@/features/supplier-requests/components/supplier-requests-category-badge'
 import { SupplierRequestsResponseStatusBadge } from '@/features/supplier-requests/components/supplier-requests-response-status-badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
+import { useSupplierResponses } from '@/features/supplier-requests/hooks/use-supplier-requests-dashboard'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   SupplierRequestRow,
@@ -45,6 +46,8 @@ export function SupplierRequestsDetail({
   isLoading = false,
 }: SupplierRequestsDetailProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
+  const responses = useSupplierResponses(request?.id ?? null)
 
   if (isLoading) {
     return (
@@ -83,9 +86,17 @@ export function SupplierRequestsDetail({
     <Card className="flex min-w-0 flex-col overflow-hidden rounded-2xl shadow-sm ring-1 ring-primary/20">
       <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <SupplierRequestsCategoryBadge tone={request.categoryTone} tag>
-            {t(`supplierRequests.categories.${request.categoryId}`)}
-          </SupplierRequestsCategoryBadge>
+          {request.supplierTypes.map((type) => (
+            <SupplierRequestsCategoryBadge
+              key={type}
+              tone={request.categoryTone}
+              tag
+            >
+              {t(`supplierRequests.companyTypes.${type}`, {
+                defaultValue: type,
+              })}
+            </SupplierRequestsCategoryBadge>
+          ))}
           <SupplierRequestsCategoryBadge
             tone={
               statusTone === 'success'
@@ -104,59 +115,66 @@ export function SupplierRequestsDetail({
 
         <div className="space-y-1">
           <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
-            {t(`supplierRequests.items.${request.titleKey}`)}
+            {request.title}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t('supplierRequests.detail.postedMeta', {
-              company: t(`supplierRequests.companies.${request.companyKey}`),
-              posted: t(`supplierRequests.dates.posted.${request.postedKey}`),
-            })}
+            {request.postedAt
+              ? t('supplierRequests.detail.postedMeta', {
+                  company: request.companyName,
+                  posted: format.fullDate(request.postedAt),
+                })
+              : request.companyName}
           </p>
         </div>
 
-        <dl className="flex flex-col">
-          {request.facts.map((fact, index) => (
-            <div
-              key={`${fact.labelKey}-${fact.valueKey}`}
-              className={cn(
-                'flex items-center justify-between gap-3 py-2.5',
-                index < request.facts.length - 1 && 'border-b border-border',
-              )}
-            >
-              <dt className="text-[13px] text-muted-foreground">
-                {t(`supplierRequests.facts.${fact.labelKey}`)}
-              </dt>
-              <dd className="text-end text-[13px] font-bold text-foreground">
-                {t(`supplierRequests.factValues.${fact.valueKey}`)}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {request.facts.length > 0 ? (
+          <dl className="flex flex-col">
+            {request.facts.map((fact, index) => (
+              <div
+                key={fact.labelKey}
+                className={cn(
+                  'flex items-center justify-between gap-3 py-2.5',
+                  index < request.facts.length - 1 && 'border-b border-border',
+                )}
+              >
+                <dt className="text-[13px] text-muted-foreground">
+                  {t(`supplierRequests.facts.${fact.labelKey}`)}
+                </dt>
+                <dd className="text-end text-[13px] font-bold text-foreground">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        {request.description ? (
+          <p className="text-[13px] leading-relaxed whitespace-pre-line text-foreground">
+            {request.description}
+          </p>
+        ) : null}
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-              {t('supplierRequests.responses.sectionTitle')}
-            </p>
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto p-0 text-xs font-bold text-primary"
-              onClick={() => {
-                toast.message(t('supplierRequests.toasts.exportResponses'))
-              }}
-            >
-              {t('supplierRequests.actions.exportResponses')}
-            </Button>
-          </div>
+          <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+            {t('supplierRequests.responses.sectionTitle')}
+          </p>
 
-          {request.responses.length === 0 ? (
+          {responses.isPending ? (
+            <ListSkeleton
+              rows={3}
+              label={t('supplierRequests.states.loading')}
+            />
+          ) : responses.isError ? (
+            <p className="text-sm text-destructive">
+              {t('supplierRequests.states.errorDescription')}
+            </p>
+          ) : responses.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('supplierRequests.responses.empty')}
             </p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {request.responses.map((response) => (
+              {responses.data.map((response) => (
                 <li key={response.id} className="flex items-center gap-3">
                   <span
                     className={cn(
@@ -168,9 +186,7 @@ export function SupplierRequestsDetail({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-foreground">
-                      {t(
-                        `supplierRequests.suppliers.${response.supplierNameKey}`,
-                      )}
+                      {response.supplierName}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {response.verified ? (
@@ -179,11 +195,11 @@ export function SupplierRequestsDetail({
                           <span aria-hidden="true"> · </span>
                         </>
                       ) : null}
-                      {t('supplierRequests.responses.replied', {
-                        when: t(
-                          `supplierRequests.dates.replied.${response.repliedKey}`,
-                        ),
-                      })}
+                      {response.createdAt
+                        ? t('supplierRequests.responses.replied', {
+                            when: format.shortDate(response.createdAt),
+                          })
+                        : null}
                     </p>
                   </div>
                   <SupplierRequestsResponseStatusBadge
@@ -197,30 +213,11 @@ export function SupplierRequestsDetail({
               ))}
             </ul>
           )}
+          <p className="text-xs text-muted-foreground">
+            {t('supplierRequests.responses.pricesHidden')}
+          </p>
         </div>
       </CardContent>
-
-      <CardFooter className="flex flex-col gap-2 border-t bg-transparent sm:flex-row">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-full flex-1 rounded-full border-primary bg-transparent font-medium text-primary shadow-none hover:bg-primary/5 hover:text-primary"
-          onClick={() => {
-            toast.message(t('supplierRequests.toasts.reportIssue'))
-          }}
-        >
-          {t('supplierRequests.actions.reportIssue')}
-        </Button>
-        <Button
-          type="button"
-          className="h-10 w-full flex-1 rounded-full font-medium"
-          onClick={() => {
-            toast.message(t('supplierRequests.toasts.openListing'))
-          }}
-        >
-          {t('supplierRequests.actions.openListing')}
-        </Button>
-      </CardFooter>
     </Card>
   )
 }

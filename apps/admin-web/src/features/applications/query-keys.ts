@@ -1,7 +1,9 @@
-import type { ApplicationsDateRangeKey } from '@/features/applications/types/applications.types'
+import type { ApplicationsFilters } from '@/features/applications/api/get-applications-dashboard'
 
 export const applicationsKeys = {
   all: ['applications'] as const,
-  dashboard: (range: ApplicationsDateRangeKey) =>
-    [...applicationsKeys.all, 'dashboard', range] as const,
+  list: (filters: ApplicationsFilters) =>
+    [...applicationsKeys.all, 'list', filters] as const,
+  kpis: (filters: Omit<ApplicationsFilters, 'tab' | 'page' | 'pageSize'>) =>
+    [...applicationsKeys.all, 'kpis', filters] as const,
 }

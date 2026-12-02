@@ -65,7 +65,6 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
 type SupplierRequestsToolbarProps = {
   tab: SupplierRequestsTabId
   onTabChange: (tab: SupplierRequestsTabId) => void
-  tabCounts: Record<SupplierRequestsTabId, number>
   categoryId: string
   onCategoryChange: (value: string) => void
   categoryOptions: readonly { value: string; label: string }[]
@@ -77,7 +76,6 @@ type SupplierRequestsToolbarProps = {
 export function SupplierRequestsToolbar({
   tab,
   onTabChange,
-  tabCounts,
   categoryId,
   onCategoryChange,
   categoryOptions,
@@ -110,7 +108,7 @@ export function SupplierRequestsToolbar({
                   : 'border-border bg-card text-muted-foreground hover:text-foreground',
               )}
             >
-              {t(`supplierRequests.tabs.${tabId}`, { count: tabCounts[tabId] })}
+              {t(`supplierRequests.tabNames.${tabId}`)}
             </button>
           )
         })}

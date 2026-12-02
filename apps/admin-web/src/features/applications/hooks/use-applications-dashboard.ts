@@ -1,25 +1,30 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   getApplicationsDashboard,
-  toApplicationsDateRangeKey,
+  getApplicationsKpis,
+  type ApplicationsFilters,
 } from '@/features/applications/api/get-applications-dashboard'
 import { applicationsKeys } from '@/features/applications/query-keys'
-import type { ApplicationsDateRange } from '@/features/applications/types/applications.types'
 
-type UseApplicationsDashboardParams = {
-  range: ApplicationsDateRange
-  enabled?: boolean
+export function useApplicationsDashboard(filters: ApplicationsFilters) {
+  return useQuery({
+    queryKey: applicationsKeys.list(filters),
+    queryFn: () => getApplicationsDashboard(filters),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useApplicationsDashboard({
-  range,
-  enabled = true,
-}: UseApplicationsDashboardParams) {
-  const rangeKey = toApplicationsDateRangeKey(range)
-
+/** KPIs ignore the tab and page: they count every status in the range. */
+export function useApplicationsKpis(filters: ApplicationsFilters) {
+  const scope = {
+    from: filters.from,
+    to: filters.to,
+    type: filters.type,
+    companyId: filters.companyId,
+  }
   return useQuery({
-    queryKey: applicationsKeys.dashboard(rangeKey),
-    queryFn: () => getApplicationsDashboard({ range }),
-    enabled,
+    queryKey: applicationsKeys.kpis(scope),
+    queryFn: () => getApplicationsKpis(filters),
+    placeholderData: keepPreviousData,
   })
 }

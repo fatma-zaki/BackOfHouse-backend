@@ -45,11 +45,13 @@ export function ListingsRequestChangesDialog({
         closeLabel={t('listings.dialogs.close')}
       >
         <DialogHeader>
-          <DialogTitle>{t('listings.dialogs.requestChanges.title')}</DialogTitle>
+          <DialogTitle>
+            {t('listings.dialogs.requestChanges.title')}
+          </DialogTitle>
           <DialogDescription>
             {listing
               ? t('listings.dialogs.requestChanges.subtitle', {
-                  title: t(`listings.items.${listing.titleKey}`),
+                  title: listing.title,
                 })
               : null}
           </DialogDescription>

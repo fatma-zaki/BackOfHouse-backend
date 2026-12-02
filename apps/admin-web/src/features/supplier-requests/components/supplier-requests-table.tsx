@@ -3,6 +3,7 @@ import { TableSkeleton } from '@/components/shared/table-skeleton'
 import { SupplierRequestsStatusBadge } from '@/features/supplier-requests/components/supplier-requests-status-badge'
 import { SupplierRequestsToolbar } from '@/features/supplier-requests/components/supplier-requests-toolbar'
 import { Card, CardContent } from '@/components/ui/card'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   SupplierRequestRow,
@@ -19,7 +20,6 @@ type SupplierRequestsTableProps = {
   onSelect: (id: string) => void
   tab: SupplierRequestsTabId
   onTabChange: (tab: SupplierRequestsTabId) => void
-  tabCounts: Record<SupplierRequestsTabId, number>
   categoryId: string
   onCategoryChange: (value: string) => void
   categoryOptions: readonly { value: string; label: string }[]
@@ -28,13 +28,7 @@ type SupplierRequestsTableProps = {
   cityOptions: readonly { value: string; label: string }[]
 }
 
-function ResponsesCell({
-  count,
-  max,
-}: {
-  count: number
-  max: number
-}) {
+function ResponsesCell({ count, max }: { count: number; max: number }) {
   const ratio = max > 0 ? Math.min(count / max, 1) : 0
 
   return (
@@ -62,7 +56,6 @@ export function SupplierRequestsTable({
   onSelect,
   tab,
   onTabChange,
-  tabCounts,
   categoryId,
   onCategoryChange,
   categoryOptions,
@@ -71,6 +64,7 @@ export function SupplierRequestsTable({
   cityOptions,
 }: SupplierRequestsTableProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl py-0 shadow-sm">
@@ -78,7 +72,6 @@ export function SupplierRequestsTable({
         <SupplierRequestsToolbar
           tab={tab}
           onTabChange={onTabChange}
-          tabCounts={tabCounts}
           categoryId={categoryId}
           onCategoryChange={onCategoryChange}
           categoryOptions={categoryOptions}
@@ -141,17 +134,19 @@ export function SupplierRequestsTable({
                   >
                     <div role="cell" className="min-w-0 px-3 py-2.5 ps-4">
                       <p className="truncate text-[13px] font-bold text-foreground">
-                        {t(`supplierRequests.items.${row.titleKey}`)}
+                        {row.title}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {t(`supplierRequests.companies.${row.companyKey}`)}
+                        {[row.companyName, row.city]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                     </div>
                     <div
                       role="cell"
                       className="px-3 py-2.5 text-[13px] text-muted-foreground"
                     >
-                      {t(`supplierRequests.dates.closes.${row.closesKey}`)}
+                      {row.respondBy ? format.shortDate(row.respondBy) : '—'}
                     </div>
                     <div role="cell" className="px-3 py-2.5 pe-2">
                       <ResponsesCell

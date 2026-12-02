@@ -9,18 +9,15 @@ export type ApplicationsDateRangeKey = {
 }
 
 export type ApplicationsTabId =
-  | 'all'
-  | 'applied'
-  | 'inReview'
-  | 'shortlisted'
-  | 'decision'
+  'all' | 'applied' | 'inReview' | 'shortlisted' | 'selected' | 'notSelected'
 
 export const APPLICATIONS_TAB_IDS: readonly ApplicationsTabId[] = [
   'all',
   'applied',
   'inReview',
   'shortlisted',
-  'decision',
+  'selected',
+  'notSelected',
 ] as const
 
 export type ApplicationStatusId =
@@ -29,65 +26,45 @@ export type ApplicationStatusId =
   | 'shortlisted'
   | 'selected'
   | 'notSelected'
+  | 'withdrawn'
 
 export type ApplicationListingTypeId =
-  | 'job'
-  | 'coop'
-  | 'volunteer'
-  | 'project'
-  | 'supplier'
+  'job' | 'coop' | 'volunteer' | 'project' | 'supplier'
 
 export type ApplicationAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
 export type ApplicationsKpiId =
-  | 'applications'
-  | 'inReview'
-  | 'shortlisted'
-  | 'selected'
-
-export type ApplicationsKpiDelta =
-  | {
-      kind: 'percentVsMonth'
-      value: number
-      monthKey: string
-      tone: 'up' | 'down' | 'neutral'
-    }
-  | {
-      kind: 'percentOfApplications'
-      value: number
-      tone: 'neutral'
-    }
+  'applications' | 'inReview' | 'shortlisted' | 'selected'
 
 export type ApplicationsKpiMetric = {
   id: ApplicationsKpiId
-  value: string
-  delta?: ApplicationsKpiDelta
+  value: number
 }
 
+/** A row of `GET /applications`. Read-only: companies decide, not the back office. */
 export type ApplicationRow = {
   id: string
-  applicantNameKey: string
+  reference: string
+  applicantId: string | null
+  applicantName: string
   initials: string
   avatarTone: ApplicationAvatarTone
-  cityId: string
-  personaKey: string
-  listingTitleKey: string
-  companyKey: string
+  applicantCity: string | null
+  isStudent: boolean
+  headline: string | null
+  listingTitle: string
+  companyId: string | null
+  companyName: string
   listingTypeId: ApplicationListingTypeId
-  appliedKey: string
+  appliedAt: string | null
   statusId: ApplicationStatusId
-  timeInStageKey: string
+  /** Whole days in the current stage; null once final. */
+  daysInStage: number | null
 }
 
 export type ApplicationsDashboardData = {
-  range: ApplicationsDateRangeKey
-  kpis: readonly ApplicationsKpiMetric[]
+  /** The current page. */
   applications: readonly ApplicationRow[]
-  totalCount: number
+  total: number
 }

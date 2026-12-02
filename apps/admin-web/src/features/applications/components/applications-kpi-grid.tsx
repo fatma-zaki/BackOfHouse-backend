@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import type { StatusBadgeStatus } from '@/components/shared/status-badge'
 import { ApplicationsKpiCard } from '@/features/applications/components/applications-kpi-card'
 import type {
-  ApplicationsKpiDelta,
   ApplicationsKpiId,
   ApplicationsKpiMetric,
 } from '@/features/applications/types/applications.types'
@@ -19,44 +17,11 @@ type ApplicationsKpiGridProps = {
   isLoading?: boolean
 }
 
-function toneToBadgeStatus(
-  tone: ApplicationsKpiDelta['tone'],
-): StatusBadgeStatus {
-  switch (tone) {
-    case 'up':
-      return 'success'
-    case 'down':
-      return 'destructive'
-    case 'neutral':
-      return 'neutral'
-  }
-}
-
-function formatDeltaLabel(
-  delta: ApplicationsKpiDelta,
-  t: (key: string, options?: Record<string, string | number>) => string,
-): string {
-  switch (delta.kind) {
-    case 'percentVsMonth': {
-      const sign = delta.value >= 0 ? '+' : ''
-      return t('applications.kpis.deltas.percentVsMonth', {
-        sign,
-        value: Math.abs(delta.value),
-        month: t(`applications.kpis.months.${delta.monthKey}`),
-      })
-    }
-    case 'percentOfApplications':
-      return t('applications.kpis.deltas.percentOfApplications', {
-        value: delta.value,
-      })
-  }
-}
-
 export function ApplicationsKpiGrid({
   kpis,
   isLoading = false,
 }: ApplicationsKpiGridProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   if (isLoading) {
     return (
@@ -85,11 +50,7 @@ export function ApplicationsKpiGrid({
         <ApplicationsKpiCard
           key={kpi.id}
           title={t(KPI_LABEL_KEYS[kpi.id])}
-          value={kpi.value}
-          deltaLabel={kpi.delta ? formatDeltaLabel(kpi.delta, t) : undefined}
-          deltaStatus={
-            kpi.delta ? toneToBadgeStatus(kpi.delta.tone) : undefined
-          }
+          value={kpi.value.toLocaleString(i18n.resolvedLanguage)}
         />
       ))}
     </section>

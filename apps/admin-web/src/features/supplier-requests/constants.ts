@@ -1,5 +1,7 @@
-/** Default date range for Supplier requests (Sep 1 – 28, 2026). */
-export const SUPPLIER_REQUESTS_DEFAULT_RANGE = {
-  from: new Date(2026, 8, 1),
-  to: new Date(2026, 8, 28),
-} as const
+const DAY = 24 * 60 * 60 * 1000
+
+/** Default date range for Supplier requests: the last 90 days. */
+export function supplierRequestsDefaultRange(): { from: Date; to: Date } {
+  const to = new Date()
+  return { from: new Date(to.getTime() - 89 * DAY), to }
+}

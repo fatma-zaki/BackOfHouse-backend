@@ -3,11 +3,6 @@ export type SupplierRequestsDateRange = {
   to: Date
 }
 
-export type SupplierRequestsDateRangeKey = {
-  from: string
-  to: string
-}
-
 export type SupplierRequestsTabId = 'open' | 'awarded' | 'closed'
 
 export const SUPPLIER_REQUESTS_TAB_IDS: readonly SupplierRequestsTabId[] = [
@@ -19,102 +14,62 @@ export const SUPPLIER_REQUESTS_TAB_IDS: readonly SupplierRequestsTabId[] = [
 export type SupplierRequestLifecycleTab = SupplierRequestsTabId
 
 export type SupplierRequestRowStatusId =
-  | 'open'
-  | 'noResponses'
-  | 'awarded'
-  | 'closed'
-
-export type SupplierRequestCategoryId =
-  | 'stagingLighting'
-  | 'catering'
-  | 'brandActivation'
-  | 'venueAv'
-  | 'ledScreens'
-  | 'security'
-  | 'merchandise'
-  | 'transport'
+  'open' | 'noResponses' | 'awarded' | 'closed'
 
 export type SupplierRequestCategoryTone =
-  | 'amber'
-  | 'violet'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'neutral'
+  'amber' | 'violet' | 'info' | 'success' | 'warning' | 'neutral'
 
 export type SupplierResponseStatusId =
-  | 'shortlisted'
-  | 'new'
-  | 'declined'
+  'shortlisted' | 'new' | 'declined' | 'awarded' | 'hidden'
 
 export type SupplierResponseAvatarTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'mint' | 'amber' | 'rose' | 'slate'
 
-export type SupplierRequestsKpiId =
-  | 'openRequests'
-  | 'responsesThisMonth'
-  | 'responsesPerRequest'
-  | 'noResponseAfter5Days'
-
-export type SupplierRequestsKpiFootnote =
-  | {
-      kind: 'percentVsMonth'
-      value: number
-      monthKey: string
-      tone: 'up' | 'down' | 'neutral'
-    }
-  | {
-      kind: 'callout'
-      labelKey: string
-      tone: 'warning' | 'neutral'
-    }
-
+/** A KPI from the API: `key` picks the label. */
 export type SupplierRequestsKpiMetric = {
-  id: SupplierRequestsKpiId
-  value: string
-  footnote?: SupplierRequestsKpiFootnote
+  key: string
+  value: number
 }
 
 export type SupplierRequestFact = {
   labelKey: string
-  valueKey: string
+  value: string
 }
 
+/** A supplier response (`GET /supplier-requests/{id}/responses`). Prices are never shown to staff. */
 export type SupplierRequestResponse = {
   id: string
-  supplierNameKey: string
+  supplierName: string
   initials: string
   avatarTone: SupplierResponseAvatarTone
   statusId: SupplierResponseStatusId
-  verified?: boolean
-  repliedKey: string
+  verified: boolean
+  createdAt: string | null
+  repliedInHours: number | null
 }
 
+/** A supplier request from `GET /supplier-requests`. */
 export type SupplierRequestRow = {
   id: string
-  titleKey: string
-  companyKey: string
-  categoryId: SupplierRequestCategoryId
+  title: string
+  companyName: string
+  /** Company types invited to respond (the API's `category` filter values). */
+  supplierTypes: string[]
   categoryTone: SupplierRequestCategoryTone
-  cityId: string
+  city: string | null
   lifecycleTab: SupplierRequestLifecycleTab
-  closesKey: string
-  postedKey: string
+  respondBy: string | null
+  postedAt: string | null
   responseCount: number
-  /** Scale for the responses mini-bar (demo). */
+  /** The largest response count on this page, for the mini-bar scale. */
   responseBarMax: number
   statusId: SupplierRequestRowStatusId
+  description: string
   facts: readonly SupplierRequestFact[]
-  responses: readonly SupplierRequestResponse[]
 }
 
 export type SupplierRequestsDashboardData = {
-  range: SupplierRequestsDateRangeKey
   kpis: readonly SupplierRequestsKpiMetric[]
   requests: readonly SupplierRequestRow[]
+  total: number
 }

@@ -4,6 +4,7 @@ import { Pagination } from '@/components/shared/pagination'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { ApplicationsStatusBadge } from '@/features/applications/components/applications-status-badge'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type {
   ApplicationAvatarTone,
@@ -42,6 +43,7 @@ export function ApplicationsTable({
   onView,
 }: ApplicationsTableProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -115,12 +117,16 @@ export function ApplicationsTable({
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-bold text-foreground">
-                          {t(`applications.applicants.${row.applicantNameKey}`)}
+                          {row.applicantName}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {t(`applications.cities.${row.cityId}`)}
+                          {row.applicantCity ?? '—'}
                           {' · '}
-                          {t(`applications.personas.${row.personaKey}`)}
+                          {t(
+                            row.isStudent
+                              ? 'applications.personas.student'
+                              : 'applications.personas.professional',
+                          )}
                         </p>
                       </div>
                     </div>
@@ -128,10 +134,10 @@ export function ApplicationsTable({
 
                   <div role="cell" className="min-w-0 px-3 py-2.5">
                     <p className="truncate text-[13px] font-bold text-foreground">
-                      {t(`applications.listings.${row.listingTitleKey}`)}
+                      {row.listingTitle}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {t(`applications.companies.${row.companyKey}`)}
+                      {row.companyName}
                     </p>
                   </div>
 
@@ -139,7 +145,7 @@ export function ApplicationsTable({
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {t(`applications.applied.${row.appliedKey}`)}
+                    {row.appliedAt ? format.shortDate(row.appliedAt) : '—'}
                   </div>
 
                   <div role="cell" className="px-3 py-2.5">
@@ -152,7 +158,11 @@ export function ApplicationsTable({
                     role="cell"
                     className="px-3 py-2.5 text-[13px] text-muted-foreground"
                   >
-                    {t(`applications.timeInStage.${row.timeInStageKey}`)}
+                    {row.daysInStage == null
+                      ? '—'
+                      : t('applications.daysInStage', {
+                          count: row.daysInStage,
+                        })}
                   </div>
 
                   <div role="cell" className="px-3 py-2.5 pe-4 text-end">

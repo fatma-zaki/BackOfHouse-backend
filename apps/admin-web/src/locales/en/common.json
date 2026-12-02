@@ -552,13 +552,13 @@
     "description": "Every job, project, co-op, volunteering role and supplier request is reviewed before it goes live.",
     "verified": "Verified company",
     "submittedMeta": "Submitted {{when}}",
-    "defaultChangeMessage": "Thanks for updating the working hours. Two more things before this goes live: • Please add the pay or a pay range, or choose “Discussed at interview”. • “Rest days” says two per week, but the dates are three days in a row. Please confirm the schedule.",
     "actions": {
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "reject": "Reject",
       "requestChanges": "Request changes",
-      "approve": "Approve & publish"
+      "approve": "Approve & publish",
+      "close": "Close listing"
     },
     "tabs": {
       "label": "Listing status",
@@ -566,7 +566,7 @@
       "changesRequested": "Changes requested · {{count}}",
       "live": "Live · {{count}}",
       "rejected": "Rejected · {{count}}",
-      "closed": "Closed"
+      "closed": "Closed · {{count}}"
     },
     "filters": {
       "allTypes": "All types",
@@ -598,7 +598,8 @@
       "changesRequested": "Changes requested",
       "live": "Live",
       "rejected": "Rejected",
-      "closed": "Closed"
+      "closed": "Closed",
+      "revision": "Revision"
     },
     "statusDetail": {
       "pending": "Pending",
@@ -607,140 +608,60 @@
       "changesRequested": "Changes requested",
       "live": "Live",
       "rejected": "Rejected",
-      "closed": "Closed"
-    },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alula": "AlUla"
-    },
-    "companies": {
-      "saudiEventsGroup": "Saudi Events Group",
-      "riyadhFrontEvents": "Riyadh Front Events",
-      "creativeExpo": "Creative Expo Co.",
-      "liveTech": "LiveTech Solutions",
-      "desertStage": "Desert Stage",
-      "unverified": "Unverified account",
-      "riyadhSeason": "Riyadh Season"
-    },
-    "items": {
-      "stageManager": "Stage Manager",
-      "summerCoop": "Summer Co-op Program",
-      "stageLighting": "Stage & lighting, 3-day summit",
-      "expoCrew": "Expo Crew Volunteers",
-      "avTech": "AV Technician",
-      "brandActivation": "Brand activation project",
-      "quickCash": "Quick cash promoters",
-      "weekendStageHand": "Weekend stage hand",
-      "eventProducer": "Event Producer",
-      "eventCoordinator": "Event Coordinator",
-      "promotersWanted": "Promoters wanted",
-      "registrationDesk": "Registration desk crew"
-    },
-    "submitted": {
-      "h26": "26h ago",
-      "h20": "20h ago",
-      "h14": "14h ago",
-      "h9": "9h ago",
-      "h6": "6h ago",
-      "h3": "3h ago",
-      "h1": "1h ago",
-      "d2": "2 days ago",
-      "d5": "5 days ago",
-      "w1": "1 week ago",
-      "yesterday": "Yesterday",
-      "m1": "1 month ago"
+      "closed": "Closed",
+      "revision": "Revision of a live listing"
     },
     "sla": {
-      "overdue2h": "2h overdue",
-      "left4h": "4h left",
-      "left10h": "10h left",
-      "left15h": "15h left",
-      "left18h": "18h left",
-      "left21h": "21h left",
-      "left23h": "23h left",
-      "done": "—"
+      "done": "—",
+      "left_one": "{{count}} h left",
+      "left_other": "{{count}} h left",
+      "overdue_one": "{{count}} h overdue",
+      "overdue_other": "{{count}} h overdue"
     },
     "facts": {
-      "city": "City",
-      "contract": "Contract",
-      "closes": "Closes",
+      "pay": "Pay",
+      "workingHours": "Working hours",
       "setup": "Setup",
-      "eventDates": "Event dates",
-      "budgetShown": "Budget shown"
+      "employment": "Employment",
+      "contractLength": "Contract",
+      "closes": "Closes",
+      "budget": "Budget",
+      "respondBy": "Respond by",
+      "applications": "Applications"
     },
     "factValues": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alula": "AlUla",
-      "months3": "3 months",
-      "months6": "6 months",
-      "weeks8": "8 weeks",
-      "weeks2": "2 weeks",
-      "days4": "4 days",
-      "days2": "2 days",
-      "fullTime": "Full time",
-      "flexible": "Flexible",
-      "weekends": "Weekends",
-      "oct30": "Oct 30",
-      "oct15": "Oct 15",
-      "oct3": "Oct 3",
-      "oct12": "Oct 12",
-      "oct20": "Oct 20",
-      "oct9": "Oct 9",
-      "oct5": "Oct 5",
-      "oct18": "Oct 18",
-      "oct21to23": "Oct 21 – 23",
-      "sar40to60": "SAR 40k – 60k",
-      "onsite": "On-site",
-      "hybrid": "Hybrid",
-      "remote": "Remote",
-      "dash": "—",
-      "closed": "Closed"
-    },
-    "descriptions": {
-      "stageManager": "Run stage operations for a three-day technology summit, coordinating crew, cues and suppliers. Working hours: 8 AM – 8 PM on show days, with two rest days per week.",
-      "summerCoop": "Eight-week paid co-op for students in event management, rotating through production, guest experience and operations.",
-      "stageLighting": "Looking for a supplier to provide staging, truss and lighting for a three-day summit, including crew for setup and teardown.",
-      "expoCrew": "Volunteers to welcome visitors and guide them around a four-day exhibition. Meals and transport provided; points awarded per confirmed shift.",
-      "avTech": "Set up and run sound and video for corporate events and concerts across Jeddah. Two years of AV experience preferred.",
-      "brandActivation": "Freelance team to design and run a two-week brand activation at a desert festival, from concept to build.",
-      "quickCash": "Earn 5,000 SAR a week promoting events! No experience. Message us on WhatsApp to start today and pay the 200 SAR training fee.",
-      "weekendStageHand": "Weekend crew to help build and strike stages at outdoor events. Phone number removed after review.",
-      "eventProducer": "Lead production for conferences and launches, from budget and suppliers to show calling on the day.",
-      "eventCoordinator": "Coordinate crews and schedules across Riyadh Season venues during the season.",
-      "promotersWanted": "Removed: asked applicants to pay a registration fee.",
-      "registrationDesk": "Volunteers to run the registration desk at a two-day conference."
+      "ON_SITE": "On site",
+      "HYBRID": "Hybrid",
+      "REMOTE": "Remote",
+      "FULL_TIME": "Full time",
+      "PART_TIME": "Part time",
+      "CONTRACT": "Contract",
+      "FREELANCE": "Freelance"
     },
     "checks": {
       "title": "Automated checks",
-      "items": {
-        "verifiedCompany": "Company is verified",
-        "unverifiedCompany": "Company is not verified",
-        "noContact": "No phone numbers or emails in the description",
-        "workingHoursAdded": "Working hours added (requested on Sep 25)",
-        "workingHoursListed": "Working hours are listed",
-        "payRangeListed": "Pay range is listed",
-        "noSalaryOptional": "No salary range — optional, but improves applications",
-        "budgetListed": "Budget range is listed",
-        "asksFee": "Asks applicants to pay a fee",
-        "offPlatformContact": "Off-platform contact in the description",
-        "phoneInDescription": "Phone number in description"
+      "keys": {
+        "COMPANY_VERIFIED": "Company is verified",
+        "NO_CONTACT_DETAILS": "No phone numbers or emails in the text",
+        "WORKING_HOURS_PRESENT": "Working hours are listed",
+        "PAY_PRESENT": "Pay is listed",
+        "NO_FEE_LANGUAGE": "No fees asked of applicants",
+        "CATEGORY_MATCH": "Category matches the content"
       }
     },
     "note": {
-      "label": "Note to company (required for changes or rejection)",
-      "placeholder": "Explain what needs to change…"
+      "label": "Message to the company (needed to reject or request changes)",
+      "placeholder": "Explain what needs to change. The company sees this from “Back of House”."
     },
     "changeReasons": {
-      "payNotClear": "Pay not clear",
-      "scheduleMismatch": "Schedule doesn’t add up",
-      "contactInText": "Contact details in text",
-      "wrongCategory": "Wrong category",
-      "missingHours": "Missing working hours",
-      "other": "Other"
+      "PAY_UNCLEAR": "Pay not clear",
+      "SCHEDULE_INCONSISTENT": "Schedule doesn’t add up",
+      "CONTACT_DETAILS_IN_TEXT": "Contact details in text",
+      "WRONG_CATEGORY": "Wrong category",
+      "MISSING_WORKING_HOURS": "Missing working hours",
+      "FEE_REQUESTED": "Asks applicants for a fee",
+      "MISLEADING": "Misleading",
+      "OTHER": "Other"
     },
     "dialogs": {
       "close": "Close",
@@ -759,13 +680,19 @@
         "title": "Listing approved",
         "subtitle": "“{{title}}” is live.",
         "reviewNext": "Review next"
+      },
+      "closeListing": {
+        "title": "Close “{{title}}”?",
+        "description": "It comes down from the app and stops taking applications. Saved in the audit log.",
+        "reason": "Reason"
       }
     },
     "toasts": {
       "noteRequired": "Add a note to the company before rejecting.",
-      "changesRequired": "Select at least one reason or add a message before requesting changes.",
+      "changesRequired": "Write a message to the company before requesting changes.",
       "rejected": "Listing rejected",
-      "changesRequested": "Changes requested"
+      "changesRequested": "Changes requested",
+      "closed": "Listing closed."
     },
     "states": {
       "loading": "Loading listings…",
@@ -773,11 +700,47 @@
       "errorDescription": "Something went wrong while loading listings. Please try again.",
       "emptyList": "No listings here.",
       "pickListing": "Pick a listing to review it."
+    },
+    "tabNames": {
+      "pending": "Pending",
+      "changesRequested": "Changes requested",
+      "live": "Live",
+      "rejected": "Rejected",
+      "closed": "Closed"
+    },
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "description": "Description",
+      "requirements": "Requirements",
+      "pay": "Pay",
+      "working_hours": "Working hours",
+      "city": "City",
+      "setup": "Setup",
+      "employment": "Employment",
+      "contract_length": "Contract length",
+      "closes_at": "Closes",
+      "crafts": "Crafts"
+    },
+    "revision": {
+      "title": "What this update changes"
+    },
+    "history": {
+      "title": "Review history",
+      "decisions": {
+        "APPROVED": "Approved",
+        "CHANGES_REQUESTED": "Changes requested",
+        "REJECTED": "Rejected"
+      }
+    },
+    "errors": {
+      "alreadyDecided": "This listing was already decided or changed. The list is refreshed.",
+      "generic": "Couldn’t save. Try again."
     }
   },
   "applications": {
     "title": "Applications",
-    "description": "Every application across all listings, with its status history.",
+    "description": "Every application across all listings, and where it stands.",
     "infoBanner": "Companies make the hiring decisions. Admins can view applications and step in on reports, but don't change their status.",
     "actions": {
       "export": "Export",
@@ -790,12 +753,12 @@
       "applied": "Applied",
       "inReview": "In review",
       "shortlisted": "Shortlisted",
-      "decision": "Decision"
+      "selected": "Selected",
+      "notSelected": "Not selected"
     },
     "filters": {
       "listingType": "Listing type",
-      "company": "Company",
-      "city": "City"
+      "company": "Company"
     },
     "columns": {
       "applicant": "Applicant",
@@ -810,21 +773,15 @@
       "applications": "Applications",
       "inReview": "In review",
       "shortlisted": "Shortlisted",
-      "selected": "Selected",
-      "months": {
-        "aug": "Aug"
-      },
-      "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}% vs {{month}}",
-        "percentOfApplications": "{{value}}% of applications"
-      }
+      "selected": "Selected"
     },
     "statuses": {
       "applied": "Applied",
       "inReview": "In review",
       "shortlisted": "Shortlisted",
       "selected": "Selected",
-      "notSelected": "Not selected"
+      "notSelected": "Not selected",
+      "withdrawn": "Withdrawn"
     },
     "listingTypes": {
       "job": "Job",
@@ -833,84 +790,10 @@
       "project": "Project",
       "supplier": "Supplier request"
     },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam"
-    },
     "personas": {
       "student": "Student",
       "freelancer": "Freelancer",
       "professional": "Professional"
-    },
-    "companies": {
-      "riyadhSeason": "Riyadh Season",
-      "liveTech": "LiveTech Solutions",
-      "creativeExpo": "Creative Expo Co.",
-      "desertStage": "Desert Stage",
-      "saudiEventsGroup": "Saudi Events Group",
-      "riyadhFrontEvents": "Riyadh Front Events"
-    },
-    "applicants": {
-      "reemAlharbi": "Reem Alharbi",
-      "faisalAlmutairi": "Faisal Almutairi",
-      "nouraAlqahtani": "Noura Alqahtani",
-      "khalidAlotaibi": "Khalid Alotaibi",
-      "saraAlshehri": "Sara Alshehri",
-      "omarAlenezi": "Omar Alenezi",
-      "linaAlzahrani": "Lina Alzahrani",
-      "hudaAlshahrani": "Huda Alshahrani",
-      "yousefAlamri": "Yousef Alamri",
-      "mahaAlfarsi": "Maha Alfarsi",
-      "tariqAlotaibi": "Tariq Alotaibi",
-      "danaAlharbi": "Dana Alharbi",
-      "bassamAlghamdi": "Bassam Alghamdi",
-      "raniaAlqahtani": "Rania Alqahtani"
-    },
-    "listings": {
-      "eventCoordinator": "Event Coordinator",
-      "avTechnician": "AV Technician",
-      "summerCoop": "Summer Co-op Programme",
-      "eventProducer": "Event Producer",
-      "stageManager": "Stage Manager",
-      "expoCrew": "Expo Crew Volunteer",
-      "brandActivation": "Brand Activation Project",
-      "registrationDesk": "Registration Desk Crew",
-      "weekendStageHand": "Weekend Stage Hand",
-      "stageLighting": "Stage & Lighting, 3-day Summit",
-      "promotersWanted": "Promoters Wanted"
-    },
-    "applied": {
-      "sep27": "Sep 27",
-      "sep26": "Sep 26",
-      "sep25": "Sep 25",
-      "sep24": "Sep 24",
-      "sep23": "Sep 23",
-      "sep22": "Sep 22",
-      "sep21": "Sep 21",
-      "sep20": "Sep 20",
-      "sep19": "Sep 19",
-      "sep18": "Sep 18",
-      "sep17": "Sep 17",
-      "sep16": "Sep 16",
-      "sep15": "Sep 15",
-      "sep14": "Sep 14"
-    },
-    "timeInStage": {
-      "d2": "2 days",
-      "d3": "3 days",
-      "d4": "4 days",
-      "d5": "5 days",
-      "d6": "6 days",
-      "d7": "7 days",
-      "d8": "8 days",
-      "d9": "9 days",
-      "d10": "10 days",
-      "d11": "11 days",
-      "d12": "12 days",
-      "d13": "13 days",
-      "d14": "14 days",
-      "d15": "15 days"
     },
     "dialogs": {
       "close": "Close",
@@ -924,7 +807,9 @@
       "errorTitle": "Couldn't load applications",
       "errorDescription": "Something went wrong while loading applications. Please try again.",
       "emptyList": "No applications match these filters."
-    }
+    },
+    "daysInStage_one": "{{count}} day",
+    "daysInStage_other": "{{count}} days"
   },
   "login": {
     "title": "Admin sign in",
@@ -970,10 +855,7 @@
     },
     "actions": {
       "export": "Export",
-      "exportDisabledHint": "Export is unavailable until an export contract is available.",
-      "exportResponses": "Export responses",
-      "reportIssue": "Report issue",
-      "openListing": "Open listing"
+      "exportDisabledHint": "Export is unavailable until an export contract is available."
     },
     "tabs": {
       "label": "Request status",
@@ -995,16 +877,10 @@
     },
     "kpis": {
       "sectionLabel": "Supplier request summary",
-      "openRequests": "Open requests",
-      "responsesThisMonth": "Responses this month",
-      "responsesPerRequest": "Responses per request",
-      "noResponseAfter5Days": "No response after 5 days",
-      "months": {
-        "aug": "Aug"
-      },
-      "footnotes": {
-        "percentVsMonth": "+{{value}}% vs {{month}}",
-        "needsNudge": "Needs a nudge"
+      "keys": {
+        "open_requests": "Open requests",
+        "awarded_requests": "Awarded",
+        "responses": "Responses"
       }
     },
     "statuses": {
@@ -1013,135 +889,25 @@
       "awarded": "Awarded",
       "closed": "Closed"
     },
-    "categories": {
-      "stagingLighting": "Staging & lighting",
-      "catering": "Catering",
-      "brandActivation": "Brand activation",
-      "venueAv": "Venue AV",
-      "ledScreens": "LED screens",
-      "security": "Security",
-      "transport": "Transport",
-      "merchandise": "Merchandise"
-    },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "alUla": "AlUla"
-    },
-    "companies": {
-      "riyadhFrontEvents": "Riyadh Front Events",
-      "saudiEventsGroup": "Saudi Events Group",
-      "creativeExpoCo": "Creative Expo Co.",
-      "riyadhSeason": "Riyadh Season",
-      "desertStage": "Desert Stage",
-      "liveTechSolutions": "LiveTech Solutions"
-    },
-    "items": {
-      "stageLightingSummit": "Stage & lighting, 3-day summit",
-      "catering1200": "Catering for 1,200 guests",
-      "brandActivationKit": "Brand activation kit",
-      "venueAvPackage": "Venue AV package",
-      "ledScreensRental": "LED screens rental",
-      "eventSecurityStaff": "Event security staff",
-      "shuttleBusesAlula": "Shuttle buses · AlUla",
-      "brandedMerchandise": "Branded merchandise",
-      "summitCateringClosed": "Summit catering package",
-      "expoLightingClosed": "Expo lighting package"
-    },
-    "dates": {
-      "closes": {
-        "oct3": "Oct 3",
-        "oct5": "Oct 5",
-        "oct8": "Oct 8",
-        "oct12": "Oct 12",
-        "oct1": "Oct 1",
-        "sep30": "Sep 30",
-        "sep20": "Sep 20",
-        "sep15": "Sep 15",
-        "aug30": "Aug 30",
-        "aug25": "Aug 25"
-      },
-      "posted": {
-        "sep20": "Sep 20",
-        "sep18": "Sep 18",
-        "sep22": "Sep 22",
-        "sep15": "Sep 15",
-        "sep12": "Sep 12",
-        "sep10": "Sep 10",
-        "aug28": "Aug 28",
-        "aug20": "Aug 20",
-        "aug5": "Aug 5",
-        "jul30": "Jul 30"
-      },
-      "replied": {
-        "h3": "3 h",
-        "d1": "1 day",
-        "d2": "2 days",
-        "d3": "3 days",
-        "d4": "4 days",
-        "d5": "5 days"
-      }
-    },
     "facts": {
       "category": "Category",
       "city": "City",
       "eventDates": "Event dates",
-      "budget": "Budget shown"
-    },
-    "factValues": {
-      "stagingLighting": "Staging & lighting",
-      "catering": "Catering",
-      "brandActivation": "Brand activation",
-      "venueAv": "Venue AV",
-      "ledScreens": "LED screens",
-      "security": "Security",
-      "transport": "Transport",
-      "merchandise": "Merchandise",
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "alUla": "AlUla",
-      "oct21to23": "Oct 21 – 23",
-      "oct10": "Oct 10",
-      "nov2to4": "Nov 2 – 4",
-      "oct28": "Oct 28",
-      "oct15": "Oct 15",
-      "oct5to7": "Oct 5 – 7",
-      "sep25to27": "Sep 25 – 27",
-      "oct1": "Oct 1",
-      "sep8": "Sep 8",
-      "sep12": "Sep 12",
-      "sar40to60k": "SAR 40k – 60k",
-      "sar120kPlus": "SAR 120k+",
-      "sar25to35k": "SAR 25k – 35k",
-      "sar15to25k": "SAR 15k – 25k",
-      "sar30to45k": "SAR 30k – 45k",
-      "sar18to22k": "SAR 18k – 22k",
-      "sar50to70k": "SAR 50k – 70k",
-      "sar12to18k": "SAR 12k – 18k",
-      "sar80k": "SAR 80k",
-      "sar20to30k": "SAR 20k – 30k"
-    },
-    "suppliers": {
-      "lumenStageCo": "Lumen Stage Co.",
-      "neonBeamAv": "Neon Beam AV",
-      "desertRigHire": "Desert Rig Hire",
-      "najdBackline": "Najd Backline",
-      "riggingProKsa": "Rigging Pro KSA",
-      "arabianLights": "Arabian Lights",
-      "summitRigCo": "Summit Rig Co.",
-      "pulseAv": "Pulse AV",
-      "horizonStage": "Horizon Stage"
+      "budget": "Budget"
     },
     "responseStatuses": {
       "shortlisted": "Shortlisted",
       "new": "New",
-      "declined": "Declined"
+      "declined": "Declined",
+      "awarded": "Awarded",
+      "hidden": "Hidden"
     },
     "responses": {
       "sectionTitle": "Responses",
       "empty": "No responses yet.",
       "verified": "Verified",
-      "replied": "replied in {{when}}"
+      "replied": "replied {{when}}",
+      "pricesHidden": "Prices aren’t shown to the team: only the company that asked and the supplier see them."
     },
     "detail": {
       "statusOpen": "Open · {{count}} responses",
@@ -1152,17 +918,26 @@
       },
       "postedMeta": "{{company}} · posted {{posted}}"
     },
-    "toasts": {
-      "exportResponses": "Export responses is not available yet.",
-      "reportIssue": "Issue report flow is not available yet.",
-      "openListing": "Open listing is not available yet."
-    },
     "states": {
       "loading": "Loading supplier requests…",
       "errorTitle": "Couldn't load supplier requests",
       "errorDescription": "Something went wrong while loading supplier requests. Please try again.",
       "emptyList": "No requests match these filters.",
       "pickRequest": "Pick a request to review it."
+    },
+    "tabNames": {
+      "open": "Open",
+      "awarded": "Awarded",
+      "closed": "Closed"
+    },
+    "companyTypes": {
+      "EVENT_ORGANIZER": "Event organizers",
+      "SUPPLIER": "Suppliers",
+      "VENUE": "Venues",
+      "PRODUCTION": "Production",
+      "AGENCY": "Agencies",
+      "SERVICE_PROVIDER": "Service providers",
+      "OTHER": "Other"
     }
   },
   "users": {

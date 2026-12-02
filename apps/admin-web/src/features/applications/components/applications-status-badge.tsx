@@ -9,6 +9,7 @@ const statusClassNames: Record<ApplicationStatusId, string> = {
   selected: 'border-transparent bg-success/10 text-success',
   applied: 'border-border bg-muted text-muted-foreground',
   notSelected: 'border-transparent bg-destructive/10 text-destructive',
+  withdrawn: 'border-border bg-muted text-muted-foreground',
 }
 
 type ApplicationsStatusBadgeProps = {

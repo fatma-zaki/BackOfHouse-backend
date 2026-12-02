@@ -1,7 +1,9 @@
-import type { SupplierRequestsDateRangeKey } from '@/features/supplier-requests/types/supplier-requests.types'
+import type { SupplierRequestsFilters } from '@/features/supplier-requests/api/get-supplier-requests-dashboard'
 
 export const supplierRequestsKeys = {
   all: ['supplierRequests'] as const,
-  dashboard: (range: SupplierRequestsDateRangeKey) =>
-    [...supplierRequestsKeys.all, 'dashboard', range] as const,
+  list: (filters: SupplierRequestsFilters, language: string) =>
+    [...supplierRequestsKeys.all, 'list', filters, language] as const,
+  responses: (id: string) =>
+    [...supplierRequestsKeys.all, 'responses', id] as const,
 }

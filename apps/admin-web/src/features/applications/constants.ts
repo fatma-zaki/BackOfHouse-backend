@@ -1,5 +1,7 @@
-/** Default date range for Applications (Sep 1 – 28, 2026). */
-export const APPLICATIONS_DEFAULT_RANGE = {
-  from: new Date(2026, 8, 1),
-  to: new Date(2026, 8, 28),
-} as const
+const DAY = 24 * 60 * 60 * 1000
+
+/** Default date range for Applications: the last 30 days. */
+export function applicationsDefaultRange(): { from: Date; to: Date } {
+  const to = new Date()
+  return { from: new Date(to.getTime() - 29 * DAY), to }
+}
