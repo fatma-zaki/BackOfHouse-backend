@@ -18,6 +18,15 @@ enum ApiErrorType {
 
   /// A one-time sign-in code was wrong or expired.
   invalidCode,
+
+  /// Sign up: the email already has an account.
+  emailTaken,
+
+  /// Sign up: the phone number already has an account.
+  phoneTaken,
+
+  /// The action conflicts with the resource's current state (409).
+  conflict,
   insufficientPoints,
   unknown,
 }
@@ -27,12 +36,17 @@ class ApiException implements Exception {
   const ApiException({
     required this.type,
     this.statusCode,
+    this.code,
     this.serverMessage,
     this.errors = const {},
   });
 
   final ApiErrorType type;
   final int? statusCode;
+
+  /// The backend's error code (`contracts/app/openapi.yaml` → `ErrorCode`),
+  /// e.g. `INVALID_CREDENTIALS`. Null for transport failures.
+  final String? code;
 
   /// Raw message from the backend, for logging. Not localized — do not show.
   final String? serverMessage;
@@ -44,6 +58,7 @@ class ApiException implements Exception {
 
   factory ApiException.fromDio(DioException e) {
     final status = e.response?.statusCode;
+    final code = _codeFromResponse(e.response);
 
     final type = switch (e.type) {
       DioExceptionType.connectionTimeout ||
@@ -53,28 +68,52 @@ class ApiException implements Exception {
       DioExceptionType.connectionError => ApiErrorType.noConnection,
       DioExceptionType.badCertificate => ApiErrorType.badCertificate,
       DioExceptionType.cancel => ApiErrorType.cancelled,
-      DioExceptionType.badResponse => _typeFromStatus(status),
+      DioExceptionType.badResponse =>
+        _typeFromCode(code) ?? _typeFromStatus(status),
       DioExceptionType.unknown => ApiErrorType.unknown,
     };
 
     return ApiException(
       type: type,
       statusCode: status,
+      code: code,
       serverMessage: _messageFromResponse(e.response),
       errors: _errorsFromResponse(e.response),
     );
   }
+
+  /// The error code says more than the status: a 401 on sign in is
+  /// `INVALID_CREDENTIALS`, not an expired session.
+  static ApiErrorType? _typeFromCode(String? code) => switch (code) {
+    'INVALID_CREDENTIALS' => ApiErrorType.invalidCredentials,
+    'INVALID_CODE' => ApiErrorType.invalidCode,
+    'EMAIL_TAKEN' => ApiErrorType.emailTaken,
+    'PHONE_TAKEN' => ApiErrorType.phoneTaken,
+    'INSUFFICIENT_POINTS' => ApiErrorType.insufficientPoints,
+    'VALIDATION_FAILED' => ApiErrorType.validation,
+    'RATE_LIMITED' => ApiErrorType.tooManyRequests,
+    'UNAUTHENTICATED' => ApiErrorType.unauthorized,
+    _ => null,
+  };
 
   static ApiErrorType _typeFromStatus(int? status) => switch (status ?? 0) {
     400 => ApiErrorType.badRequest,
     401 => ApiErrorType.unauthorized,
     403 => ApiErrorType.forbidden,
     404 => ApiErrorType.notFound,
+    409 => ApiErrorType.conflict,
     422 => ApiErrorType.validation,
     429 => ApiErrorType.tooManyRequests,
     >= 500 => ApiErrorType.server,
     _ => ApiErrorType.unknown,
   };
+
+  static String? _codeFromResponse(Response<dynamic>? response) {
+    final data = response?.data;
+    if (data is! Map) return null;
+    final code = data['code'];
+    return code is String && code.isNotEmpty ? code : null;
+  }
 
   static String? _messageFromResponse(Response<dynamic>? response) {
     final data = response?.data;
@@ -103,5 +142,6 @@ class ApiException implements Exception {
   }
 
   @override
-  String toString() => 'ApiException($type, $statusCode): $serverMessage';
+  String toString() =>
+      'ApiException($type, $statusCode, $code): $serverMessage';
 }

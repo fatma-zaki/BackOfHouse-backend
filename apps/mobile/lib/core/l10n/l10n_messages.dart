@@ -47,6 +47,9 @@ extension L10nMessages on AppLocalizations {
       ApiErrorType.server => errorServer,
       ApiErrorType.invalidCredentials => errorInvalidCredentials,
       ApiErrorType.invalidCode => errorInvalidCode,
+      ApiErrorType.emailTaken => errorEmailTaken,
+      ApiErrorType.phoneTaken => errorPhoneTaken,
+      ApiErrorType.conflict => errorConflict,
       ApiErrorType.insufficientPoints => errorInsufficientPoints,
       ApiErrorType.unknown => errorUnknown,
     };

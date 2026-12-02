@@ -5,6 +5,7 @@ import '../config/app_config.dart';
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
 import 'auth_interceptor.dart';
+import 'token_refresher.dart';
 
 /// Ticks every time the backend rejects our token, so the router can redirect.
 class SessionExpiredNotifier extends Notifier<int> {
@@ -18,24 +19,31 @@ final sessionExpiredProvider = NotifierProvider<SessionExpiredNotifier, int>(
   SessionExpiredNotifier.new,
 );
 
+BaseOptions _baseOptions() => BaseOptions(
+  baseUrl: AppConfig.apiBaseUrl,
+  connectTimeout: AppConfig.connectTimeout,
+  receiveTimeout: AppConfig.receiveTimeout,
+  headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+  // Let the interceptors decide what counts as an error.
+  validateStatus: (status) => status != null && status < 400,
+);
+
+/// Shared by every client, so concurrent 401s trigger a single refresh.
+final tokenRefresherProvider = Provider<TokenRefresher>((ref) {
+  // A bare client: refreshing must not go through the auth interceptor.
+  final dio = Dio(_baseOptions());
+  ref.onDispose(dio.close);
+  return TokenRefresher(dio, ref.watch(tokenStorageProvider));
+});
+
 final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: AppConfig.apiBaseUrl,
-      connectTimeout: AppConfig.connectTimeout,
-      receiveTimeout: AppConfig.receiveTimeout,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-      // Let the interceptors decide what counts as an error.
-      validateStatus: (status) => status != null && status < 400,
-    ),
-  );
+  final dio = Dio(_baseOptions());
 
   dio.interceptors.add(
     AuthInterceptor(
       tokenStorage: ref.watch(tokenStorageProvider),
+      refresher: ref.watch(tokenRefresherProvider),
+      retry: dio.fetch,
       onUnauthorized: () async {
         ref.read(sessionExpiredProvider.notifier).signal();
       },
@@ -72,7 +80,7 @@ class ApiClient {
       () => _dio.get<T>(
         path,
         queryParameters: queryParameters,
-        options: Options(extra: {'skipAuth': skipAuth}),
+        options: Options(extra: {AuthInterceptor.skipAuthKey: skipAuth}),
       ),
     );
   }
@@ -88,7 +96,7 @@ class ApiClient {
         path,
         data: data,
         queryParameters: queryParameters,
-        options: Options(extra: {'skipAuth': skipAuth}),
+        options: Options(extra: {AuthInterceptor.skipAuthKey: skipAuth}),
       ),
     );
   }

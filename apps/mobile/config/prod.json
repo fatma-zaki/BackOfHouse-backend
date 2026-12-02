@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "prod",
+  "USE_MOCK_DATA": false,
+  "ENABLE_NETWORK_LOGGING": false,
+  "API_BASE_URL": "https://backofhouse.space/api/app/v1"
+}

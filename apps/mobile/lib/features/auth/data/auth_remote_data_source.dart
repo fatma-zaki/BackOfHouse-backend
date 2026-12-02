@@ -1,10 +1,14 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_exception.dart';
 import '../domain/account_details.dart';
 import '../domain/app_user.dart';
 import 'auth_data_source.dart';
 
-/// Auth over the REST API.
+/// Auth over the app API (`contracts/app/openapi.yaml`, tag Auth).
+///
+/// Token refresh is not here: `TokenRefresher` handles it transparently
+/// when any request comes back 401.
 class AuthRemoteDataSource implements AuthDataSource {
   const AuthRemoteDataSource(this._api);
 
@@ -75,7 +79,7 @@ class AuthRemoteDataSource implements AuthDataSource {
   @override
   Future<AppUser> currentUser() async {
     final data = await _api.get<Map<String, dynamic>>(ApiEndpoints.me);
-    return AppUser.fromJson(_unwrapUser(data));
+    return AppUser.fromJson(_data(data));
   }
 
   @override
@@ -90,25 +94,33 @@ class AuthRemoteDataSource implements AuthDataSource {
   @override
   Future<void> logout() => _api.post<dynamic>(ApiEndpoints.logout);
 
-  AuthSession _parseSession(Map<String, dynamic> data) {
-    final payload = data['data'] is Map<String, dynamic>
-        ? data['data'] as Map<String, dynamic>
-        : data;
-
+  /// `{ "data": Session }` (contracts/app/openapi.yaml → `Session`).
+  AuthSession _parseSession(Map<String, dynamic> body) {
+    final session = _data(body);
+    final user = session['user'];
+    final accessToken = session['access_token'];
+    if (user is! Map<String, dynamic> ||
+        accessToken is! String ||
+        accessToken.isEmpty) {
+      throw const ApiException(
+        type: ApiErrorType.unknown,
+        serverMessage: 'Malformed session response',
+      );
+    }
     return AuthSession(
-      user: AppUser.fromJson(_unwrapUser(payload)),
-      accessToken:
-          ((payload['access_token'] ?? payload['token']) as String?) ?? '',
-      refreshToken: payload['refresh_token'] as String?,
+      user: AppUser.fromJson(user),
+      accessToken: accessToken,
+      refreshToken: session['refresh_token'] as String?,
     );
   }
 
-  /// Backends differ on whether the user sits at the root or under `user`/`data`.
-  Map<String, dynamic> _unwrapUser(Map<String, dynamic> payload) {
-    for (final key in const ['user', 'data']) {
-      final nested = payload[key];
-      if (nested is Map<String, dynamic>) return nested;
-    }
-    return payload;
+  /// Single resources come wrapped as `{ "data": {...} }`.
+  Map<String, dynamic> _data(Map<String, dynamic> body) {
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    throw const ApiException(
+      type: ApiErrorType.unknown,
+      serverMessage: 'Response is missing its data envelope',
+    );
   }
 }

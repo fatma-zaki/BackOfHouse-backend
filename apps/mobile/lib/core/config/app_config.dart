@@ -15,14 +15,11 @@ abstract final class AppConfig {
     const String.fromEnvironment('APP_ENV', defaultValue: 'dev'),
   );
 
-  /// Root of the REST API.
-  ///
-  /// NOTE: the backend contract was not available when this was scaffolded.
-  /// `https://backofhouse.space/api` is the reachable path on the marketing
-  /// domain — confirm with the backend team and update `config/*.json`.
+  /// Root of the app API surface (`contracts/app/openapi.yaml`, ADR-031).
+  /// Every path in `ApiEndpoints` is relative to it.
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://backofhouse.space/api',
+    defaultValue: 'https://backofhouse.space/api/app/v1',
   );
 
   /// Public marketing site, used for Terms, Privacy and "read on web" links.
@@ -41,9 +38,10 @@ abstract final class AppConfig {
   );
 
   /// Serve repositories from in-memory mock data sources instead of the API.
-  /// On by default until the backend contract lands, so a bare `flutter run`
-  /// never points sign-in at an API that does not exist yet.
-  /// `config/staging.json` and `config/prod.json` switch it off explicitly.
+  /// On by default so a bare `flutter run` works without a backend.
+  /// `config/dev-api.json`, `config/staging.json` and `config/prod.json`
+  /// switch it off. Only auth is wired to the API so far; the other features
+  /// still read their mocks either way.
   static const bool useMockData = bool.fromEnvironment(
     'USE_MOCK_DATA',
     defaultValue: true,

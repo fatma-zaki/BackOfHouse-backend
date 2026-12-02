@@ -58,4 +58,3 @@ config/local.json
 android/key.properties
 *.jks
 *.keystore
-config/*.json
