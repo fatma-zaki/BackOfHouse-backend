@@ -5,7 +5,7 @@ import '../../../../core/utils/paginated.dart';
 import '../../data/professionals_data.dart';
 import '../../domain/professional.dart';
 
-/// The professionals directory, with an optimistic connect toggle.
+/// The professionals directory: highlighted members first, then the rest.
 class ProfessionalsDirectoryController extends PagedNotifier<Professional> {
   ProfessionalsDirectoryController(this.query);
 
@@ -18,21 +18,6 @@ class ProfessionalsDirectoryController extends PagedNotifier<Professional> {
   Future<Paginated<Professional>> fetchPage(PageRequest request) => ref
       .read(professionalsRepositoryProvider)
       .getProfessionals(request, query: query);
-
-  /// Rolls back and rethrows if the call fails.
-  Future<void> toggleConnect(Professional person) async {
-    final next = !person.connected;
-    updateWhere((p) => p.id == person.id, (p) => p.copyWith(connected: next));
-    try {
-      final saved = await ref
-          .read(professionalsRepositoryProvider)
-          .setConnected(person.id, connected: next);
-      updateWhere((p) => p.id == saved.id, (_) => saved);
-    } catch (error, stack) {
-      updateWhere((p) => p.id == person.id, (_) => person);
-      Error.throwWithStackTrace(error, stack);
-    }
-  }
 }
 
 final professionalsDirectoryProvider = AsyncNotifierProvider.autoDispose

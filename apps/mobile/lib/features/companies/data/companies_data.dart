@@ -1,23 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
 import '../../../core/media/app_image.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/paginated.dart';
 import '../domain/company.dart';
 import '../domain/company_project.dart';
 import '../domain/company_type.dart';
+import 'company_json.dart';
 
 abstract interface class CompaniesDataSource {
   Future<Paginated<Company>> getCompanies(
     PageRequest request, {
     CompaniesQuery query,
+    bool editorsPick,
   });
   Future<Company> getCompany(String id);
   Future<Company> setFollowing(String id, {required bool following});
-  Future<int> countVerified();
   Future<List<CompanyProject>> getProjects(String companyId);
 }
 
@@ -30,7 +35,8 @@ class CompaniesRepositoryImpl implements CompaniesRepository {
   Future<Paginated<Company>> getCompanies(
     PageRequest request, {
     CompaniesQuery query = (type: null, query: ''),
-  }) => _source.getCompanies(request, query: query);
+    bool editorsPick = false,
+  }) => _source.getCompanies(request, query: query, editorsPick: editorsPick);
 
   @override
   Future<Company> getCompany(String id) => _source.getCompany(id);
@@ -38,9 +44,6 @@ class CompaniesRepositoryImpl implements CompaniesRepository {
   @override
   Future<Company> setFollowing(String id, {required bool following}) =>
       _source.setFollowing(id, following: following);
-
-  @override
-  Future<int> countVerified() => _source.countVerified();
 
   @override
   Future<List<CompanyProject>> getProjects(String companyId) =>
@@ -79,12 +82,16 @@ class CompaniesMockDataSource implements CompaniesDataSource {
   Future<Paginated<Company>> getCompanies(
     PageRequest request, {
     CompaniesQuery query = (type: null, query: ''),
+    bool editorsPick = false,
   }) async {
     await Future<void>.delayed(latency);
     final q = query.query.trim().toLowerCase();
     final all = [
       for (final m in _mock)
-        if (query.type == null || m.type == query.type) _build(m),
+        // The sample editors' pick is the verified companies.
+        if ((query.type == null || m.type == query.type) &&
+            (!editorsPick || m.verified))
+          _build(m),
     ];
     return Paginated.slice([
       for (final c in all)
@@ -121,10 +128,6 @@ class CompaniesMockDataSource implements CompaniesDataSource {
     return _build(m);
   }
 
-  /// The directory is larger than the sample list.
-  @override
-  Future<int> countVerified() async => 840;
-
   @override
   Future<List<CompanyProject>> getProjects(String companyId) async {
     await Future<void>.delayed(latency);
@@ -149,13 +152,61 @@ class CompaniesMockDataSource implements CompaniesDataSource {
   }
 }
 
-/// TODO(api): select a `CompaniesRemoteDataSource` when
-/// `AppConfig.useMockData` is false.
+/// The company directory over the app API (`/companies`).
+class CompaniesRemoteDataSource implements CompaniesDataSource {
+  const CompaniesRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<Paginated<Company>> getCompanies(
+    PageRequest request, {
+    CompaniesQuery query = (type: null, query: ''),
+    bool editorsPick = false,
+  }) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.companies,
+      queryParameters: ApiEnvelope.pageQuery(request, {
+        'type': query.type?.wireValue,
+        'q': query.query.trim(),
+        if (editorsPick) 'editors_pick': true,
+      }),
+    ),
+    CompanyJson.company,
+  );
+
+  @override
+  Future<Company> getCompany(String id) async => CompanyJson.company(
+    ApiEnvelope.data(await _api.get<dynamic>(ApiEndpoints.company(id))),
+  );
+
+  @override
+  Future<Company> setFollowing(String id, {required bool following}) async {
+    final path = ApiEndpoints.companyFollow(id);
+    return CompanyJson.company(
+      ApiEnvelope.data(
+        following
+            ? await _api.put<dynamic>(path)
+            : await _api.delete<dynamic>(path),
+      ),
+    );
+  }
+
+  @override
+  Future<List<CompanyProject>> getProjects(String companyId) async =>
+      ApiEnvelope.list(
+        await _api.get<dynamic>(ApiEndpoints.companyProjects(companyId)),
+        CompanyJson.project,
+      );
+}
+
 final companiesDataSourceProvider = Provider<CompaniesDataSource>(
-  (ref) => CompaniesMockDataSource(
-    language: () => ref.read(contentLanguageProvider),
-    latency: ref.watch(mockLatencyProvider),
-  ),
+  (ref) => AppConfig.useMockData
+      ? CompaniesMockDataSource(
+          language: () => ref.read(contentLanguageProvider),
+          latency: ref.watch(mockLatencyProvider),
+        )
+      : CompaniesRemoteDataSource(ref.watch(apiClientProvider)),
 );
 
 final companiesRepositoryProvider = Provider<CompaniesRepository>(
