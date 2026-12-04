@@ -130,12 +130,25 @@ class Profile {
 
 /// Topics a member can follow.
 enum ProfileInterest {
-  techInnovation,
-  marketing,
-  design,
-  business,
-  networking,
-  production,
+  techInnovation('TECH_INNOVATION'),
+  marketing('MARKETING'),
+  design('DESIGN'),
+  business('BUSINESS'),
+  networking('NETWORKING'),
+  production('PRODUCTION');
+
+  const ProfileInterest(this.wireValue);
+
+  /// Value exchanged with the API.
+  final String wireValue;
+
+  /// `null` for a value this build does not know, so it is skipped.
+  static ProfileInterest? fromWire(String? value) {
+    for (final i in values) {
+      if (i.wireValue == value) return i;
+    }
+    return null;
+  }
 }
 
 /// What an individual edits on their profile.
@@ -182,8 +195,60 @@ class ProfileDraft {
 
 enum ProfileDraftIssue { nameRequired, aboutTooLong }
 
+/// A work history entry as the member enters it.
+@immutable
+class ExperienceInput {
+  const ExperienceInput({
+    required this.role,
+    required this.company,
+    required this.start,
+    this.end,
+  });
+
+  final String role;
+  final String company;
+  final DateTime start;
+
+  /// `null` while the role is current.
+  final DateTime? end;
+}
+
+/// A portfolio project as the member enters it. Images arrive with uploads.
+@immutable
+class ProfileProjectInput {
+  const ProfileProjectInput({
+    required this.year,
+    required this.category,
+    required this.title,
+    required this.role,
+  });
+
+  final int year;
+  final String category;
+  final String title;
+  final String role;
+}
+
 abstract interface class ProfileRepository {
   Future<Profile> getMyProfile();
 
   Future<Profile> updateProfile(ProfileDraft draft);
+
+  Future<Experience> addExperience(ExperienceInput input);
+
+  /// Replaces the whole entry.
+  Future<Experience> updateExperience(String id, ExperienceInput input);
+
+  Future<void> deleteExperience(String id);
+
+  Future<ProfileProject> addProject(ProfileProjectInput input);
+
+  /// Replaces the whole project.
+  Future<ProfileProject> updateProject(String id, ProfileProjectInput input);
+
+  Future<void> deleteProject(String id);
+
+  /// Replaces the skills with [craftIds] (`crafts` ids from the taxonomy), in
+  /// display order; an empty list clears them. Returns the updated profile.
+  Future<Profile> setSkills(List<String> craftIds);
 }
