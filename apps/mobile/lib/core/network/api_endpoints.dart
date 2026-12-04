@@ -20,6 +20,12 @@ abstract final class ApiEndpoints {
 
   // Profile
   static const String me = '/me';
+  static const String myProfile = '/me/profile';
+  static const String myExperience = '/me/experience';
+  static String myExperienceItem(String id) => '/me/experience/$id';
+  static const String myProjects = '/me/projects';
+  static String myProject(String id) => '/me/projects/$id';
+  static const String mySkills = '/me/skills';
 
   // Content
   static const String news = '/news';
