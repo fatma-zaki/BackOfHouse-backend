@@ -1,70 +1,13 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:backofhouse/core/network/api_client.dart';
 import 'package:backofhouse/core/network/api_endpoints.dart';
 import 'package:backofhouse/core/network/api_exception.dart';
 import 'package:backofhouse/core/network/auth_interceptor.dart';
 import 'package:backofhouse/core/network/token_refresher.dart';
-import 'package:backofhouse/core/storage/token_storage.dart';
 import 'package:backofhouse/features/auth/data/auth_remote_data_source.dart';
 import 'package:backofhouse/features/auth/domain/account_type.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// In-memory stand-in for the keychain.
-class _MemoryTokens implements TokenStorage {
-  String? access;
-  String? refresh;
-
-  @override
-  Future<String?> readAccessToken() async => access;
-
-  @override
-  Future<String?> readRefreshToken() async => refresh;
-
-  @override
-  Future<void> saveTokens({
-    required String accessToken,
-    String? refreshToken,
-  }) async {
-    access = accessToken;
-    if (refreshToken != null) refresh = refreshToken;
-  }
-
-  @override
-  Future<void> clear() async => access = refresh = null;
-}
-
-typedef _Reply = ({int status, Object? body});
-
-/// Answers requests from a handler, and records what was sent.
-class _FakeBackend implements HttpClientAdapter {
-  _FakeBackend(this.handler);
-
-  final _Reply Function(RequestOptions options) handler;
-  final requests = <RequestOptions>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    final reply = handler(options);
-    return ResponseBody.fromString(
-      reply.body == null ? '' : jsonEncode(reply.body),
-      reply.status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../../helpers/fake_backend.dart';
 
 const _user = {
   'id': 'u1',
@@ -93,19 +36,14 @@ const _unauthenticated = {
   'message': 'Unauthenticated',
 };
 
-BaseOptions _options() => BaseOptions(
-  baseUrl: 'https://api.test/api/app/v1',
-  validateStatus: (s) => s != null && s < 400,
-);
-
 /// A client wired like `dioProvider`, against [backend].
-({Dio dio, _MemoryTokens tokens, List<int> expiries}) _client(
-  _FakeBackend backend,
+({Dio dio, MemoryTokens tokens, List<int> expiries}) _client(
+  FakeBackend backend,
 ) {
-  final tokens = _MemoryTokens();
+  final tokens = MemoryTokens();
   final expiries = <int>[];
-  final bare = Dio(_options())..httpClientAdapter = backend;
-  final dio = Dio(_options())..httpClientAdapter = backend;
+  final bare = Dio(fakeApiOptions())..httpClientAdapter = backend;
+  final dio = Dio(fakeApiOptions())..httpClientAdapter = backend;
   dio.interceptors.add(
     AuthInterceptor(
       tokenStorage: tokens,
@@ -122,7 +60,7 @@ String? _bearer(RequestOptions o) => o.headers['Authorization'] as String?;
 void main() {
   group('AuthInterceptor', () {
     test('refreshes an expired access token once and retries', () async {
-      final backend = _FakeBackend((o) {
+      final backend = FakeBackend((o) {
         if (o.path == ApiEndpoints.refresh) {
           expect(o.data, {'refresh_token': 'r1'});
           return (status: 200, body: _session('a2', 'r2'));
@@ -154,7 +92,7 @@ void main() {
     });
 
     test('concurrent 401s share a single refresh', () async {
-      final backend = _FakeBackend((o) {
+      final backend = FakeBackend((o) {
         if (o.path == ApiEndpoints.refresh) {
           return (status: 200, body: _session('a2', 'r2'));
         }
@@ -179,9 +117,7 @@ void main() {
     });
 
     test('a refused refresh token ends the session', () async {
-      final backend = _FakeBackend(
-        (o) => (status: 401, body: _unauthenticated),
-      );
+      final backend = FakeBackend((o) => (status: 401, body: _unauthenticated));
       final c = _client(backend)
         ..tokens.access = 'a1'
         ..tokens.refresh = 'r1';
@@ -196,7 +132,7 @@ void main() {
     });
 
     test('an unreachable refresh keeps the session', () async {
-      final backend = _FakeBackend(
+      final backend = FakeBackend(
         (o) => o.path == ApiEndpoints.refresh
             ? (status: 503, body: {'code': 'SERVICE_UNAVAILABLE'})
             : (status: 401, body: _unauthenticated),
@@ -214,7 +150,7 @@ void main() {
     });
 
     test('wrong credentials on sign in are not an expired session', () async {
-      final backend = _FakeBackend(
+      final backend = FakeBackend(
         (o) => (
           status: 401,
           body: {'code': 'INVALID_CREDENTIALS', 'message': 'Wrong'},
@@ -297,7 +233,7 @@ void main() {
 
   group('AuthRemoteDataSource', () {
     test('reads the contract session and user envelopes', () async {
-      final backend = _FakeBackend((o) {
+      final backend = FakeBackend((o) {
         if (o.path == ApiEndpoints.login) {
           return (status: 200, body: _session('a1', 'r1'));
         }
@@ -326,8 +262,7 @@ void main() {
           },
         );
       });
-      final dio = Dio(_options())..httpClientAdapter = backend;
-      final source = AuthRemoteDataSource(ApiClient(dio));
+      final source = AuthRemoteDataSource(fakeApiClient(backend));
 
       final session = await source.login(
         email: ' Sara@Example.com ',

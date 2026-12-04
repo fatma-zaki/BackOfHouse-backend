@@ -2,6 +2,10 @@
 ///
 /// Kept in one place so a backend contract change is a single-file edit.
 abstract final class ApiEndpoints {
+  // Meta
+  static const String taxonomy = '/meta/taxonomy';
+  static const String appVersion = '/meta/app-version';
+
   // Auth
   static const String register = '/auth/register';
   static const String login = '/auth/login';
