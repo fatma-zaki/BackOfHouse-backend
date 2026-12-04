@@ -37,6 +37,12 @@ abstract final class ApiEndpoints {
   static String companyProjects(String id) => '/companies/$id/projects';
   static const String professionals = '/professionals';
   static const String discoverCounts = '/discover/counts';
+
+  // Company workspace (company accounts)
+  static const String myCompany = '/company';
+  static const String myCompanyStats = '/company/stats';
+  static const String myCompanyProjects = '/company/projects';
+  static String myCompanyProject(String id) => '/company/projects/$id';
   static const String courses = '/courses';
   static const String events = '/events';
 }
