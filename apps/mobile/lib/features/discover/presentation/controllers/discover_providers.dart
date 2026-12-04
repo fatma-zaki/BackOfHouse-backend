@@ -4,36 +4,17 @@ import '../../../../core/l10n/content_language.dart';
 import '../../../../core/utils/paginated.dart';
 import '../../../companies/data/companies_data.dart';
 import '../../../companies/domain/company.dart';
-import '../../../events/data/events_data.dart';
 import '../../../opportunities/data/opportunities_data.dart';
 import '../../../opportunities/domain/opportunity.dart';
 import '../../../professionals/data/professionals_data.dart';
 import '../../../professionals/domain/professional.dart';
+import '../../data/discover_counts_data.dart';
 
-/// Directory sizes shown on the Discover tiles.
-typedef DirectoryCounts = ({
-  int companies,
-  int professionals,
-  int events,
-  int opportunities,
-});
+export '../../data/discover_counts_data.dart' show DirectoryCounts;
 
-final directoryCountsProvider = FutureProvider.autoDispose<DirectoryCounts>((
-  ref,
-) async {
-  final (companies, professionals, events, opportunities) = await (
-    ref.watch(companiesRepositoryProvider).countVerified(),
-    ref.watch(professionalsRepositoryProvider).countVerified(),
-    ref.watch(eventsRepositoryProvider).countUpcoming(),
-    ref.watch(opportunitiesRepositoryProvider).countActive(),
-  ).wait;
-  return (
-    companies: companies,
-    professionals: professionals,
-    events: events,
-    opportunities: opportunities,
-  );
-});
+final directoryCountsProvider = FutureProvider.autoDispose<DirectoryCounts>(
+  (ref) => ref.watch(discoverCountsSourceProvider).counts(),
+);
 
 final recommendedOpportunitiesProvider =
     FutureProvider.autoDispose<List<Opportunity>>((ref) async {
@@ -55,7 +36,7 @@ class CompaniesToWatchController extends AsyncNotifier<List<Company>> {
     ref.watch(contentLanguageProvider);
     final page = await ref
         .watch(companiesRepositoryProvider)
-        .getCompanies(const PageRequest(pageSize: 5));
+        .getCompanies(const PageRequest(pageSize: 5), editorsPick: true);
     return page.items;
   }
 
@@ -90,7 +71,7 @@ final companiesToWatchProvider =
       CompaniesToWatchController.new,
     );
 
-/// Suggested professionals with an optimistic connect toggle.
+/// Suggested professionals for the Discover tab.
 class SuggestedProfessionalsController
     extends AsyncNotifier<List<Professional>> {
   @override
@@ -100,29 +81,6 @@ class SuggestedProfessionalsController
         .watch(professionalsRepositoryProvider)
         .getProfessionals(const PageRequest(pageSize: 4));
     return page.items;
-  }
-
-  Future<void> toggleConnect(Professional person) async {
-    final next = !person.connected;
-    _replace(person.copyWith(connected: next));
-    try {
-      _replace(
-        await ref
-            .read(professionalsRepositoryProvider)
-            .setConnected(person.id, connected: next),
-      );
-    } catch (_) {
-      _replace(person);
-      rethrow;
-    }
-  }
-
-  void _replace(Professional updated) {
-    final current = state.value;
-    if (current == null) return;
-    state = AsyncData([
-      for (final p in current) p.id == updated.id ? updated : p,
-    ]);
   }
 }
 

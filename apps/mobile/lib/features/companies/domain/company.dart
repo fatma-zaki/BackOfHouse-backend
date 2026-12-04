@@ -217,19 +217,18 @@ typedef CompaniesQuery = ({CompanyType? type, String query});
 
 abstract interface class CompaniesRepository {
   /// The directory, filtered by company type and free text (name,
-  /// specialization, services, city).
+  /// specialization, services, city). [editorsPick] narrows it to the
+  /// editorial "Companies to Watch": free and editorial, never paid.
   Future<Paginated<Company>> getCompanies(
     PageRequest request, {
     CompaniesQuery query = (type: null, query: ''),
+    bool editorsPick = false,
   });
 
   /// One company's public profile.
   Future<Company> getCompany(String id);
 
   Future<Company> setFollowing(String id, {required bool following});
-
-  /// Total verified companies, for directory counts.
-  Future<int> countVerified();
 
   /// A company's portfolio, newest first.
   Future<List<CompanyProject>> getProjects(String companyId);

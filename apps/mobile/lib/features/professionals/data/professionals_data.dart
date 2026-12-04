@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
 import '../../../core/media/app_image.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/utils/paginated.dart';
 import '../domain/professional.dart';
 
@@ -13,8 +16,6 @@ abstract interface class ProfessionalsDataSource {
     PageRequest request, {
     ProfessionalsQuery query,
   });
-  Future<Professional> setConnected(String id, {required bool connected});
-  Future<int> countVerified();
 }
 
 class ProfessionalsRepositoryImpl implements ProfessionalsRepository {
@@ -27,13 +28,6 @@ class ProfessionalsRepositoryImpl implements ProfessionalsRepository {
     PageRequest request, {
     ProfessionalsQuery query = (filter: null, query: ''),
   }) => _source.getProfessionals(request, query: query);
-
-  @override
-  Future<Professional> setConnected(String id, {required bool connected}) =>
-      _source.setConnected(id, connected: connected);
-
-  @override
-  Future<int> countVerified() => _source.countVerified();
 }
 
 class ProfessionalsMockDataSource implements ProfessionalsDataSource {
@@ -41,8 +35,6 @@ class ProfessionalsMockDataSource implements ProfessionalsDataSource {
 
   final String Function() language;
   final Duration latency;
-
-  final Set<String> _connected = {};
 
   Professional _build(_Mock m) {
     final lang = language();
@@ -58,7 +50,6 @@ class ProfessionalsMockDataSource implements ProfessionalsDataSource {
       availability: m.availability,
       avatar: m.photo == null ? null : AppImage.asset(m.photo!),
       verified: !_meta(m.id).student,
-      connected: _connected.contains(m.id),
       field: _meta(m.id).field,
       student: _meta(m.id).student,
       highlighted: _meta(m.id).highlighted,
@@ -95,32 +86,59 @@ class ProfessionalsMockDataSource implements ProfessionalsDataSource {
     ]..sort((a, b) => (b.highlighted ? 1 : 0) - (a.highlighted ? 1 : 0));
     return Paginated.slice(all, request);
   }
-
-  @override
-  Future<Professional> setConnected(
-    String id, {
-    required bool connected,
-  }) async {
-    await Future<void>.delayed(latency);
-    final match = _mock.where((m) => m.id == id);
-    if (match.isEmpty) {
-      throw const ApiException(type: ApiErrorType.notFound, statusCode: 404);
-    }
-    connected ? _connected.add(id) : _connected.remove(id);
-    return _build(match.first);
-  }
-
-  @override
-  Future<int> countVerified() async => 4200;
 }
 
-/// TODO(api): select a `ProfessionalsRemoteDataSource` when
-/// `AppConfig.useMockData` is false.
+/// The professionals directory over the app API (`GET /professionals`).
+class ProfessionalsRemoteDataSource implements ProfessionalsDataSource {
+  const ProfessionalsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<Paginated<Professional>> getProfessionals(
+    PageRequest request, {
+    ProfessionalsQuery query = (filter: null, query: ''),
+  }) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.professionals,
+      queryParameters: ApiEnvelope.pageQuery(request, {
+        'filter': query.filter?.wireValue,
+        'q': query.query.trim(),
+      }),
+    ),
+    professionalFromJson,
+  );
+}
+
+/// `Professional` (contracts/app/openapi.yaml). `connected` is ignored: it is
+/// always false, connections are not offered.
+Professional professionalFromJson(Map<String, dynamic> json) => Professional(
+  id: json['id']?.toString() ?? '',
+  name: (json['name'] ?? '') as String,
+  role: (json['role'] ?? '') as String,
+  company: (json['company'] ?? '') as String,
+  city: (json['city'] ?? '') as String,
+  yearsExperience: (json['years_experience'] as num?)?.toInt() ?? 0,
+  skills: [
+    for (final s in (json['skills'] as List?) ?? const [])
+      if (s is String) s,
+  ],
+  matchScore: (json['match_score'] as num?)?.toInt(),
+  availability: Availability.fromWire(json['availability'] as String?),
+  avatar: AppImage.fromUrl(json['avatar_url'] as String?),
+  verified: json['verified'] == true,
+  field: ProfessionalField.fromWire(json['field'] as String?),
+  student: json['student'] == true,
+  highlighted: json['highlighted'] == true,
+);
+
 final professionalsDataSourceProvider = Provider<ProfessionalsDataSource>(
-  (ref) => ProfessionalsMockDataSource(
-    language: () => ref.read(contentLanguageProvider),
-    latency: ref.watch(mockLatencyProvider),
-  ),
+  (ref) => AppConfig.useMockData
+      ? ProfessionalsMockDataSource(
+          language: () => ref.read(contentLanguageProvider),
+          latency: ref.watch(mockLatencyProvider),
+        )
+      : ProfessionalsRemoteDataSource(ref.watch(apiClientProvider)),
 );
 
 final professionalsRepositoryProvider = Provider<ProfessionalsRepository>(

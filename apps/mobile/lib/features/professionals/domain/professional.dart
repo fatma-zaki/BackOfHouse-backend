@@ -3,13 +3,45 @@ import 'package:flutter/foundation.dart';
 import '../../../core/media/app_image.dart';
 import '../../../core/utils/paginated.dart';
 
-enum Availability { available, inProduction, fullyBooked }
+enum Availability {
+  available('AVAILABLE'),
+  inProduction('IN_PRODUCTION'),
+  fullyBooked('FULLY_BOOKED');
+
+  const Availability(this.wireValue);
+
+  final String wireValue;
+
+  static Availability fromWire(String? value) =>
+      values.firstWhere((a) => a.wireValue == value, orElse: () => available);
+}
 
 /// The broad field a professional works in, for directory filters.
-enum ProfessionalField { production, design, technical, other }
+enum ProfessionalField {
+  production('PRODUCTION'),
+  design('DESIGN'),
+  technical('TECHNICAL'),
+  other('OTHER');
+
+  const ProfessionalField(this.wireValue);
+
+  final String wireValue;
+
+  static ProfessionalField fromWire(String? value) =>
+      values.firstWhere((f) => f.wireValue == value, orElse: () => other);
+}
 
 /// Directory filter chips: a field, or students.
-enum ProfessionalFilter { producers, designers, technical, students }
+enum ProfessionalFilter {
+  producers('PRODUCERS'),
+  designers('DESIGNERS'),
+  technical('TECHNICAL'),
+  students('STUDENTS');
+
+  const ProfessionalFilter(this.wireValue);
+
+  final String wireValue;
+}
 
 typedef ProfessionalsQuery = ({ProfessionalFilter? filter, String query});
 
@@ -23,11 +55,10 @@ class Professional {
     required this.city,
     required this.yearsExperience,
     required this.skills,
-    required this.matchScore,
     required this.availability,
+    this.matchScore,
     this.avatar,
     this.verified = false,
-    this.connected = false,
     this.field = ProfessionalField.other,
     this.student = false,
     this.highlighted = false,
@@ -41,14 +72,12 @@ class Professional {
   final int yearsExperience;
   final List<String> skills;
 
-  /// Fit with the signed-in member's credentials, 0–100.
-  final int matchScore;
+  /// Fit with the signed-in member's credentials, 0–100, computed by the
+  /// backend; `null` when it has none. The app never calculates it.
+  final int? matchScore;
   final Availability availability;
   final AppImage? avatar;
   final bool verified;
-
-  /// Connection request sent or accepted.
-  final bool connected;
 
   final ProfessionalField field;
 
@@ -58,24 +87,6 @@ class Professional {
   /// A Profile Highlight bought with points is active. A rewards benefit:
   /// never verification, never paid placement.
   final bool highlighted;
-
-  Professional copyWith({bool? connected}) => Professional(
-    id: id,
-    name: name,
-    role: role,
-    company: company,
-    city: city,
-    yearsExperience: yearsExperience,
-    skills: skills,
-    matchScore: matchScore,
-    availability: availability,
-    avatar: avatar,
-    verified: verified,
-    connected: connected ?? this.connected,
-    field: field,
-    student: student,
-    highlighted: highlighted,
-  );
 }
 
 abstract interface class ProfessionalsRepository {
@@ -84,8 +95,7 @@ abstract interface class ProfessionalsRepository {
     PageRequest request, {
     ProfessionalsQuery query = (filter: null, query: ''),
   });
-
-  Future<Professional> setConnected(String id, {required bool connected});
-
-  Future<int> countVerified();
 }
+
+// Connections are not offered (decided 2026-11-10): the v1 connection
+// routes are deprecated and change nothing, so the app has no Connect.

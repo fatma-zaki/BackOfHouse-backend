@@ -1400,12 +1400,6 @@ abstract class AppLocalizations {
   /// **'View details'**
   String get actionViewDetails;
 
-  /// No description provided for @actionConnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect'**
-  String get actionConnect;
-
   /// No description provided for @actionRequested.
   ///
   /// In en, this message translates to:
@@ -4963,12 +4957,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No professionals match your search'**
   String get professionalsEmpty;
-
-  /// No description provided for @actionConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get actionConnected;
 
   /// No description provided for @editProfileIAm.
   ///

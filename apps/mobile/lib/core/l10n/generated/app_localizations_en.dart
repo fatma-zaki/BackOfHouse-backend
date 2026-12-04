@@ -786,9 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionViewDetails => 'View details';
 
   @override
-  String get actionConnect => 'Connect';
-
-  @override
   String get actionRequested => 'Requested';
 
   @override
@@ -2953,9 +2950,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalsEmpty => 'No professionals match your search';
-
-  @override
-  String get actionConnected => 'Connected';
 
   @override
   String get editProfileIAm => 'I’m a';

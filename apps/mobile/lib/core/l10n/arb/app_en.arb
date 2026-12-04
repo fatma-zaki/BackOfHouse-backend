@@ -342,7 +342,6 @@
   "actionFollow": "Follow",
   "actionFollowing": "Following",
   "actionViewDetails": "View details",
-  "actionConnect": "Connect",
   "actionRequested": "Requested",
   "yearsExperience": "{count, plural, =1{1 yr exp} other{{count} yrs exp}}",
   "@yearsExperience": {
@@ -1573,7 +1572,6 @@
   "professionalsFilterStudents": "Students",
   "professionalsHighlighted": "Highlighted",
   "professionalsEmpty": "No professionals match your search",
-  "actionConnected": "Connected",
   "editProfileIAm": "I’m a",
   "editProfileHeadline": "Headline",
   "editProfileAbout": "About",

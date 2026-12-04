@@ -803,9 +803,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionViewDetails => 'عرض التفاصيل';
 
   @override
-  String get actionConnect => 'تواصل';
-
-  @override
   String get actionRequested => 'تم الإرسال';
 
   @override
@@ -2987,9 +2984,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get professionalsEmpty => 'لا يوجد محترفون يطابقون بحثك';
-
-  @override
-  String get actionConnected => 'متصل';
 
   @override
   String get editProfileIAm => 'أنا';

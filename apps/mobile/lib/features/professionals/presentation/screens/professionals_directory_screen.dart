@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/l10n/l10n_messages.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/professional.dart';
 import '../controllers/professionals_providers.dart';
@@ -24,19 +23,6 @@ class _ProfessionalsDirectoryScreenState
     extends ConsumerState<ProfessionalsDirectoryScreen> {
   ProfessionalFilter? _filter;
   String _query = '';
-
-  Future<void> _connect(ProfessionalsQuery key, Professional person) async {
-    try {
-      await ref
-          .read(professionalsDirectoryProvider(key).notifier)
-          .toggleConnect(person);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.error(error))));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,10 +71,8 @@ class _ProfessionalsDirectoryScreenState
                     .loadMore(),
                 onRetry: () =>
                     ref.invalidate(professionalsDirectoryProvider(key)),
-                itemBuilder: (context, person, i) => ProfessionalDirectoryCard(
-                  professional: person,
-                  onConnect: () => _connect(key, person),
-                ),
+                itemBuilder: (context, person, i) =>
+                    ProfessionalDirectoryCard(professional: person),
               ),
             ),
             const BOHSliverBottomSpacer(),
@@ -100,16 +84,12 @@ class _ProfessionalsDirectoryScreenState
 }
 
 /// A person in the directory: avatar (with the verified check), name and
-/// the Highlighted tag, role and city, Connect, and skills.
+/// the Highlighted tag, role and city, and skills. No Connect: connections
+/// are not offered.
 class ProfessionalDirectoryCard extends StatelessWidget {
-  const ProfessionalDirectoryCard({
-    super.key,
-    required this.professional,
-    required this.onConnect,
-  });
+  const ProfessionalDirectoryCard({super.key, required this.professional});
 
   final Professional professional;
-  final VoidCallback onConnect;
 
   @override
   Widget build(BuildContext context) {
@@ -159,17 +139,6 @@ class ProfessionalDirectoryCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              BOHButton(
-                label: p.connected ? l10n.actionConnected : l10n.actionConnect,
-                variant: p.connected
-                    ? BOHButtonVariant.primary
-                    : BOHButtonVariant.secondary,
-                size: BOHButtonSize.compact,
-                trailingIcon: null,
-                expand: false,
-                onPressed: onConnect,
               ),
             ],
           ),
