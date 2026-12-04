@@ -1,8 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
+import '../../../core/utils/paginated.dart';
 import '../../applications/domain/application.dart';
+import '../../auth/presentation/controllers/auth_controller.dart';
 import '../domain/app_notification.dart';
 
 abstract interface class NotificationsDataSource {
@@ -130,11 +136,97 @@ class NotificationsMockDataSource implements NotificationsDataSource {
       _read.addAll([..._recorded.map((n) => n.id), ..._mock.map((m) => m.id)]);
 }
 
-/// TODO(api): select a `NotificationsRemoteDataSource` (and push delivery)
-/// when `AppConfig.useMockData` is false.
-final notificationsDataSourceProvider = Provider<NotificationsDataSource>(
-  (ref) => ref.watch(notificationsMockProvider),
-);
+/// The inbox over the app API (`/me/notifications`). In-app only: the
+/// contract has no push delivery yet.
+class NotificationsRemoteDataSource implements NotificationsDataSource {
+  const NotificationsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  /// The inbox shows the newest [maxPages] × 50 notifications.
+  static const maxPages = 4;
+
+  @override
+  Future<List<AppNotification>> getNotifications() async {
+    final all = <AppNotification>[];
+    var request = const PageRequest(pageSize: 50);
+    for (var i = 0; i < maxPages; i++) {
+      final page = ApiEnvelope.page(
+        await _api.get<dynamic>(
+          ApiEndpoints.myNotifications,
+          queryParameters: ApiEnvelope.pageQuery(request),
+        ),
+        notificationFromJson,
+      );
+      all.addAll(page.items);
+      if (!page.hasMore) break;
+      request = request.next;
+    }
+    return all;
+  }
+
+  @override
+  Future<void> markRead(String id) =>
+      _api.post<dynamic>(ApiEndpoints.myNotificationRead(id));
+
+  @override
+  Future<void> markAllRead() =>
+      _api.post<dynamic>(ApiEndpoints.myNotificationsReadAll);
+}
+
+/// `Notification` (contracts/app/openapi.yaml). For application updates the
+/// app words the message itself from `application_update`.
+AppNotification notificationFromJson(Map<String, dynamic> json) {
+  final update = json['application_update'];
+  return AppNotification(
+    id: json['id']?.toString() ?? '',
+    category: _byWire(
+      NotificationCategory.values,
+      json['category'],
+      NotificationCategory.news,
+    ),
+    title: (json['title'] ?? '') as String,
+    body: (json['body'] ?? '') as String,
+    createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+    targetType: _byWire(
+      NotificationTargetType.values,
+      json['target_type'],
+      NotificationTargetType.profile,
+    ),
+    targetId: json['target_id']?.toString(),
+    source: (json['source'] ?? '') as String,
+    pointsDelta: (json['points_delta'] as num?)?.toInt(),
+    read: json['read'] == true,
+    applicationUpdate: update is Map<String, dynamic>
+        ? ApplicationStatusUpdate(
+            applicationId: update['application_id']?.toString() ?? '',
+            opportunityTitle: (update['opportunity_title'] ?? '') as String,
+            status: ApplicationStatus.values.firstWhere(
+              (s) => s.wireValue == update['status'],
+              orElse: () => ApplicationStatus.submitted,
+            ),
+          )
+        : null,
+  );
+}
+
+/// The enum's name in `UPPER_SNAKE_CASE` is its wire value
+/// (`opportunities` ⇄ `OPPORTUNITIES`).
+T _byWire<T extends Enum>(List<T> values, Object? wire, T fallback) {
+  for (final v in values) {
+    if (v.name.toUpperCase() == wire) return v;
+  }
+  return fallback;
+}
+
+final notificationsDataSourceProvider = Provider<NotificationsDataSource>((
+  ref,
+) {
+  if (AppConfig.useMockData) return ref.watch(notificationsMockProvider);
+  // Per account: another member signing in never sees this inbox.
+  ref.watch(authControllerProvider.select((s) => s.value?.id));
+  return NotificationsRemoteDataSource(ref.watch(apiClientProvider));
+});
 
 /// The in-memory inbox. Other mock sources raise status notifications
 /// through it, as the backend would.

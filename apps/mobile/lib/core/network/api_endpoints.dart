@@ -26,6 +26,12 @@ abstract final class ApiEndpoints {
   static const String myProjects = '/me/projects';
   static String myProject(String id) => '/me/projects/$id';
   static const String mySkills = '/me/skills';
+  static const String myVerification = '/me/verification';
+  static const String myVerificationDocuments = '/me/verification/documents';
+  static const String myVerificationSubmit = '/me/verification/submit';
+  static const String myNotifications = '/me/notifications';
+  static String myNotificationRead(String id) => '/me/notifications/$id/read';
+  static const String myNotificationsReadAll = '/me/notifications/read-all';
 
   // Content
   static const String news = '/news';

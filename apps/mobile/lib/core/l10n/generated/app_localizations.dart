@@ -596,6 +596,12 @@ abstract class AppLocalizations {
   /// **'This can\'t be done right now. Refresh and try again.'**
   String get errorConflict;
 
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.'**
+  String get errorFileTooLarge;
+
   /// No description provided for @navProfile.
   ///
   /// In en, this message translates to:

@@ -121,6 +121,7 @@
   "errorEmailTaken": "This email already has an account. Log in instead.",
   "errorPhoneTaken": "This phone number already has an account. Log in instead.",
   "errorConflict": "This can't be done right now. Refresh and try again.",
+  "errorFileTooLarge": "That file is too large. Upload a PDF, JPG or PNG up to 10 MB.",
   "navProfile": "Profile",
   "themeLabel": "Appearance",
   "themeLight": "Light",
