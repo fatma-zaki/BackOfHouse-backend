@@ -10,10 +10,14 @@ document disagree, the business rules win. Tell the app team so this file
 gets fixed.
 
 **Status.** The source of truth is now the backend's
-[`contracts/app/openapi.yaml`](../../../../contracts/app/openapi.yaml). Auth is wired to
-it (register, login, phone code, refresh, logout, `/me`); every other feature still runs
-on in-memory mocks. Each mock already enforces the rules
-below, so it shows the expected behaviour: see `lib/features/*/data/`.
+[`contracts/app/openapi.yaml`](../../../../contracts/app/openapi.yaml). With
+`USE_MOCK_DATA=false` these features call it: auth and `/me`, meta (taxonomy,
+app version), profile (experience, projects, skills), the company and
+professional directories, the company workspace and portfolio, verification,
+notifications, opportunities, applications, company listings and applicants.
+Supplier requests, events, points, news and rewards still run on in-memory
+mocks. Each mock enforces the rules below, so it shows the expected behaviour:
+see `lib/features/*/data/`.
 
 ---
 

@@ -32,6 +32,9 @@ abstract final class ApiEndpoints {
   static const String myNotifications = '/me/notifications';
   static String myNotificationRead(String id) => '/me/notifications/$id/read';
   static const String myNotificationsReadAll = '/me/notifications/read-all';
+  static const String myApplications = '/me/applications';
+  static String myApplicationWithdraw(String id) =>
+      '/me/applications/$id/withdraw';
 
   // Content
   static const String news = '/news';
@@ -41,6 +44,10 @@ abstract final class ApiEndpoints {
   static String company(String id) => '/companies/$id';
   static String companyFollow(String id) => '/companies/$id/follow';
   static String companyProjects(String id) => '/companies/$id/projects';
+  static String companyOpportunities(String id) =>
+      '/companies/$id/opportunities';
+  static const String opportunities = '/opportunities';
+  static String opportunity(String id) => '/opportunities/$id';
   static const String professionals = '/professionals';
   static const String discoverCounts = '/discover/counts';
 
@@ -49,6 +56,23 @@ abstract final class ApiEndpoints {
   static const String myCompanyStats = '/company/stats';
   static const String myCompanyProjects = '/company/projects';
   static String myCompanyProject(String id) => '/company/projects/$id';
+  static const String myOpportunities = '/company/opportunities';
+  static String myOpportunity(String id) => '/company/opportunities/$id';
+  static String myOpportunitySubmit(String id) =>
+      '/company/opportunities/$id/submit';
+  static String myOpportunityReturnToDraft(String id) =>
+      '/company/opportunities/$id/return-to-draft';
+  static String myOpportunityClose(String id) =>
+      '/company/opportunities/$id/close';
+  static String myOpportunityRevision(String id) =>
+      '/company/opportunities/$id/revision';
+  static String myOpportunityRevisionSubmit(String id) =>
+      '/company/opportunities/$id/revision/submit';
+  static String myOpportunityApplicants(String id) =>
+      '/company/opportunities/$id/applicants';
+  static const String recentApplicants = '/company/applicants/recent';
+  static String applicant(String id) => '/company/applicants/$id';
+  static String applicantStatus(String id) => '/company/applicants/$id/status';
   static const String courses = '/courses';
   static const String events = '/events';
 }

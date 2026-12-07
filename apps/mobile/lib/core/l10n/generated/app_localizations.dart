@@ -602,6 +602,18 @@ abstract class AppLocalizations {
   /// **'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.'**
   String get errorFileTooLarge;
 
+  /// No description provided for @errorNotEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t apply to this opportunity.'**
+  String get errorNotEligible;
+
+  /// No description provided for @errorCompanyNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Only verified companies can publish jobs. Verify your company, or post another type of opportunity.'**
+  String get errorCompanyNotVerified;
+
   /// No description provided for @navProfile.
   ///
   /// In en, this message translates to:

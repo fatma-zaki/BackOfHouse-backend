@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/paginated.dart';
 import '../../auth/domain/account_type.dart';
@@ -9,6 +13,7 @@ import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../companies/domain/company.dart';
 import '../../companies/domain/company_type.dart';
 import '../domain/opportunity.dart';
+import 'opportunity_json.dart';
 
 abstract interface class OpportunitiesDataSource {
   Future<Paginated<Opportunity>> getOpportunities(
@@ -143,18 +148,69 @@ class OpportunitiesMockDataSource implements OpportunitiesDataSource {
       audience() == OpportunityAudience.individual ? 95 : 12;
 }
 
-/// TODO(api): select an `OpportunitiesRemoteDataSource` when
-/// `AppConfig.useMockData` is false.
-final opportunitiesDataSourceProvider = Provider<OpportunitiesDataSource>(
-  (ref) => OpportunitiesMockDataSource(
+/// Published listings over the app API. The backend scopes every result to
+/// the account in the access token: individuals never receive supplier
+/// requests, whatever the query asks for.
+class OpportunitiesRemoteDataSource implements OpportunitiesDataSource {
+  const OpportunitiesRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<Paginated<Opportunity>> getOpportunities(
+    OpportunitiesQuery query,
+    PageRequest request,
+  ) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.opportunities,
+      queryParameters: ApiEnvelope.pageQuery(request, {
+        'type': query.type?.wireValue,
+        'q': query.query.trim(),
+      }),
+    ),
+    OpportunityJson.opportunity,
+  );
+
+  @override
+  Future<Opportunity> getOpportunity(String id) async =>
+      OpportunityJson.opportunity(
+        ApiEnvelope.data(await _api.get<dynamic>(ApiEndpoints.opportunity(id))),
+      );
+
+  @override
+  Future<List<Opportunity>> getByCompany(String companyId) async =>
+      ApiEnvelope.list(
+        await _api.get<dynamic>(ApiEndpoints.companyOpportunities(companyId)),
+        OpportunityJson.opportunity,
+      );
+
+  /// The open count is part of the Discover counts.
+  @override
+  Future<int> countActive() async {
+    final json = ApiEnvelope.data(
+      await _api.get<dynamic>(ApiEndpoints.discoverCounts),
+    );
+    return (json['opportunities'] as num?)?.toInt() ?? 0;
+  }
+}
+
+final opportunitiesDataSourceProvider = Provider<OpportunitiesDataSource>((
+  ref,
+) {
+  if (!AppConfig.useMockData) {
+    // Results depend on the account; rebuilt when another one signs in.
+    ref.watch(authControllerProvider.select((s) => s.value?.id));
+    return OpportunitiesRemoteDataSource(ref.watch(apiClientProvider));
+  }
+  return OpportunitiesMockDataSource(
     language: () => ref.read(contentLanguageProvider),
     latency: ref.watch(mockLatencyProvider),
     audience: () => OpportunityAudience.of(
       ref.read(authControllerProvider).value?.accountType ??
           AccountType.individual,
     ),
-  ),
-);
+  );
+});
 
 final opportunitiesRepositoryProvider = Provider<OpportunitiesRepository>(
   (ref) =>

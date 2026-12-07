@@ -52,6 +52,9 @@ extension L10nMessages on AppLocalizations {
       ApiErrorType.conflict => errorConflict,
       ApiErrorType.fileTooLarge => errorFileTooLarge,
       ApiErrorType.insufficientPoints => errorInsufficientPoints,
+      ApiErrorType.alreadyApplied => applyAlreadyApplied,
+      ApiErrorType.notEligible => errorNotEligible,
+      ApiErrorType.companyNotVerified => errorCompanyNotVerified,
       ApiErrorType.unknown => errorUnknown,
     };
   }

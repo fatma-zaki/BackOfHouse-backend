@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/data/mock_support.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../auth/domain/account_type.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
@@ -10,6 +14,7 @@ import '../../opportunities/domain/opportunity.dart';
 import '../../profile/data/profile_data.dart';
 import '../../profile/domain/profile.dart';
 import '../domain/application.dart';
+import 'application_json.dart';
 
 abstract interface class ApplicationsDataSource {
   Future<List<Application>> getMyApplications();
@@ -209,9 +214,48 @@ class ApplicationsMockDataSource implements ApplicationsDataSource {
   }
 }
 
-/// TODO(api): select an `ApplicationsRemoteDataSource` when
-/// `AppConfig.useMockData` is false.
+/// The signed-in individual's applications over the app API. The server
+/// checks eligibility and history, captures the snapshots and raises the
+/// notifications.
+class ApplicationsRemoteDataSource implements ApplicationsDataSource {
+  const ApplicationsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<List<Application>> getMyApplications() async => ApiEnvelope.list(
+    await _api.get<dynamic>(ApiEndpoints.myApplications),
+    ApplicationJson.application,
+  );
+
+  @override
+  Future<Application> submit(ApplicationDraft draft) async =>
+      ApplicationJson.application(
+        ApiEnvelope.data(
+          await _api.post<dynamic>(
+            ApiEndpoints.myApplications,
+            data: ApplicationJson.create(draft),
+          ),
+        ),
+      );
+
+  @override
+  Future<Application> withdraw(String applicationId) async =>
+      ApplicationJson.application(
+        ApiEnvelope.data(
+          await _api.post<dynamic>(
+            ApiEndpoints.myApplicationWithdraw(applicationId),
+          ),
+        ),
+      );
+}
+
 final applicationsDataSourceProvider = Provider<ApplicationsDataSource>((ref) {
+  if (!AppConfig.useMockData) {
+    // Rebuilt when another account signs in, so nothing cached carries over.
+    ref.watch(authControllerProvider.select((s) => s.value?.id));
+    return ApplicationsRemoteDataSource(ref.watch(apiClientProvider));
+  }
   final notifications = ref.watch(notificationsMockProvider);
   return ApplicationsMockDataSource(
     latency: ref.watch(mockLatencyProvider),

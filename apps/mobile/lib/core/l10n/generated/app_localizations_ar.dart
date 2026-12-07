@@ -305,6 +305,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'الملف كبير جدًا. ارفع ملف PDF أو JPG أو PNG بحجم 10 ميجابايت كحد أقصى.';
 
   @override
+  String get errorNotEligible => 'لا يمكنك التقديم على هذه الفرصة.';
+
+  @override
+  String get errorCompanyNotVerified =>
+      'نشر الوظائف متاح للشركات الموثقة فقط. وثّق شركتك أو انشر نوعًا آخر من الفرص.';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override
