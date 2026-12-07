@@ -14,8 +14,8 @@ gets fixed.
 `USE_MOCK_DATA=false` these features call it: auth and `/me`, meta (taxonomy,
 app version), profile (experience, projects, skills), the company and
 professional directories, the company workspace and portfolio, verification,
-notifications, opportunities, applications, company listings and applicants.
-Supplier requests, events, points, news and rewards still run on in-memory
+notifications, opportunities, applications, company listings, applicants and
+supplier requests. Events, points, news and rewards still run on in-memory
 mocks. Each mock enforces the rules below, so it shows the expected behaviour:
 see `lib/features/*/data/`.
 

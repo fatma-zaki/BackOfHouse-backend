@@ -73,6 +73,18 @@ abstract final class ApiEndpoints {
   static const String recentApplicants = '/company/applicants/recent';
   static String applicant(String id) => '/company/applicants/$id';
   static String applicantStatus(String id) => '/company/applicants/$id/status';
+
+  // Suppliers (B2B)
+  static const String invitedSupplierRequests =
+      '/company/supplier-requests/invited';
+  static String supplierRequest(String id) => '/company/supplier-requests/$id';
+  static String supplierRequestResponses(String id) =>
+      '/company/supplier-requests/$id/responses';
+  static const String supplierResponses = '/company/supplier-responses';
+  static String supplierResponse(String id) =>
+      '/company/supplier-responses/$id';
+  static String supplierResponseStatus(String id) =>
+      '/company/supplier-responses/$id/status';
   static const String courses = '/courses';
   static const String events = '/events';
 }
