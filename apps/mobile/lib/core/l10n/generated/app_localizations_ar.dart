@@ -301,6 +301,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تنفيذ هذا الإجراء الآن. حدّث الصفحة وحاول مجددًا.';
 
   @override
+  String get errorFileTooLarge =>
+      'الملف كبير جدًا. ارفع ملف PDF أو JPG أو PNG بحجم 10 ميجابايت كحد أقصى.';
+
+  @override
   String get navProfile => 'حسابي';
 
   @override

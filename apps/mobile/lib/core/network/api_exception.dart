@@ -27,6 +27,9 @@ enum ApiErrorType {
 
   /// The action conflicts with the resource's current state (409).
   conflict,
+
+  /// An upload is over the size limit (413).
+  fileTooLarge,
   insufficientPoints,
   unknown,
 }
@@ -92,6 +95,7 @@ class ApiException implements Exception {
     'INSUFFICIENT_POINTS' => ApiErrorType.insufficientPoints,
     'VALIDATION_FAILED' => ApiErrorType.validation,
     'RATE_LIMITED' => ApiErrorType.tooManyRequests,
+    'FILE_TOO_LARGE' || 'PAYLOAD_TOO_LARGE' => ApiErrorType.fileTooLarge,
     'UNAUTHENTICATED' => ApiErrorType.unauthorized,
     _ => null,
   };
@@ -102,6 +106,7 @@ class ApiException implements Exception {
     403 => ApiErrorType.forbidden,
     404 => ApiErrorType.notFound,
     409 => ApiErrorType.conflict,
+    413 => ApiErrorType.fileTooLarge,
     422 => ApiErrorType.validation,
     429 => ApiErrorType.tooManyRequests,
     >= 500 => ApiErrorType.server,

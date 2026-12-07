@@ -2,19 +2,37 @@ import 'package:flutter/foundation.dart';
 
 /// Documents an individual submits for verification (approved 2026-09-28).
 enum VerificationDocument {
-  /// National ID or Iqama.
-  identity,
+  /// National ID or Iqama (student ID for students).
+  identity('IDENTITY'),
 
   /// A certificate, contract or reference letter.
-  experience,
+  experience('EXPERIENCE');
+
+  const VerificationDocument(this.wireValue);
+
+  final String wireValue;
+
+  static VerificationDocument? fromWire(String? value) {
+    for (final d in values) {
+      if (d.wireValue == value) return d;
+    }
+    return null;
+  }
 }
 
 enum VerificationRequestStatus {
   /// Collecting documents.
-  draft,
+  draft('DRAFT'),
 
   /// Submitted; Back Of House is reviewing.
-  inReview,
+  inReview('IN_REVIEW');
+
+  const VerificationRequestStatus(this.wireValue);
+
+  final String wireValue;
+
+  static VerificationRequestStatus fromWire(String? value) =>
+      value == inReview.wireValue ? inReview : draft;
 }
 
 /// An individual's request to be verified. Submitting only asks for a

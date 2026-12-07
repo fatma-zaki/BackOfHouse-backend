@@ -50,6 +50,7 @@ extension L10nMessages on AppLocalizations {
       ApiErrorType.emailTaken => errorEmailTaken,
       ApiErrorType.phoneTaken => errorPhoneTaken,
       ApiErrorType.conflict => errorConflict,
+      ApiErrorType.fileTooLarge => errorFileTooLarge,
       ApiErrorType.insufficientPoints => errorInsufficientPoints,
       ApiErrorType.unknown => errorUnknown,
     };

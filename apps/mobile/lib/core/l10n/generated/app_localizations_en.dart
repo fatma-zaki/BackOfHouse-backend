@@ -299,6 +299,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This can\'t be done right now. Refresh and try again.';
 
   @override
+  String get errorFileTooLarge =>
+      'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.';
+
+  @override
   String get navProfile => 'Profile';
 
   @override
