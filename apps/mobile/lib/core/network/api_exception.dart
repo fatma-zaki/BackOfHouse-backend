@@ -31,6 +31,15 @@ enum ApiErrorType {
   /// An upload is over the size limit (413).
   fileTooLarge,
   insufficientPoints,
+
+  /// Apply: an earlier application to the listing blocks a new one.
+  alreadyApplied,
+
+  /// Apply: the listing is not open to this applicant.
+  notEligible,
+
+  /// Company: jobs are submitted for review by verified companies only.
+  companyNotVerified,
   unknown,
 }
 
@@ -97,6 +106,9 @@ class ApiException implements Exception {
     'RATE_LIMITED' => ApiErrorType.tooManyRequests,
     'FILE_TOO_LARGE' || 'PAYLOAD_TOO_LARGE' => ApiErrorType.fileTooLarge,
     'UNAUTHENTICATED' => ApiErrorType.unauthorized,
+    'ALREADY_APPLIED' => ApiErrorType.alreadyApplied,
+    'NOT_ELIGIBLE' => ApiErrorType.notEligible,
+    'COMPANY_NOT_VERIFIED' => ApiErrorType.companyNotVerified,
     _ => null,
   };
 

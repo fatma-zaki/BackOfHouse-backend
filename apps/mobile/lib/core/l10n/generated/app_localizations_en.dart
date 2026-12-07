@@ -303,6 +303,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.';
 
   @override
+  String get errorNotEligible => 'You can\'t apply to this opportunity.';
+
+  @override
+  String get errorCompanyNotVerified =>
+      'Only verified companies can publish jobs. Verify your company, or post another type of opportunity.';
+
+  @override
   String get navProfile => 'Profile';
 
   @override
