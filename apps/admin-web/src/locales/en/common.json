@@ -100,20 +100,8 @@
     "markAllAsRead": "Mark all as read",
     "userMenu": "Account menu",
     "signOut": "Sign out",
-    "notices": {
-      "listingReview": "Saudi Events Group submitted “Stage Manager” for review",
-      "listingReported": "Listing “Quick cash promoters” reported as spam",
-      "pointsMissing": "Points missing for Riyadh Tech Summit",
-      "verificationRequests": "Verification requests",
-      "monthlyOverview": "Monthly overview · August",
-      "times": {
-        "twelveMinutes": "12m",
-        "sixHours": "6h",
-        "threeHours": "3h",
-        "oneDay": "1d",
-        "twoDays": "2d"
-      }
-    }
+    "notificationsLoading": "Loading notifications…",
+    "notificationsError": "Couldn't load notifications."
   },
   "overview": {
     "description": "Here's what's happening across Back of House this month.",
@@ -1247,7 +1235,7 @@
   },
   "rewards": {
     "title": "Rewards & points",
-    "description": "The points ledger, how members earn points, and manual adjustments.",
+    "description": "The points ledger, the rewards catalog, redemptions and manual adjustments.",
     "tabs": {
       "label": "Rewards sections",
       "ledger": "Points ledger",
@@ -1263,13 +1251,17 @@
       "errorTitle": "Couldn't load rewards",
       "errorDescription": "Something went wrong while loading rewards. Please try again.",
       "emptyCatalog": "No rewards in the catalog yet.",
-      "comingSoon": "The rewards catalog and redemptions aren’t connected yet. They arrive with the next backend phase."
+      "noAccess": "You don't have access to the rewards catalog."
     },
     "kpis": {
       "sectionLabel": "Points summary",
       "entries": "Ledger entries",
       "eventAttendance": "Event attendance awards",
-      "adjustments": "Manual adjustments"
+      "adjustments": "Manual adjustments",
+      "available_rewards": "Available rewards",
+      "redemptions": "Redemptions",
+      "pending_fulfilment": "Waiting to be fulfilled",
+      "points_spent": "Points spent"
     },
     "earnRules": {
       "title": "How members earn points",
@@ -1308,6 +1300,88 @@
       "by": "by {{name}}",
       "typeFilter": "Activity type",
       "allTypes": "All activity"
+    },
+    "catalog": {
+      "add": "Add reward",
+      "columns": {
+        "reward": "Reward",
+        "kind": "Type",
+        "cost": "Cost (pts)",
+        "stock": "Stock",
+        "live": "Live"
+      },
+      "categories": {
+        "LEARN": "Learn",
+        "ATTEND": "Attend",
+        "CAREER": "Career",
+        "COMMUNITY": "Community"
+      },
+      "kinds": {
+        "COURSE": "Course",
+        "TICKET": "Ticket",
+        "HIGHLIGHT": "Profile highlight",
+        "REPORT": "Report",
+        "COMMUNITY": "Community"
+      },
+      "level": "Level {{level}}+",
+      "unlimited": "Unlimited",
+      "redeemed": "{{value}} redeemed",
+      "liveToggle": "Live: {{title}}",
+      "editReward": "Edit {{title}}",
+      "switchedOn": "Reward is live",
+      "switchedOff": "Reward switched off (members see “Coming soon”)",
+      "saveFailed": "Couldn't save the reward."
+    },
+    "form": {
+      "newTitle": "Add a reward",
+      "editTitle": "Edit reward",
+      "description": "Members spend points on it in the app. An English title is required.",
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "descriptionEn": "Description (English)",
+      "descriptionAr": "Description (Arabic)",
+      "category": "Category",
+      "kind": "Type",
+      "cost": "Cost in points",
+      "stock": "Stock",
+      "requiredLevel": "Required level",
+      "anyLevel": "Any level",
+      "partner": "Partner",
+      "highlightDays": "Highlight days",
+      "imageUrl": "Image URL",
+      "benefits": "Benefits",
+      "steps": "How to use it",
+      "onePerLine": "One per line",
+      "note": "Note",
+      "live": "Live",
+      "liveHint": "Off shows the reward to members as “Coming soon”.",
+      "saving": "Saving…",
+      "saved": "Reward saved",
+      "created": "Reward added"
+    },
+    "redemptions": {
+      "empty": "No redemptions here.",
+      "columns": {
+        "date": "Date",
+        "member": "Member",
+        "reward": "Reward",
+        "points": "Points",
+        "status": "Status"
+      },
+      "statuses": {
+        "PENDING_FULFILMENT": "Waiting",
+        "FULFILLED": "Fulfilled",
+        "CANCELLED": "Cancelled"
+      },
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "verified": "Verified member",
+      "fulfil": "Mark fulfilled",
+      "confirmTitle": "Mark this redemption fulfilled?",
+      "confirmDescription": "Confirm that {{member}} received “{{reward}}”. This is logged and can't be undone.",
+      "fulfilled": "Redemption marked fulfilled",
+      "notPending": "This redemption is no longer waiting. The list was refreshed.",
+      "fulfilFailed": "Couldn't mark the redemption fulfilled."
     }
   },
   "news": {

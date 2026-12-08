@@ -2,79 +2,57 @@ import { motion, useReducedMotion } from 'framer-motion'
 import {
   Bell,
   BriefcaseBusiness,
-  Flag,
+  CalendarDays,
+  Gift,
   Inbox,
-  LineChart,
+  Newspaper,
   ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import {
+  notificationLink,
+  type StaffNotification,
+} from '@/features/notifications/api/get-notifications'
+import {
+  useNotifications,
+  useSeenNotifications,
+} from '@/features/notifications/hooks/use-notifications'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { AdminGlassIconButton } from './admin-glass-icon-button'
 
-type Notice = {
-  id: string
-  icon: LucideIcon
-  textKey: string
-  timeKey: string
-  to: string
+const ICONS: Record<StaffNotification['type'], LucideIcon> = {
+  OPPORTUNITY_REVIEW: BriefcaseBusiness,
+  VERIFICATION: ShieldCheck,
+  APPLICATION: Inbox,
+  EVENT: CalendarDays,
+  NEWS: Newspaper,
+  REWARD: Gift,
+  POINTS: Gift,
+  SYSTEM: Bell,
 }
 
-/**
- * Demo notification feed for the admin shell.
- * Static mock content — not live backend data and not permission-gated.
- */
-const DEMO_NOTICES: Notice[] = [
-  {
-    id: 'n1',
-    icon: BriefcaseBusiness,
-    textKey: 'header.notices.listingReview',
-    timeKey: 'header.notices.times.twelveMinutes',
-    to: '/admin/listings',
-  },
-  {
-    id: 'n2',
-    icon: Flag,
-    textKey: 'header.notices.listingReported',
-    timeKey: 'header.notices.times.sixHours',
-    to: '/admin/moderation',
-  },
-  {
-    id: 'n3',
-    icon: Inbox,
-    textKey: 'header.notices.pointsMissing',
-    timeKey: 'header.notices.times.threeHours',
-    to: '/admin/support',
-  },
-  {
-    id: 'n4',
-    icon: ShieldCheck,
-    textKey: 'header.notices.verificationRequests',
-    timeKey: 'header.notices.times.oneDay',
-    to: '/admin/verification',
-  },
-  {
-    id: 'n5',
-    icon: LineChart,
-    textKey: 'header.notices.monthlyOverview',
-    timeKey: 'header.notices.times.twoDays',
-    to: '/admin/analytics',
-  },
-]
-
+/** The bell: the signed-in staff member's own items from `GET /notifications`. */
 export function AdminNotifications() {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
   const [open, setOpen] = useState(false)
-  const [read, setRead] = useState<ReadonlySet<string>>(() => new Set())
-  const unread = DEMO_NOTICES.filter((notice) => !read.has(notice.id)).length
+  const navigate = useNavigate()
+  const format = useDateFormat()
+  const notifications = useNotifications()
+  const { isUnread, markAllSeen, markOpened } = useSeenNotifications()
+  const items = notifications.data ?? []
+  const unread = items.filter(isUnread).length
+  // Times are relative to the last refresh (refreshed every minute).
+  const now = notifications.dataUpdatedAt
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -125,47 +103,65 @@ export function AdminNotifications() {
             <button
               type="button"
               className="border-0 bg-transparent p-0 text-xs font-bold text-accent-foreground"
-              onClick={() =>
-                setRead(new Set(DEMO_NOTICES.map((notice) => notice.id)))
-              }
+              onClick={() => markAllSeen(items[0]?.created_at)}
             >
               {t('header.markAllAsRead')}
             </button>
           ) : null}
         </div>
 
-        {DEMO_NOTICES.length === 0 ? (
+        {notifications.isPending ? (
+          <span className="block px-2 py-3 text-[13px] text-muted-foreground">
+            {t('header.notificationsLoading')}
+          </span>
+        ) : notifications.isError && items.length === 0 ? (
+          <span className="block px-2 py-3 text-[13px] text-muted-foreground">
+            {t('header.notificationsError')}
+          </span>
+        ) : items.length === 0 ? (
           <span className="block px-2 py-3 text-[13px] text-muted-foreground">
             {t('header.notificationsEmpty')}
           </span>
         ) : (
-          DEMO_NOTICES.map((notice) => {
-            const Icon = notice.icon
-            const isUnread = !read.has(notice.id)
+          <div className="max-h-[420px] overflow-y-auto">
+            {items.map((notice) => {
+              const Icon = ICONS[notice.type] ?? Bell
+              const unreadItem = isUnread(notice)
+              const to = notificationLink(notice)
 
-            return (
-              <Link
-                key={notice.id}
-                to={notice.to}
-                className={cn(
-                  'flex items-start gap-2.5 rounded-md px-2 py-2 text-[12.5px] leading-[18px] text-muted-foreground hover:bg-muted',
-                  isUnread && 'font-bold text-foreground',
-                )}
-                onClick={() => {
-                  setRead((prev) => new Set(prev).add(notice.id))
-                  setOpen(false)
-                }}
-              >
-                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <Icon className="size-[15px] stroke-[1.8]" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">{t(notice.textKey)}</span>
-                <span className="shrink-0 text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-                  {t(notice.timeKey)}
-                </span>
-              </Link>
-            )
-          })
+              return (
+                <button
+                  key={notice.id}
+                  type="button"
+                  disabled={!to}
+                  className={cn(
+                    'flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-start text-[12.5px] leading-[18px] text-muted-foreground hover:bg-muted disabled:cursor-default disabled:hover:bg-transparent',
+                    unreadItem && 'font-bold text-foreground',
+                  )}
+                  onClick={() => {
+                    markOpened(notice.id)
+                    setOpen(false)
+                    if (to) navigate(to)
+                  }}
+                >
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Icon className="size-[15px] stroke-[1.8]" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{notice.title}</span>
+                    {notice.body ? (
+                      <span className="block font-normal text-muted-foreground">
+                        {notice.body}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="shrink-0 text-[11px] font-medium text-muted-foreground whitespace-nowrap">
+                    {format.relative(notice.created_at, now)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         )}
       </PopoverContent>
     </Popover>

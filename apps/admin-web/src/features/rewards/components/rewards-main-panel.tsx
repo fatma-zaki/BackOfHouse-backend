@@ -10,17 +10,17 @@ import { cn } from '@/lib/utils'
 type RewardsMainPanelProps = {
   tab: RewardsTabId
   onTabChange: (tab: RewardsTabId) => void
-  /** Filters shown next to the tabs on the ledger. */
+  /** Filters and actions of the selected tab, shown next to the tabs. */
   toolbar?: ReactNode
-  /** The ledger table. */
-  ledger: ReactNode
+  /** The selected tab's table. */
+  children: ReactNode
 }
 
 export function RewardsMainPanel({
   tab,
   onTabChange,
   toolbar,
-  ledger,
+  children,
 }: RewardsMainPanelProps) {
   const { t } = useTranslation()
 
@@ -53,18 +53,11 @@ export function RewardsMainPanel({
             )
           })}
         </div>
-        {tab === 'ledger' ? toolbar : null}
+        {toolbar}
       </div>
 
       <CardContent className="px-0 py-0">
-        {tab === 'ledger' ? (
-          ledger
-        ) : (
-          // The rewards catalog and redemptions arrive with backend Phase 6C.
-          <p className="px-4 py-12 text-center text-sm text-muted-foreground">
-            {t('rewards.states.comingSoon')}
-          </p>
-        )}
+        {children}
       </CardContent>
     </Card>
   )
