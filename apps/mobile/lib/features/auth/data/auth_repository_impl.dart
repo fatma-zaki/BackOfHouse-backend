@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
@@ -21,8 +23,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<AppUser?> restoreSession() async {
     final token = await _tokens.readAccessToken();
     if (token == null || token.isEmpty) return null;
-    return _source.currentUser();
+    final user = await _source.currentUser();
+    await rememberUser(user);
+    return user;
   }
+
+  @override
+  Future<AppUser?> cachedUser() async {
+    final token = await _tokens.readAccessToken();
+    if (token == null || token.isEmpty) return null;
+    final raw = await _tokens.readSessionUser();
+    if (raw == null) return null;
+    try {
+      final user = AppUser.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return user.id.isEmpty ? null : user;
+    } on Object {
+      // A cache written by an older build that no longer parses.
+      return null;
+    }
+  }
+
+  @override
+  Future<void> rememberUser(AppUser user) =>
+      _tokens.saveSessionUser(jsonEncode(user.toJson()));
 
   @override
   Future<AppUser> login({
@@ -90,6 +113,7 @@ class AuthRepositoryImpl implements AuthRepository {
         refreshToken: session.refreshToken,
       );
     }
+    await rememberUser(session.user);
     return session.user;
   }
 }

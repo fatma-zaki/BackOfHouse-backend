@@ -52,4 +52,10 @@ class CompanyMembership {
       role: CompanyRole.fromWire(json['role'] as String?),
     );
   }
+
+  /// Round-trips through [CompanyMembership.fromJson].
+  Map<String, dynamic> toJson() => {
+    'company': company.toJson(),
+    'role': role.wireValue,
+  };
 }

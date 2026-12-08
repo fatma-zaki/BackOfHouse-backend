@@ -83,6 +83,10 @@ class ApiException implements Exception {
 
   bool get isUnauthorized => type == ApiErrorType.unauthorized;
 
+  /// The request never got an answer: no network, or it timed out.
+  bool get isOffline =>
+      type == ApiErrorType.noConnection || type == ApiErrorType.timeout;
+
   factory ApiException.fromDio(DioException e) {
     final status = e.response?.statusCode;
     final code = _codeFromResponse(e.response);

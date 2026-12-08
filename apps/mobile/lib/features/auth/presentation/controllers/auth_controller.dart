@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/auth_guard.dart';
@@ -11,16 +13,52 @@ import '../../domain/app_user.dart';
 
 /// Owns the session. `null` data means "signed out".
 class AuthController extends AsyncNotifier<AppUser?> {
+  AppLifecycleListener? _resumeListener;
+
   @override
   Future<AppUser?> build() async {
-    // Failing to restore (offline, expired token) must not wedge the app in
-    // an error state — the user simply starts signed out.
+    ref.onDispose(_stopRetrying);
+    final repository = ref.watch(authRepositoryProvider);
     try {
-      return await ref.watch(authRepositoryProvider).restoreSession();
+      return await repository.restoreSession();
     } on ApiException catch (e) {
-      debugPrint('Session restore failed: $e');
+      debugPrint('Session restore failed: ${e.type}');
+      // Offline with a saved session: open with the saved user and check
+      // with the server when the app comes back to the foreground.
+      if (e.isOffline) {
+        final cached = await repository.cachedUser();
+        if (cached != null) {
+          _resumeListener = AppLifecycleListener(
+            onResume: () => unawaited(revalidate()),
+          );
+          return cached;
+        }
+      }
+      // Anything else (expired session, server error) must not wedge the
+      // app in an error state: the user simply starts signed out.
       return null;
     }
+  }
+
+  /// Re-reads a session that was opened offline from the device cache.
+  /// Still offline: keeps it. Rejected by the server: signs out.
+  @visibleForTesting
+  Future<void> revalidate() async {
+    if (_resumeListener == null) return;
+    try {
+      final user = await ref.read(authRepositoryProvider).restoreSession();
+      _stopRetrying();
+      state = AsyncData(user);
+    } on ApiException catch (e) {
+      if (e.isOffline) return;
+      _stopRetrying();
+      state = const AsyncData(null);
+    }
+  }
+
+  void _stopRetrying() {
+    _resumeListener?.dispose();
+    _resumeListener = null;
   }
 
   Future<void> login({
@@ -82,16 +120,17 @@ class AuthController extends AsyncNotifier<AppUser?> {
   }) {
     final user = state.value;
     if (user == null || !user.isIndividual) return;
-    state = AsyncData(
-      user.copyWith(
-        fullName: fullName,
-        headline: headline,
-        profileStatus: profileStatus,
-      ),
+    final updated = user.copyWith(
+      fullName: fullName,
+      headline: headline,
+      profileStatus: profileStatus,
     );
+    state = AsyncData(updated);
+    unawaited(ref.read(authRepositoryProvider).rememberUser(updated));
   }
 
   Future<void> logout() async {
+    _stopRetrying();
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
   }

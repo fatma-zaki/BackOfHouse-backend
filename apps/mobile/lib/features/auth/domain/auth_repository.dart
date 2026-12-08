@@ -1,11 +1,20 @@
+import '../../../core/network/api_exception.dart';
 import 'account_details.dart';
 import 'app_user.dart';
 
 /// Session operations as the app sees them. Implementations decide where the
 /// data comes from; callers cannot tell a mock from the API.
 abstract interface class AuthRepository {
-  /// The current user, or `null` when there is no usable session.
+  /// The current user, or `null` when there is no usable session. Throws
+  /// [ApiException] when the server cannot be reached.
   Future<AppUser?> restoreSession();
+
+  /// The user saved with the session on this device, or `null`. Used to
+  /// open the app while offline; it may be out of date.
+  Future<AppUser?> cachedUser();
+
+  /// Saves a locally edited user, so an offline start shows the edit.
+  Future<void> rememberUser(AppUser user);
 
   Future<AppUser> login({
     required String email,

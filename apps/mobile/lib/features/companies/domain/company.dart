@@ -43,6 +43,15 @@ class CompanySummary {
           : CompanyCapability.defaultsFor(type),
     );
   }
+
+  /// Round-trips through [CompanySummary.fromJson].
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'company_type': type.wireValue,
+    'is_verified': verified,
+    'capabilities': [for (final c in capabilities) c.wireValue],
+  };
 }
 
 String companyInitials(String name) {

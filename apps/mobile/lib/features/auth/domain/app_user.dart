@@ -106,4 +106,22 @@ class AppUser {
       isVerified: json['is_verified'] == true,
     );
   }
+
+  /// Round-trips through [AppUser.fromJson]; used to keep the session on
+  /// the device. Bundled (asset) avatars are not stored.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'full_name': fullName,
+    'email': email,
+    'account_type': accountType.wireValue,
+    'profile_status': ?profileStatus?.wireValue,
+    'membership': ?membership?.toJson(),
+    'phone': ?phone,
+    'avatar_url': ?switch (avatar) {
+      NetworkAppImage(:final url) => url,
+      _ => null,
+    },
+    'headline': ?headline,
+    'is_verified': isVerified,
+  };
 }
