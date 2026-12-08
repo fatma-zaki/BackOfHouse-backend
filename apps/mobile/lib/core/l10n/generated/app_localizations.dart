@@ -602,6 +602,24 @@ abstract class AppLocalizations {
   /// **'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.'**
   String get errorFileTooLarge;
 
+  /// No description provided for @errorLevelTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward needs a higher points level. Keep earning to unlock it.'**
+  String get errorLevelTooLow;
+
+  /// No description provided for @errorOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward has run out.'**
+  String get errorOutOfStock;
+
+  /// No description provided for @errorRewardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward isn\'t available yet.'**
+  String get errorRewardUnavailable;
+
   /// No description provided for @errorEventFull.
   ///
   /// In en, this message translates to:

@@ -41,14 +41,15 @@ class RewardsRepositoryImpl implements RewardsRepository {
 
 /// Kept alive for the session so the in-memory balance survives navigation.
 final rewardsDataSourceProvider = Provider<RewardsDataSource>((ref) {
-  final mock = RewardsMockDataSource(
+  if (!AppConfig.useMockData) {
+    // The balance is per account; rebuilt when another one signs in.
+    ref.watch(authControllerProvider.select((s) => s.value?.id));
+    return RewardsRemoteDataSource(ref.watch(apiClientProvider));
+  }
+  return RewardsMockDataSource(
     language: () => ref.read(contentLanguageProvider),
     latency: ref.watch(mockLatencyProvider),
   );
-  if (AppConfig.useMockData) return mock;
-  // The balance is per account; rebuilt when another one signs in.
-  ref.watch(authControllerProvider.select((s) => s.value?.id));
-  return RewardsRemoteDataSource(ref.watch(apiClientProvider), catalogue: mock);
 });
 
 final rewardsRepositoryProvider = Provider<RewardsRepository>(

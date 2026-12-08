@@ -32,6 +32,15 @@ enum ApiErrorType {
   fileTooLarge,
   insufficientPoints,
 
+  /// Redeem: the member's points level is below the reward's.
+  levelTooLow,
+
+  /// Redeem: none of the reward is left.
+  outOfStock,
+
+  /// Redeem: the reward is not available ("Coming soon").
+  rewardUnavailable,
+
   /// Apply: an earlier application to the listing blocks a new one.
   alreadyApplied,
 
@@ -116,6 +125,9 @@ class ApiException implements Exception {
     'NOT_ELIGIBLE' => ApiErrorType.notEligible,
     'ALREADY_RESPONDED' => ApiErrorType.alreadyResponded,
     'EVENT_FULL' => ApiErrorType.eventFull,
+    'LEVEL_TOO_LOW' => ApiErrorType.levelTooLow,
+    'OUT_OF_STOCK' => ApiErrorType.outOfStock,
+    'REWARD_UNAVAILABLE' => ApiErrorType.rewardUnavailable,
     'COMPANY_NOT_VERIFIED' => ApiErrorType.companyNotVerified,
     _ => null,
   };

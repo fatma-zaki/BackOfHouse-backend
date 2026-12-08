@@ -56,6 +56,9 @@ extension L10nMessages on AppLocalizations {
       ApiErrorType.notEligible => errorNotEligible,
       ApiErrorType.alreadyResponded => supplierAlreadyResponded,
       ApiErrorType.eventFull => errorEventFull,
+      ApiErrorType.levelTooLow => errorLevelTooLow,
+      ApiErrorType.outOfStock => errorOutOfStock,
+      ApiErrorType.rewardUnavailable => errorRewardUnavailable,
       ApiErrorType.companyNotVerified => errorCompanyNotVerified,
       ApiErrorType.unknown => errorUnknown,
     };

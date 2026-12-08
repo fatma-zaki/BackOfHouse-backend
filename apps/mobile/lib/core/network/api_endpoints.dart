@@ -96,4 +96,7 @@ abstract final class ApiEndpoints {
   static String eventRegistration(String id) => '/events/$id/registration';
   static const String myPoints = '/me/points';
   static const String myPointsTransactions = '/me/points/transactions';
+  static const String rewards = '/rewards';
+  static String reward(String id) => '/rewards/$id';
+  static String rewardRedeem(String id) => '/rewards/$id/redeem';
 }

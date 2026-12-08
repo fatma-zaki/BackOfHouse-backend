@@ -305,6 +305,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'الملف كبير جدًا. ارفع ملف PDF أو JPG أو PNG بحجم 10 ميجابايت كحد أقصى.';
 
   @override
+  String get errorLevelTooLow =>
+      'هذه المكافأة تحتاج مستوى نقاط أعلى. واصل جمع النقاط لفتحها.';
+
+  @override
+  String get errorOutOfStock => 'نفدت هذه المكافأة.';
+
+  @override
+  String get errorRewardUnavailable => 'هذه المكافأة غير متاحة بعد.';
+
+  @override
   String get errorEventFull =>
       'اكتمل العدد في هذه الفعالية، لا توجد مقاعد متاحة.';
 

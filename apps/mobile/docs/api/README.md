@@ -15,9 +15,8 @@ gets fixed.
 app version), profile (experience, projects, skills), the company and
 professional directories, the company workspace and portfolio, verification,
 notifications, opportunities, applications, company listings, applicants,
-supplier requests, events (with registration), points and news (save, like,
-comments). Only the reward catalogue still runs on an in-memory mock; with the API on, rewards can be browsed
-but not redeemed until `/rewards` ships. Each mock enforces the rules below, so it shows the expected behaviour:
+supplier requests, events (with registration), points, news (save, like,
+comments) and rewards (catalog and redeem). Each mock enforces the rules below, so it shows the expected behaviour:
 see `lib/features/*/data/`.
 
 ---
