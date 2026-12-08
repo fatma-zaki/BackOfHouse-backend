@@ -152,9 +152,12 @@ model Reward {
   descriptionEn    String         @default("") @map("description_en")
   descriptionAr    String         @default("") @map("description_ar")
   cost             Int
-  benefits         String[]       @default([])
-  steps            String[]       @default([])
-  note             String         @default("")
+  benefitsEn       String[]       @default([]) @map("benefits")
+  benefitsAr       String[]       @default([]) @map("benefits_ar")
+  stepsEn          String[]       @default([]) @map("steps")
+  stepsAr          String[]       @default([]) @map("steps_ar")
+  noteEn           String         @default("") @map("note")
+  noteAr           String         @default("") @map("note_ar")
   imageUrl         String?        @map("image_url")
   available        Boolean        @default(false)
   /// The level a member needs to redeem it (1–4), or null for every level (`LEVEL_TOO_LOW`).

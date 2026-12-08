@@ -107,6 +107,41 @@ describe('Rewards (e2e)', () => {
     expect(audit.rows.map((r) => r.action)).toEqual(['reward.create', 'reward.create', 'reward.update']);
   });
 
+  it('serves benefits, steps and note in the request language, falling back to English', async () => {
+    const reward = await addReward({
+      benefits_i18n: { en: ['Certificate', 'Lunch'], ar: ['شهادة', 'غداء'] },
+      steps_i18n: { en: ['Show the code at the desk'], ar: ['اعرض الرمز عند المكتب'] },
+      note_i18n: { en: 'Seats are limited.', ar: 'المقاعد محدودة.' },
+    });
+    const ar = await appRequest(app, 'get', `/rewards/${reward.id}`, member, 'ar');
+    expect(ar.body.data).toMatchObject({
+      benefits: ['شهادة', 'غداء'],
+      steps: ['اعرض الرمز عند المكتب'],
+      note: 'المقاعد محدودة.',
+    });
+    const en = await appRequest(app, 'get', `/rewards/${reward.id}`, member, 'en');
+    expect(en.body.data).toMatchObject({ benefits: ['Certificate', 'Lunch'], note: 'Seats are limited.' });
+
+    // A plain field edits the English only and keeps the Arabic.
+    const edited = await staff('patch', `/rewards/${reward.id}`).send({ benefits: ['Certificate'] });
+    expect(contractErrors('admin', 'patch', '/rewards/{id}', 200, edited.body)).toEqual([]);
+    expect(edited.body.data).toMatchObject({
+      benefits: ['Certificate'],
+      benefits_i18n: { en: ['Certificate'], ar: ['شهادة', 'غداء'] },
+      steps_i18n: { en: ['Show the code at the desk'], ar: ['اعرض الرمز عند المكتب'] },
+      note_i18n: { en: 'Seats are limited.', ar: 'المقاعد محدودة.' },
+    });
+
+    // No Arabic yet: Arabic readers get the English.
+    const englishOnly = await addReward();
+    const fallback = await appRequest(app, 'get', `/rewards/${englishOnly.id}`, member, 'ar');
+    expect(fallback.body.data).toMatchObject({
+      benefits: ['Certificate'],
+      steps: ['Show the code at the desk'],
+      note: 'Seats are limited.',
+    });
+  });
+
   it('spends points on redeem without lowering the level, and Back of House fulfils it', async () => {
     const reward = await addReward({ cost: 500, stock: 2 });
     await addReward({ cost: 1200 });

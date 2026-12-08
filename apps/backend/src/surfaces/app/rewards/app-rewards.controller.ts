@@ -23,6 +23,8 @@ export class RewardsQueryDto {
 }
 
 const text = (value: { en: string; ar: string }, locale: Locale) => (locale === 'ar' && value.ar ? value.ar : value.en);
+const list = (value: { en: string[]; ar: string[] }, locale: Locale) =>
+  locale === 'ar' && value.ar.length > 0 ? value.ar : value.en;
 
 /** contracts/app `Reward`, in the request language. */
 export function presentReward(v: RewardView, locale: Locale) {
@@ -33,9 +35,9 @@ export function presentReward(v: RewardView, locale: Locale) {
     title: text(v.title, locale),
     description: text(v.description, locale),
     cost: v.cost,
-    benefits: v.benefits,
-    steps: v.steps,
-    note: v.note,
+    benefits: list(v.benefits, locale),
+    steps: list(v.steps, locale),
+    note: text(v.note, locale),
     image_url: v.imageUrl,
     available: v.available,
     required_level: v.requiredLevel,

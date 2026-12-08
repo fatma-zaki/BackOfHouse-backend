@@ -101,9 +101,12 @@ export type RewardRow = {
   partner: string | null
   highlightDays: number | null
   imageUrl: string | null
-  benefits: string[]
-  steps: string[]
-  note: string
+  benefitsEn: string[]
+  benefitsAr: string[]
+  stepsEn: string[]
+  stepsAr: string[]
+  noteEn: string
+  noteAr: string
 }
 
 /** A row of `GET /redemptions`. */

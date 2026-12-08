@@ -30,9 +30,9 @@ export interface RewardView {
   title: { en: string; ar: string };
   description: { en: string; ar: string };
   cost: number;
-  benefits: string[];
-  steps: string[];
-  note: string;
+  benefits: { en: string[]; ar: string[] };
+  steps: { en: string[]; ar: string[] };
+  note: { en: string; ar: string };
   imageUrl: string | null;
   available: boolean;
   requiredLevel: number | null;
@@ -66,11 +66,12 @@ const localized = (max: number) =>
     .strict();
 
 const lines = z.array(z.string().trim().min(1).max(300)).max(12);
+const localizedLines = z.object({ en: lines.default([]), ar: lines.default([]) }).strict();
 
 /**
  * contracts/admin `RewardAdmin` as input. Read-only fields (`id`, `redeemed_count`) are
- * accepted and ignored so the admin can send back what it read. `title_i18n` and
- * `description_i18n` win over the plain `title` and `description`.
+ * accepted and ignored so the admin can send back what it read. Each `*_i18n` field
+ * (title, description, benefits, steps, note) wins over its plain, English-only twin.
  */
 const rewardSchema = z.object({
   id: z.string().optional(),
@@ -84,8 +85,11 @@ const rewardSchema = z.object({
   // Priced 300–1,500 by policy (BQ-76); the hard limits only stop mistakes.
   cost: z.number().int('must be a whole number').min(1, 'must be at least 1').max(100_000),
   benefits: lines.optional(),
+  benefits_i18n: localizedLines.optional(),
   steps: lines.optional(),
+  steps_i18n: localizedLines.optional(),
   note: z.string().trim().max(500).optional(),
+  note_i18n: localized(500).optional(),
   image_url: z.string().trim().url().max(2000).nullable().optional(),
   // `live` and `remaining` are the admin names for `available` and `stock`; either is accepted.
   available: z.boolean().optional(),
@@ -261,6 +265,9 @@ export class RewardsService {
       throw new ValidationFailedError({ title: ['an English title is required'] });
     }
     const description = data.description_i18n ?? { en: data.description ?? '', ar: '' };
+    const benefits = data.benefits_i18n ?? { en: data.benefits ?? [], ar: [] };
+    const steps = data.steps_i18n ?? { en: data.steps ?? [], ar: [] };
+    const note = data.note_i18n ?? { en: data.note ?? '', ar: '' };
     return this.transactions.run(async (tx) => {
       const row = await tx.reward.create({
         data: {
@@ -272,9 +279,12 @@ export class RewardsService {
           descriptionEn: description.en,
           descriptionAr: description.ar,
           cost: data.cost,
-          benefits: data.benefits ?? [],
-          steps: data.steps ?? [],
-          note: data.note ?? '',
+          benefitsEn: benefits.en,
+          benefitsAr: benefits.ar,
+          stepsEn: steps.en,
+          stepsAr: steps.ar,
+          noteEn: note.en,
+          noteAr: note.ar,
           imageUrl: data.image_url ?? null,
           available: data.live ?? data.available ?? false,
           requiredLevel: data.required_level ?? null,
@@ -310,6 +320,11 @@ export class RewardsService {
       const description =
         data.description_i18n ??
         (data.description !== undefined ? { en: data.description, ar: before.descriptionAr } : null);
+      // A plain field edits the English text only and keeps the Arabic, as for the title.
+      const benefits =
+        data.benefits_i18n ?? (data.benefits !== undefined ? { en: data.benefits, ar: before.benefitsAr } : null);
+      const steps = data.steps_i18n ?? (data.steps !== undefined ? { en: data.steps, ar: before.stepsAr } : null);
+      const note = data.note_i18n ?? (data.note !== undefined ? { en: data.note, ar: before.noteAr } : null);
       const kind = data.kind ?? before.kind;
       const live = data.live ?? data.available;
       const stock = data.stock !== undefined ? data.stock : data.remaining;
@@ -321,9 +336,9 @@ export class RewardsService {
           ...(title ? { titleEn: title.en, titleAr: title.ar } : {}),
           ...(description ? { descriptionEn: description.en, descriptionAr: description.ar } : {}),
           ...(data.cost !== undefined ? { cost: data.cost } : {}),
-          ...(data.benefits !== undefined ? { benefits: data.benefits } : {}),
-          ...(data.steps !== undefined ? { steps: data.steps } : {}),
-          ...(data.note !== undefined ? { note: data.note } : {}),
+          ...(benefits ? { benefitsEn: benefits.en, benefitsAr: benefits.ar } : {}),
+          ...(steps ? { stepsEn: steps.en, stepsAr: steps.ar } : {}),
+          ...(note ? { noteEn: note.en, noteAr: note.ar } : {}),
           ...(data.image_url !== undefined ? { imageUrl: data.image_url } : {}),
           ...(live !== undefined ? { available: live } : {}),
           ...(stock !== undefined ? { stock } : {}),
@@ -440,9 +455,9 @@ function rewardView(row: RewardRow): RewardView {
     title: { en: row.titleEn, ar: row.titleAr },
     description: { en: row.descriptionEn, ar: row.descriptionAr },
     cost: row.cost,
-    benefits: row.benefits,
-    steps: row.steps,
-    note: row.note,
+    benefits: { en: row.benefitsEn, ar: row.benefitsAr },
+    steps: { en: row.stepsEn, ar: row.stepsAr },
+    note: { en: row.noteEn, ar: row.noteAr },
     imageUrl: row.imageUrl,
     available: row.available,
     requiredLevel: row.requiredLevel,

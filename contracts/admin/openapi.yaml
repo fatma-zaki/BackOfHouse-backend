@@ -5986,6 +5986,20 @@ components:
       description: >-
         Bilingual text. Admin endpoints read and write both languages; member endpoints return the single language
         chosen by Accept-Language as a plain string.
+    LocalizedLines:
+      type: object
+      properties:
+        en:
+          type: array
+          items:
+            type: string
+        ar:
+          type: array
+          items:
+            type: string
+      description: >-
+        Bilingual list of short lines. Member endpoints return the Accept-Language list, or the English one when the
+        Arabic list is empty.
     PageMeta:
       type: object
       properties:
@@ -6308,15 +6322,23 @@ components:
                 - type: 'null'
             benefits:
               type: array
+              description: English benefits. Writing it keeps the Arabic; `benefits_i18n` wins when both are sent.
               items:
                 type: string
+            benefits_i18n:
+              $ref: '#/components/schemas/LocalizedLines'
             steps:
               type: array
-              description: How to use it once redeemed
+              description: How to use it once redeemed, in English. `steps_i18n` wins when both are sent.
               items:
                 type: string
+            steps_i18n:
+              $ref: '#/components/schemas/LocalizedLines'
             note:
               type: string
+              description: English note. `note_i18n` wins when both are sent.
+            note_i18n:
+              $ref: '#/components/schemas/LocalizedText'
     Redemption:
       type: object
       properties:
