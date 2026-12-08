@@ -3,7 +3,24 @@ import 'package:flutter/foundation.dart';
 import '../../../core/media/app_image.dart';
 import '../../../core/utils/paginated.dart';
 
-enum EventType { conference, workshop, networking, expo }
+enum EventType {
+  conference('CONFERENCE'),
+  workshop('WORKSHOP'),
+  networking('NETWORKING'),
+  expo('EXPO'),
+  concert('CONCERT'),
+  festival('FESTIVAL'),
+  meetup('MEETUP');
+
+  const EventType(this.wireValue);
+
+  final String wireValue;
+
+  static EventType fromWire(String? value) => values.firstWhere(
+    (t) => t.wireValue == value?.toUpperCase(),
+    orElse: () => conference,
+  );
+}
 
 @immutable
 class EventSpeaker {
@@ -68,7 +85,7 @@ class Event {
     this.speakers = const [],
     this.agenda = const [],
     this.networkPeers = 0,
-    this.matchScore = 0,
+    this.matchScore,
     this.passCode,
   });
 
@@ -100,8 +117,9 @@ class Event {
   /// Confirmed attendees from the member's own network.
   final int networkPeers;
 
-  /// Fit with the member's credentials, 0-100.
-  final int matchScore;
+  /// Fit with the member's credentials, 0-100, computed by the backend.
+  /// `null` when no matching rule applies; the app never invents one.
+  final int? matchScore;
 
   /// Delegate pass reference, issued once registered.
   final String? passCode;

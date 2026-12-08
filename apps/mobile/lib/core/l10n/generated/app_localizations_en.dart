@@ -303,6 +303,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.';
 
   @override
+  String get errorEventFull => 'This event is full. No seats are left.';
+
+  @override
   String get errorNotEligible => 'You can\'t apply to this opportunity.';
 
   @override
@@ -536,6 +539,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityRedeemedReward => 'Reward redeemed';
 
   @override
+  String get activityAdjustment => 'Points adjustment';
+
+  @override
   String get rewardsTitle => 'Rewards';
 
   @override
@@ -678,6 +684,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventFilterExpos => 'Exhibitions';
 
   @override
+  String get eventFilterConcerts => 'Concerts';
+
+  @override
+  String get eventFilterFestivals => 'Festivals';
+
+  @override
+  String get eventFilterMeetups => 'Meetups';
+
+  @override
   String get eventTypeConference => 'Conference';
 
   @override
@@ -688,6 +703,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventTypeExpo => 'Exhibition';
+
+  @override
+  String get eventTypeConcert => 'Concert';
+
+  @override
+  String get eventTypeFestival => 'Festival';
+
+  @override
+  String get eventTypeMeetup => 'Meetup';
 
   @override
   String get eventFlagshipTag => 'Flagship';

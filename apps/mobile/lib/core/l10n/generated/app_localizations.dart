@@ -602,6 +602,12 @@ abstract class AppLocalizations {
   /// **'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.'**
   String get errorFileTooLarge;
 
+  /// No description provided for @errorEventFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This event is full. No seats are left.'**
+  String get errorEventFull;
+
   /// No description provided for @errorNotEligible.
   ///
   /// In en, this message translates to:
@@ -968,6 +974,12 @@ abstract class AppLocalizations {
   /// **'Reward redeemed'**
   String get activityRedeemedReward;
 
+  /// No description provided for @activityAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Points adjustment'**
+  String get activityAdjustment;
+
   /// No description provided for @rewardsTitle.
   ///
   /// In en, this message translates to:
@@ -1208,6 +1220,24 @@ abstract class AppLocalizations {
   /// **'Exhibitions'**
   String get eventFilterExpos;
 
+  /// No description provided for @eventFilterConcerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Concerts'**
+  String get eventFilterConcerts;
+
+  /// No description provided for @eventFilterFestivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals'**
+  String get eventFilterFestivals;
+
+  /// No description provided for @eventFilterMeetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups'**
+  String get eventFilterMeetups;
+
   /// No description provided for @eventTypeConference.
   ///
   /// In en, this message translates to:
@@ -1231,6 +1261,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exhibition'**
   String get eventTypeExpo;
+
+  /// No description provided for @eventTypeConcert.
+  ///
+  /// In en, this message translates to:
+  /// **'Concert'**
+  String get eventTypeConcert;
+
+  /// No description provided for @eventTypeFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival'**
+  String get eventTypeFestival;
+
+  /// No description provided for @eventTypeMeetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get eventTypeMeetup;
 
   /// No description provided for @eventFlagshipTag.
   ///

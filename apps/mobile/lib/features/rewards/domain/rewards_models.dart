@@ -82,6 +82,27 @@ enum PointsActivity {
   verifiedIdentity,
   followedCompany,
   redeemedReward,
+
+  /// A correction or top-up from Back Of House, or points taken back; the
+  /// transaction's detail says which.
+  adjustment;
+
+  String get wireValue => switch (this) {
+    attendedWorkshop => 'ATTENDED_WORKSHOP',
+    attendanceVerified => 'ATTENDANCE_VERIFIED',
+    volunteerShiftCompleted => 'VOLUNTEER_SHIFT_COMPLETED',
+    profileCompletion => 'PROFILE_COMPLETION',
+    verifiedIdentity => 'VERIFIED_IDENTITY',
+    followedCompany => 'FOLLOWED_COMPANY',
+    redeemedReward => 'REDEEMED_REWARD',
+    adjustment => 'ADJUSTMENT',
+  };
+
+  /// Unknown activities read as an adjustment, which shows its detail.
+  static PointsActivity fromWire(String? value) => values.firstWhere(
+    (a) => a.wireValue == value?.toUpperCase(),
+    orElse: () => adjustment,
+  );
 }
 
 enum PointsFilter { all, earned, redeemed }
