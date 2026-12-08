@@ -39,7 +39,12 @@ abstract final class ApiEndpoints {
   // Content
   static const String news = '/news';
   static String newsDetail(String id) => '/news/$id';
-  static const String newsCategories = '/news/categories';
+  static String newsRelated(String id) => '/news/$id/related';
+  static String newsSave(String id) => '/news/$id/save';
+  static String newsLike(String id) => '/news/$id/like';
+  static String newsComments(String id) => '/news/$id/comments';
+  static String newsComment(String id, String commentId) =>
+      '/news/$id/comments/$commentId';
   static const String companies = '/companies';
   static String company(String id) => '/companies/$id';
   static String companyFollow(String id) => '/companies/$id/follow';
