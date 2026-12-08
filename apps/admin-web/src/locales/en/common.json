@@ -1247,15 +1247,14 @@
   },
   "rewards": {
     "title": "Rewards & points",
-    "description": "Manage the rewards catalog, redemptions, and manual point adjustments for members.",
+    "description": "The points ledger, how members earn points, and manual adjustments.",
     "tabs": {
       "label": "Rewards sections",
+      "ledger": "Points ledger",
       "catalog": "Catalog",
-      "redemptions": "Redemptions · {{count}}",
-      "ledger": "Points ledger"
+      "redemptions": "Redemptions"
     },
     "actions": {
-      "addReward": "Add reward",
       "exportLedger": "Export ledger",
       "exportLedgerDisabledHint": "Export is unavailable until an export contract is available."
     },
@@ -1263,86 +1262,52 @@
       "loading": "Loading rewards…",
       "errorTitle": "Couldn't load rewards",
       "errorDescription": "Something went wrong while loading rewards. Please try again.",
-      "redemptionsPlaceholder": "Redemptions queue will appear here once connected.",
-      "ledgerPlaceholder": "Points ledger will appear here once connected.",
-      "emptyCatalog": "No rewards in the catalog yet."
+      "emptyCatalog": "No rewards in the catalog yet.",
+      "comingSoon": "The rewards catalog and redemptions aren’t connected yet. They arrive with the next backend phase."
     },
     "kpis": {
-      "sectionLabel": "Rewards summary",
-      "pointsAwarded": "Points awarded · {{month}}",
-      "pointsRedeemed": "Points redeemed · {{month}}",
-      "redemptions": "Redemptions",
-      "waitingFulfillment": "Waiting fulfillment",
-      "months": {
-        "aug": "Aug",
-        "sep": "Sep"
-      },
-      "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}% vs {{month}}",
-        "oldestDays": "Oldest {{count}} days"
-      }
-    },
-    "columns": {
-      "reward": "Reward",
-      "cost": "Cost",
-      "left": "Left",
-      "redeemed": "Redeemed",
-      "live": "Live"
-    },
-    "catalog": {
-      "stockUnlimited": "Unlimited",
-      "stockLimited": "{{left}} / {{total}}",
-      "costPoints": "{{count}} pts",
-      "toggleLive": "Toggle live for {{name}}"
-    },
-    "items": {
-      "profileHighlight": "Profile Highlight · 7 days",
-      "profileHighlightSub": "Boost visibility on member profiles",
-      "vipPass": "VIP pass · Riyadh Season",
-      "vipPassSub": "Access pass for select Season venues",
-      "riggingCourse": "Rigging safety course",
-      "riggingCourseSub": "Certified half-day workshop",
-      "crewJacket": "Crew jacket",
-      "crewJacketSub": "Branded jacket · limited sizes",
-      "coffeeOnUs": "Coffee on us",
-      "coffeeOnUsSub": "Voucher at partner cafés",
-      "eventTicket": "Event ticket credit",
-      "eventTicketSub": "Redeem toward partner events"
+      "sectionLabel": "Points summary",
+      "entries": "Ledger entries",
+      "eventAttendance": "Event attendance awards",
+      "adjustments": "Manual adjustments"
     },
     "earnRules": {
       "title": "How members earn points",
-      "editRules": "Edit rules",
+      "editRules": "Edit in Settings",
       "pointsPositive": "+{{count}} pts",
       "pointsZero": "0 pts",
-      "items": {
-        "eventRegister": "Register for an event",
-        "verifiedAttendance": "Verified event attendance",
-        "volunteerShift": "Complete a volunteer shift",
-        "profileComplete": "Complete profile to 100%",
-        "friendReferral": "Refer a friend who joins"
-      }
+      "off": "Off"
     },
     "manualAdjustment": {
       "title": "Manual adjustment",
-      "memberLabel": "Member",
-      "pointsLabel": "Points (+/−)",
-      "reasonLabel": "Reason (internal)",
-      "helper": "Adjustments are logged and visible to super admins only.",
-      "apply": "Apply adjustment",
-      "memberOption": "{{name}} · {{points}} pts",
-      "reasons": {
-        "scannerOffline": "Scanner offline at check-in — goodwill credit"
-      }
+      "memberLabel": "Find a member",
+      "searchPlaceholder": "Name, email or phone",
+      "helper": "Type at least 2 characters. Every adjustment needs a reason and is logged.",
+      "noMatches": "No members match.",
+      "balance": "{{points}} points",
+      "adjust": "Adjust"
     },
-    "members": {
-      "reemAlharbi": "Reem Alharbi",
-      "faisalAlmutairi": "Faisal Almutairi",
-      "nouraAlqahtani": "Noura Al-Qahtani"
-    },
-    "toasts": {
-      "adjustmentApplied": "Point adjustment applied.",
-      "editRules": "Earn rules editor is not connected yet.",
-      "addReward": "Add reward flow is not connected yet."
+    "ledger": {
+      "empty": "No points activity in this range.",
+      "columns": {
+        "date": "Date",
+        "member": "Member",
+        "activity": "Activity",
+        "points": "Points"
+      },
+      "types": {
+        "EVENT_ATTENDANCE": "Event attendance",
+        "VOLUNTEER_SHIFT": "Volunteer shift",
+        "PROFILE_COMPLETED": "Profile completed",
+        "REFERRAL": "Referral",
+        "WORKSHOP_ATTENDANCE": "Workshop",
+        "REWARD_REDEMPTION": "Reward redeemed",
+        "MANUAL_ADJUSTMENT": "Manual adjustment",
+        "REVERSAL": "Reversal"
+      },
+      "by": "by {{name}}",
+      "typeFilter": "Activity type",
+      "allTypes": "All activity"
     }
   },
   "news": {
@@ -1566,12 +1531,6 @@
       "city": "City",
       "allCities": "All cities"
     },
-    "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alUla": "AlUla"
-    },
     "table": {
       "label": "Events list"
     },
@@ -1584,61 +1543,21 @@
     },
     "kpis": {
       "sectionLabel": "Events summary",
-      "upcomingEvents": "Upcoming events",
-      "registrationsSep": "Registrations · Sep",
-      "attendanceVerified": "Attendance verified",
-      "pointsAwardedSep": "Points awarded · Sep",
-      "months": {
-        "aug": "Aug"
-      },
-      "footnotes": {
-        "percentVsMonth": "{{sign}}{{value}}% vs {{month}}"
+      "keys": {
+        "upcoming_events": "Upcoming events",
+        "registrations": "Registrations",
+        "verified_attendance": "Verified attendance"
       }
-    },
-    "items": {
-      "riyadhTechSummit": "Riyadh Tech Summit",
-      "jeddahDesignWeek": "Jeddah Design Week",
-      "crewMeetupRigging": "Crew Meetup: Rigging 101",
-      "alulaNightConcert": "AlUla Night Concert crew",
-      "expoBuildWeekend": "Expo Build Weekend",
-      "womenInEventsForum": "Women in Events Forum",
-      "draftHospitalitySummit": "Hospitality Summit (draft)"
-    },
-    "venues": {
-      "riyadhFront": "Riyadh Front",
-      "jeddahSuperdome": "Jeddah Superdome",
-      "industrialHub": "Industrial Hub",
-      "marayaHall": "Maraya Hall",
-      "riyadhExhibition": "Riyadh Exhibition Center",
-      "kafdConference": "KAFD Conference Center",
-      "draftVenueTbd": "Venue TBD"
-    },
-    "dates": {
-      "sep24to26": "Sep 24–26",
-      "aug29": "Aug 29",
-      "aug22": "Aug 22",
-      "sep12": "Sep 12",
-      "oct18to19": "Oct 18–19",
-      "nov4": "Nov 4",
-      "decTbd": "Dec · TBD"
-    },
-    "detailMeta": {
-      "riyadhTechSummitMeta": "Riyadh Front · Sep 24–26 · QR check-in",
-      "jeddahDesignWeekMeta": "Jeddah Superdome · Aug 29 · Points awarded",
-      "crewMeetupRiggingMeta": "Industrial Hub · Aug 22 · Manual list",
-      "alulaNightConcertMeta": "Maraya Hall · Sep 12 · Points awarded",
-      "expoBuildWeekendMeta": "Riyadh Exhibition · Oct 18–19",
-      "womenInEventsForumMeta": "KAFD · Nov 4",
-      "draftHospitalitySummitMeta": "Jeddah · Draft · not published"
     },
     "pointsStatuses": {
       "awaitingCheckIns": "Awaiting check-ins",
       "pointsAwarded": "Points awarded",
-      "partlyAwarded": "Partly awarded"
+      "partlyAwarded": "Partly awarded",
+      "upcoming": "Upcoming"
     },
     "checkInMethods": {
-      "qrAtDoor": "QR at door",
-      "manualList": "Manual list"
+      "QR_SCAN": "QR at the door",
+      "IMPORT": "Imported list"
     },
     "detail": {
       "attendanceSection": "Attendance",
@@ -1648,19 +1567,20 @@
       "checkInMethodLabel": "Check-in method",
       "notYetMatchedLabel": "Not yet matched",
       "unmatchedScans": "{{count}} scans",
-      "pointsCallout": "Award points only after attendance is verified. Unmatched scans need review before points go out."
+      "pointsCallout": "Award points only after attendance is verified. Unmatched scans need review before points go out.",
+      "awardedLabel": "Points awarded to",
+      "pendingLabel": "Still to award"
     },
     "actions": {
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "newEvent": "New event",
-      "importCheckIns": "Import check-ins",
-      "awardPoints": "Award {{count}} × {{points}} pts"
+      "awardPoints": "Award {{count}} × {{points}} pts",
+      "edit": "Edit event"
     },
     "toasts": {
-      "importCheckIns": "Check-in import is not connected yet.",
-      "newEvent": "New event flow is not connected yet.",
-      "awardPoints": "Would award {{count}} members {{points}} pts each."
+      "awarded_one": "Points awarded to {{count}} attendee.",
+      "awarded_other": "Points awarded to {{count}} attendees."
     },
     "states": {
       "loading": "Loading events…",
@@ -1668,6 +1588,52 @@
       "errorDescription": "Something went wrong while loading events. Please try again.",
       "emptyList": "No events match these filters.",
       "pickEvent": "Select an event to view attendance and points."
+    },
+    "tabNames": {
+      "past": "Past",
+      "upcoming": "Upcoming",
+      "drafts": "Drafts"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed"
+    },
+    "types": {
+      "CONFERENCE": "Conference",
+      "EXHIBITION": "Exhibition",
+      "WORKSHOP": "Workshop",
+      "NETWORKING": "Networking",
+      "CONCERT": "Concert",
+      "FESTIVAL": "Festival",
+      "MEETUP": "Meetup"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "description": "English title, dates, venue and city are needed. Times are in your local time.",
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "descriptionEn": "Description (English)",
+      "descriptionAr": "Description (Arabic)",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "venue": "Venue",
+      "city": "City",
+      "type": "Type",
+      "status": "Status",
+      "capacity": "Capacity",
+      "unlimited": "Unlimited",
+      "points": "Points for attending",
+      "checkInMethod": "Check-in",
+      "saving": "Saving…",
+      "saved": "Event updated.",
+      "created": "Event created.",
+      "failed": "Couldn’t save the event. Check the highlighted fields."
+    },
+    "errors": {
+      "award": "Couldn’t award points. Try again."
     }
   },
   "claimsImports": {

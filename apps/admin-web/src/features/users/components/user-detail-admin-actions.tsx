@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AxiosError } from 'axios'
 import {
   Ban,
   ChevronRight,
@@ -15,6 +14,8 @@ import { useSession } from '@/app/providers/session'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { AdjustPointsDialog } from '@/features/users/components/adjust-points-dialog'
+import { errorMessage } from '@/features/users/lib/action-errors'
 import {
   Dialog,
   DialogContent,
@@ -23,27 +24,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import {
-  adjustPoints,
   removeVerification,
   sendPasswordReset,
   suspendUser,
   unsuspendUser,
-  type AdjustmentReason,
 } from '@/features/users/api/get-user-detail'
 import { usersKeys } from '@/features/users/query-keys'
 import type { UserDetailData } from '@/features/users/types/users.types'
-import { apiErrorCode, type ApiError } from '@/lib/api-client'
 import { cn } from '@/lib/utils'
 
 type ActionId =
@@ -59,42 +49,6 @@ const ICONS: Record<ActionId, typeof Pencil> = {
   removeVerification: ShieldOff,
   suspendAccount: Ban,
   unsuspendAccount: RotateCcw,
-}
-
-const ADJUSTMENT_REASONS: readonly AdjustmentReason[] = [
-  'ATTENDANCE_NOT_RECORDED',
-  'VOLUNTEER_SHIFT_MISSING',
-  'GOODWILL',
-  'CORRECTION',
-  'OTHER',
-]
-
-/** The first field error from a 422, if any. */
-function fieldError(error: unknown): string | undefined {
-  if (!(error instanceof AxiosError)) return undefined
-  const body = error.response?.data as Partial<ApiError> | undefined
-  const first = body?.errors ? Object.values(body.errors)[0] : undefined
-  return first?.[0]
-}
-
-function errorMessage(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  error: unknown,
-): string {
-  switch (apiErrorCode(error)) {
-    case 'MONTHLY_CAP_REACHED':
-      return t('users.errors.monthlyCap')
-    case 'FORBIDDEN':
-      return t('users.errors.forbidden')
-    case 'VALIDATION_FAILED': {
-      const detail = fieldError(error)
-      return detail
-        ? t('users.errors.invalidWith', { detail })
-        : t('users.errors.invalid')
-    }
-    default:
-      return t('users.errors.generic')
-  }
 }
 
 /** A required reason, for suspending and removing verification. */
@@ -164,171 +118,6 @@ function ReasonDialog({
               disabled={!reason.trim() || pending}
             >
               {confirmLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function AdjustPointsDialog({
-  open,
-  onOpenChange,
-  userId,
-  userName,
-  addOnly,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  userId: string
-  userName: string
-  /** Support may only add points (points-adjustment policy). */
-  addOnly: boolean
-}) {
-  const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState<AdjustmentReason>(
-    'ATTENDANCE_NOT_RECORDED',
-  )
-  const [note, setNote] = useState('')
-  // One key per opened dialog: a retried submit never adjusts twice.
-  const [idempotencyKey, setIdempotencyKey] = useState(() =>
-    crypto.randomUUID(),
-  )
-
-  const value = Number(amount)
-  const amountValid =
-    amount !== '' &&
-    Number.isInteger(value) &&
-    value !== 0 &&
-    Math.abs(value) <= 100_000 &&
-    (!addOnly || value > 0)
-  const noteValid = note.trim().length >= 5
-
-  const reset = () => {
-    setAmount('')
-    setReason('ATTENDANCE_NOT_RECORDED')
-    setNote('')
-    setIdempotencyKey(crypto.randomUUID())
-  }
-
-  const save = useMutation({
-    mutationFn: () =>
-      adjustPoints(
-        { user_id: userId, amount: value, reason, note: note.trim() },
-        idempotencyKey,
-      ),
-    onSuccess: async () => {
-      toast.success(t('users.toasts.pointsAdjusted', { name: userName }))
-      reset()
-      onOpenChange(false)
-      await queryClient.invalidateQueries({
-        queryKey: usersKeys.detail(userId),
-      })
-    },
-  })
-
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) reset()
-        onOpenChange(next)
-      }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (amountValid && noteValid) save.mutate()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>
-              {t('users.dialogs.adjustPoints.title', { name: userName })}
-            </DialogTitle>
-            <DialogDescription>
-              {addOnly
-                ? t('users.dialogs.adjustPoints.supportHint')
-                : t('users.dialogs.adjustPoints.description')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="adjust-amount">
-              {t('users.dialogs.adjustPoints.amount')}
-            </Label>
-            <Input
-              id="adjust-amount"
-              inputMode="numeric"
-              dir="ltr"
-              value={amount}
-              placeholder={addOnly ? '50' : '50 / -50'}
-              onChange={(event) =>
-                setAmount(event.target.value.replace(/[^\d-]/g, ''))
-              }
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="adjust-reason">
-              {t('users.dialogs.adjustPoints.reason')}
-            </Label>
-            <Select
-              value={reason}
-              onValueChange={(next) => setReason(next as AdjustmentReason)}
-            >
-              <SelectTrigger id="adjust-reason" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ADJUSTMENT_REASONS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`users.dialogs.adjustPoints.reasons.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="adjust-note">
-              {t('users.dialogs.adjustPoints.note')}
-            </Label>
-            <Textarea
-              id="adjust-note"
-              rows={3}
-              maxLength={1000}
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              {t('users.dialogs.adjustPoints.noteHint')}
-            </p>
-          </div>
-
-          {save.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(t, save.error)}
-            </p>
-          ) : null}
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('actions.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!amountValid || !noteValid || save.isPending}
-            >
-              {t('users.adminActions.adjustPoints')}
             </Button>
           </DialogFooter>
         </form>

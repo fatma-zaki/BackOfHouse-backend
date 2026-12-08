@@ -1,23 +1,44 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useSession } from '@/app/providers/session'
 import { DetailPanelSkeleton } from '@/components/shared/detail-panel-skeleton'
-import { EventsEventThumb } from '@/features/events/components/events-event-thumb'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { awardPoints } from '@/features/events/api/get-events-dashboard'
+import { EventsEventThumb } from '@/features/events/components/events-event-thumb'
+import { useAttendance } from '@/features/events/hooks/use-events-dashboard'
+import { eventsKeys } from '@/features/events/query-keys'
 import type { EventRow } from '@/features/events/types/events.types'
+import { useDateFormat } from '@/lib/format'
 
 type EventsDetailProps = {
   event: EventRow | null
   isLoading?: boolean
+  /** Passed only with events.manage. */
+  onEdit?: () => void
 }
 
 export function EventsDetail({
   event,
   isLoading = false,
+  onEdit,
 }: EventsDetailProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = useDateFormat()
+  const queryClient = useQueryClient()
+  const canAward = useSession().hasPermission('points.award_events')
+  const attendance = useAttendance(event?.id ?? null)
+
+  const award = useMutation({
+    mutationFn: (id: string) => awardPoints(id),
+    onSuccess: async (result) => {
+      toast.success(t('events.toasts.awarded', { count: result.awarded }))
+      await queryClient.invalidateQueries({ queryKey: eventsKeys.all })
+    },
+    onError: () => toast.error(t('events.errors.award')),
+  })
 
   if (isLoading) {
     return (
@@ -35,29 +56,41 @@ export function EventsDetail({
     )
   }
 
-  const verifiedRatio =
-    event.registered > 0
-      ? Math.min(event.verifiedAttendance / event.registered, 1)
-      : 0
-
-  const awardCount = event.verifiedAttendance
-  const pointsEach = event.pointsPerAttendee
+  const n = (value: number | undefined) =>
+    (value ?? 0).toLocaleString(i18n.resolvedLanguage)
+  const summary = attendance.data
+  const verified = summary?.verified ?? event.verifiedAttendance
+  const registered = summary?.registered ?? event.registered
+  const ratio = registered > 0 ? Math.min(verified / registered, 1) : 0
+  const pending = summary?.pending_award ?? 0
+  const pointsEach = summary?.points_per_attendee ?? event.pointsPerAttendee
 
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden shadow-sm ring-1 ring-primary/15">
-      <EventsEventThumb
-        gradient={event.coverGradient}
-        className="h-36 w-full rounded-none"
-        decorative
-      />
+      {event.coverUrl ? (
+        <img src={event.coverUrl} alt="" className="h-36 w-full object-cover" />
+      ) : (
+        <EventsEventThumb
+          gradient={event.thumbGradient}
+          className="h-36 w-full rounded-none"
+          decorative
+        />
+      )}
 
       <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
         <div className="space-y-1">
           <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
-            {t(`events.items.${event.titleKey}`)}
+            {event.title}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t(`events.detailMeta.${event.detailMetaKey}`)}
+            {[
+              event.startsAt ? format.fullDate(event.startsAt) : null,
+              event.venue,
+              event.city,
+              t(`events.statuses.${event.status}`),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
 
@@ -73,8 +106,8 @@ export function EventsDetail({
               </p>
               <p className="text-sm font-bold tabular-nums text-foreground">
                 {t('events.detail.verifiedOfRegistered', {
-                  verified: event.verifiedAttendance.toLocaleString(),
-                  registered: event.registered.toLocaleString(),
+                  verified: n(verified),
+                  registered: n(registered),
                 })}
               </p>
             </div>
@@ -82,54 +115,61 @@ export function EventsDetail({
               className="h-2 w-full overflow-hidden rounded-full bg-muted"
               role="progressbar"
               aria-valuemin={0}
-              aria-valuemax={event.registered}
-              aria-valuenow={event.verifiedAttendance}
+              aria-valuemax={registered}
+              aria-valuenow={verified}
               aria-label={t('events.detail.verifiedAttendance')}
             >
               <div
                 className="h-full rounded-full bg-primary transition-[width]"
-                style={{ width: `${verifiedRatio * 100}%` }}
+                style={{ width: `${ratio * 100}%` }}
               />
             </div>
           </div>
 
           <dl className="space-y-2 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground">
-                {t('events.detail.registeredLabel')}
-              </dt>
-              <dd className="font-bold tabular-nums text-foreground">
-                {event.registered.toLocaleString()}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground">
-                {t('events.detail.checkInMethodLabel')}
-              </dt>
-              <dd className="font-bold text-foreground">
-                {t(`events.checkInMethods.${event.checkInMethodKey}`)}
-              </dd>
-            </div>
-            {event.unmatchedScans > 0 ? (
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">
-                  {t('events.detail.notYetMatchedLabel')}
-                </dt>
-                <dd className="font-bold tabular-nums text-foreground">
-                  {t('events.detail.unmatchedScans', {
-                    count: event.unmatchedScans,
-                  })}
-                </dd>
-              </div>
-            ) : null}
+            {[
+              {
+                label: t('events.detail.registeredLabel'),
+                value: n(registered),
+              },
+              event.checkInMethod
+                ? {
+                    label: t('events.detail.checkInMethodLabel'),
+                    value: t(`events.checkInMethods.${event.checkInMethod}`),
+                  }
+                : null,
+              {
+                label: t('events.detail.awardedLabel'),
+                value: n(summary?.awarded),
+              },
+              { label: t('events.detail.pendingLabel'), value: n(pending) },
+              (summary?.unmatched_scans ?? event.unmatchedScans) > 0
+                ? {
+                    label: t('events.detail.notYetMatchedLabel'),
+                    value: t('events.detail.unmatchedScans', {
+                      count: summary?.unmatched_scans ?? event.unmatchedScans,
+                    }),
+                  }
+                : null,
+            ]
+              .filter(
+                (row): row is { label: string; value: string } => row !== null,
+              )
+              .map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <dt className="text-muted-foreground">{row.label}</dt>
+                  <dd className="font-bold tabular-nums text-foreground">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
           </dl>
         </div>
 
-        <div
-          className={cn(
-            'flex gap-2.5 rounded-xl border border-warning/25 bg-warning/10 px-3 py-2.5 text-sm text-foreground',
-          )}
-        >
+        <div className="flex gap-2.5 rounded-xl border border-warning/25 bg-warning/10 px-3 py-2.5 text-sm text-foreground">
           <Info
             className="mt-0.5 size-4 shrink-0 text-warning"
             aria-hidden="true"
@@ -138,35 +178,30 @@ export function EventsDetail({
         </div>
       </CardContent>
 
-      <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            toast.message(t('events.toasts.importCheckIns'))
-          }}
-        >
-          {t('events.actions.importCheckIns')}
-        </Button>
-        <Button
-          type="button"
-          className="ms-auto"
-          disabled={awardCount === 0}
-          onClick={() => {
-            toast.message(
-              t('events.toasts.awardPoints', {
-                count: awardCount,
+      {onEdit || canAward ? (
+        <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20">
+          {onEdit ? (
+            <Button type="button" variant="outline" onClick={onEdit}>
+              {t('events.actions.edit')}
+            </Button>
+          ) : null}
+          {canAward ? (
+            <Button
+              type="button"
+              className="ms-auto"
+              disabled={
+                pending === 0 || award.isPending || attendance.isPending
+              }
+              onClick={() => award.mutate(event.id)}
+            >
+              {t('events.actions.awardPoints', {
+                count: n(pending),
                 points: pointsEach,
-              }),
-            )
-          }}
-        >
-          {t('events.actions.awardPoints', {
-            count: awardCount.toLocaleString(),
-            points: pointsEach,
-          })}
-        </Button>
-      </CardFooter>
+              })}
+            </Button>
+          ) : null}
+        </CardFooter>
+      ) : null}
     </Card>
   )
 }

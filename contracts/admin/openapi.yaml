@@ -6202,6 +6202,20 @@ components:
         created_at:
           type: string
           format: date-time
+        member:
+          description: GET /points/ledger only, whose entry this is (the ledger spans all members).
+          oneOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                full_name:
+                  type: string
+              required:
+                - id
+                - full_name
+            - type: 'null'
       required:
         - id
         - amount

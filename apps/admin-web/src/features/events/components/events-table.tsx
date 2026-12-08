@@ -4,8 +4,12 @@ import { EventsEventThumb } from '@/features/events/components/events-event-thum
 import { EventsPointsStatusBadge } from '@/features/events/components/events-points-status-badge'
 import { EventsToolbar } from '@/features/events/components/events-toolbar'
 import { Card, CardContent } from '@/components/ui/card'
+import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { EventRow, EventsTabId } from '@/features/events/types/events.types'
+import type {
+  EventRow,
+  EventsTabId,
+} from '@/features/events/types/events.types'
 
 const GRID =
   'grid min-w-[640px] grid-cols-[minmax(0,2fr)_minmax(4.5rem,0.85fr)_minmax(4rem,0.7fr)_minmax(5.5rem,1fr)_minmax(6.5rem,1.05fr)] items-center'
@@ -17,7 +21,7 @@ type EventsTableProps = {
   onSelect: (id: string) => void
   tab: EventsTabId
   onTabChange: (tab: EventsTabId) => void
-  tabCounts: Record<EventsTabId, number>
+  tabCounts?: Record<EventsTabId, number>
   cityId: string
   onCityChange: (value: string) => void
   cityOptions: readonly { value: string; label: string }[]
@@ -56,7 +60,8 @@ export function EventsTable({
   onCityChange,
   cityOptions,
 }: EventsTableProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = useDateFormat()
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
@@ -135,10 +140,10 @@ export function EventsTable({
                       />
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-bold text-foreground">
-                          {t(`events.items.${row.titleKey}`)}
+                          {row.title}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {t(`events.venues.${row.venueKey}`)}
+                          {[row.venue, row.city].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                     </div>
@@ -146,13 +151,13 @@ export function EventsTable({
                       role="cell"
                       className="px-3 py-2.5 text-[13px] text-muted-foreground"
                     >
-                      {t(`events.dates.${row.datesKey}`)}
+                      {row.startsAt ? format.shortDate(row.startsAt) : '—'}
                     </div>
                     <div
                       role="cell"
                       className="px-3 py-2.5 text-[13px] font-bold tabular-nums text-foreground"
                     >
-                      {row.registered.toLocaleString()}
+                      {row.registered.toLocaleString(i18n.resolvedLanguage)}
                     </div>
                     <div role="cell" className="px-3 py-2.5 pe-2">
                       <CheckedInCell percent={row.checkInPercent} />

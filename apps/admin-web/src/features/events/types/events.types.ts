@@ -1,3 +1,5 @@
+import type { AdminSchema } from '@/lib/admin-api'
+
 export type EventsTabId = 'past' | 'upcoming' | 'drafts'
 
 export const EVENTS_TAB_IDS: readonly EventsTabId[] = [
@@ -7,53 +9,52 @@ export const EVENTS_TAB_IDS: readonly EventsTabId[] = [
 ] as const
 
 export type EventPointsStatusId =
-  | 'awaitingCheckIns'
-  | 'pointsAwarded'
-  | 'partlyAwarded'
+  'upcoming' | 'awaitingCheckIns' | 'pointsAwarded' | 'partlyAwarded'
 
 export type EventThumbGradient =
-  | 'violet'
-  | 'sky'
-  | 'amber'
-  | 'emerald'
-  | 'rose'
-  | 'slate'
+  'violet' | 'sky' | 'amber' | 'emerald' | 'rose' | 'slate'
 
-export type EventsKpiId =
-  | 'upcomingEvents'
-  | 'registrationsSep'
-  | 'attendanceVerified'
-  | 'pointsAwardedSep'
+export type ApiEvent = AdminSchema<'EventAdmin'>
+export type EventInput = AdminSchema<'EventInput'>
 
-export type EventsKpiFootnote =
-  | {
-      kind: 'percentVsMonth'
-      value: number
-      monthKey: string
-      tone: 'up' | 'down' | 'neutral'
-    }
+export const EVENT_TYPES = [
+  'CONFERENCE',
+  'EXHIBITION',
+  'WORKSHOP',
+  'NETWORKING',
+  'CONCERT',
+  'FESTIVAL',
+  'MEETUP',
+] as const
 
+/** A KPI from the API: `key` picks the label. */
 export type EventsKpiMetric = {
-  id: EventsKpiId
-  value: string
-  footnote?: EventsKpiFootnote
+  key: string
+  value: number
 }
 
+/** An event from `GET /events`. */
 export type EventRow = {
   id: string
-  titleKey: string
-  venueKey: string
-  cityId: string
-  datesKey: string
-  detailMetaKey: string
-  lifecycleTab: EventsTabId
+  title: string
+  titleEn: string
+  titleAr: string
+  descriptionEn: string
+  descriptionAr: string
+  type: string | null
+  status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED'
+  venue: string | null
+  city: string | null
+  startsAt: string | null
+  endsAt: string | null
+  capacity: number | null
   registered: number
   verifiedAttendance: number
   checkInPercent: number
   pointsStatusId: EventPointsStatusId
   thumbGradient: EventThumbGradient
-  coverGradient: EventThumbGradient
-  checkInMethodKey: string
+  coverUrl: string | null
+  checkInMethod: 'QR_SCAN' | 'IMPORT' | null
   unmatchedScans: number
   pointsPerAttendee: number
 }

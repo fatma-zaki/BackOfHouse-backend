@@ -1,10 +1,10 @@
 import { Download, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
 
-export function EventsHeader() {
+/** `onNewEvent` is passed only with events.manage. */
+export function EventsHeader({ onNewEvent }: { onNewEvent?: () => void }) {
   const { t } = useTranslation()
 
   return (
@@ -25,16 +25,16 @@ export function EventsHeader() {
             {t('events.actions.export')}
           </Button>
 
-          <Button
-            type="button"
-            className="h-9 rounded-full px-4 font-medium shadow-none"
-            onClick={() => {
-              toast.message(t('events.toasts.newEvent'))
-            }}
-          >
-            <Plus data-icon="inline-start" aria-hidden="true" />
-            {t('events.actions.newEvent')}
-          </Button>
+          {onNewEvent ? (
+            <Button
+              type="button"
+              className="h-9 rounded-full px-4 font-medium shadow-none"
+              onClick={onNewEvent}
+            >
+              <Plus data-icon="inline-start" aria-hidden="true" />
+              {t('events.actions.newEvent')}
+            </Button>
+          ) : null}
         </div>
       }
     />

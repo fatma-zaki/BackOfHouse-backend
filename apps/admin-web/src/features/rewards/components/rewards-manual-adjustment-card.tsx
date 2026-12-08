@@ -1,60 +1,56 @@
-import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { useSession } from '@/app/providers/session'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import type {
-  AdjustmentMemberOption,
-  RewardsDashboardData,
-} from '@/features/rewards/types/rewards.types'
+import { rewardsKeys } from '@/features/rewards/query-keys'
+import { AdjustPointsDialog } from '@/features/users/components/adjust-points-dialog'
+import type { AdminSchema } from '@/lib/admin-api'
+import { adminApi } from '@/lib/api-client'
 
-type RewardsManualAdjustmentCardProps = {
-  members: readonly AdjustmentMemberOption[]
-  defaults: RewardsDashboardData['manualAdjustmentDefaults']
-  isLoading?: boolean
+type Member = { id: string; name: string; points: number | null; email: string }
+
+/** `GET /users?q=` (users.view): members only; companies have no points. */
+async function searchMembers(q: string): Promise<Member[]> {
+  const { data } = await adminApi.get<{ data: AdminSchema<'UserAdminRow'>[] }>(
+    '/users',
+    {
+      params: { q, page_size: 8 },
+    },
+  )
+  return data.data
+    .filter((row) => row.type !== 'COMPANY')
+    .map((row) => ({
+      id: row.id,
+      name: row.full_name,
+      points: row.points ?? null,
+      email: row.email_masked ?? '',
+    }))
 }
 
-function memberLabel(
-  member: AdjustmentMemberOption,
-  t: (key: string, options?: Record<string, string | number>) => string,
-  locale: string,
-): string {
-  return t('rewards.manualAdjustment.memberOption', {
-    name: t(`rewards.members.${member.memberKey}`),
-    points: member.pointsBalance.toLocaleString(locale),
-  })
-}
-
-export function RewardsManualAdjustmentCard({
-  members,
-  defaults,
-  isLoading = false,
-}: RewardsManualAdjustmentCardProps) {
+/** Find a member, then adjust their points with a reason and a note. */
+export function RewardsManualAdjustmentCard() {
   const { t, i18n } = useTranslation()
+  const queryClient = useQueryClient()
+  const { role } = useSession()
+  const [text, setText] = useState('')
+  const [query, setQuery] = useState('')
+  const [member, setMember] = useState<Member | null>(null)
 
-  const [memberId, setMemberId] = useState(
-    () => defaults.memberId || members[0]?.id || '',
-  )
-  const [pointsDelta, setPointsDelta] = useState(defaults.pointsDelta)
-  const [reason, setReason] = useState(() =>
-    t(`rewards.manualAdjustment.reasons.${defaults.reasonKey}`),
-  )
+  // Search after a pause in typing.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(text.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  const results = useQuery({
+    queryKey: ['rewards', 'memberSearch', query],
+    queryFn: () => searchMembers(query),
+    enabled: query.length >= 2,
+  })
 
   return (
     <Card className="min-w-0 shadow-sm">
@@ -63,78 +59,86 @@ export function RewardsManualAdjustmentCard({
           {t('rewards.manualAdjustment.title')}
         </CardTitle>
       </CardHeader>
-
-      <CardContent className="flex flex-col gap-3.5">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="rewards-adjust-member" className="text-xs font-bold">
+      <CardContent className="flex flex-col gap-3 pt-0">
+        <div className="space-y-1.5">
+          <Label htmlFor="adjust-member-search">
             {t('rewards.manualAdjustment.memberLabel')}
           </Label>
-          <Select
-            value={memberId}
-            onValueChange={setMemberId}
-            disabled={isLoading}
-          >
-            <SelectTrigger
-              id="rewards-adjust-member"
-              className="h-10 w-full rounded-xl bg-card text-sm font-medium shadow-none"
-            >
-              <SelectValue placeholder={t('rewards.manualAdjustment.memberLabel')} />
-            </SelectTrigger>
-            <SelectContent>
-              {members.map((member) => (
-                <SelectItem key={member.id} value={member.id}>
-                  {memberLabel(member, t, i18n.language)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="rewards-adjust-points" className="text-xs font-bold">
-            {t('rewards.manualAdjustment.pointsLabel')}
-          </Label>
           <Input
-            id="rewards-adjust-points"
-            value={pointsDelta}
-            onChange={(event) => setPointsDelta(event.target.value)}
-            disabled={isLoading}
-            className="h-10 rounded-xl text-sm font-bold shadow-none"
+            id="adjust-member-search"
+            value={text}
+            placeholder={t('rewards.manualAdjustment.searchPlaceholder')}
+            onChange={(event) => setText(event.target.value)}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="rewards-adjust-reason" className="text-xs font-bold">
-            {t('rewards.manualAdjustment.reasonLabel')}
-          </Label>
-          <Textarea
-            id="rewards-adjust-reason"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            disabled={isLoading}
-            rows={3}
-            className="min-h-[5.5rem] resize-none rounded-xl text-sm shadow-none"
-          />
-        </div>
-
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          {t('rewards.manualAdjustment.helper')}
-        </p>
+        {query.length >= 2 ? (
+          results.isPending ? (
+            <p className="text-xs text-muted-foreground">
+              {t('rewards.states.loading')}
+            </p>
+          ) : results.isError ? (
+            <p className="text-xs text-destructive">
+              {t('rewards.states.errorDescription')}
+            </p>
+          ) : results.data.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {t('rewards.manualAdjustment.noMatches')}
+            </p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+              {results.data.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-bold text-foreground">
+                      {row.name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {row.points !== null
+                        ? t('rewards.manualAdjustment.balance', {
+                            points: row.points.toLocaleString(
+                              i18n.resolvedLanguage,
+                            ),
+                          })
+                        : row.email}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setMember(row)}
+                  >
+                    {t('rewards.manualAdjustment.adjust')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {t('rewards.manualAdjustment.helper')}
+          </p>
+        )}
       </CardContent>
 
-      <CardFooter className="justify-end border-t border-border pt-4">
-        <Button
-          type="button"
-          size="sm"
-          className="h-9 rounded-full px-5 font-bold"
-          disabled={isLoading}
-          onClick={() => {
-            toast.success(t('rewards.toasts.adjustmentApplied'))
+      {member ? (
+        <AdjustPointsDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setMember(null)
           }}
-        >
-          {t('rewards.manualAdjustment.apply')}
-        </Button>
-      </CardFooter>
+          userId={member.id}
+          userName={member.name}
+          addOnly={role === 'support'}
+          onDone={() => {
+            void queryClient.invalidateQueries({ queryKey: rewardsKeys.all })
+          }}
+        />
+      ) : null}
     </Card>
   )
 }

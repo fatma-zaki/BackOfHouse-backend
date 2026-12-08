@@ -1259,15 +1259,14 @@
   },
   "rewards": {
     "title": "المكافآت والنقاط",
-    "description": "إدارة قائمة المكافآت والاستبدالات والتعديلات اليدوية على نقاط الأعضاء.",
+    "description": "سجل النقاط، وكيف يكسب الأعضاء النقاط، والتعديلات اليدوية.",
     "tabs": {
       "label": "أقسام المكافآت",
-      "catalog": "الدليل",
-      "redemptions": "الاستبدالات · {{count}}",
-      "ledger": "سجل النقاط"
+      "ledger": "سجل النقاط",
+      "catalog": "الكتالوج",
+      "redemptions": "الاستبدالات"
     },
     "actions": {
-      "addReward": "إضافة مكافأة",
       "exportLedger": "تصدير سجل النقاط",
       "exportLedgerDisabledHint": "التصدير غير متاح حتى يتوفر عقد التصدير."
     },
@@ -1275,86 +1274,52 @@
       "loading": "جاري تحميل المكافآت…",
       "errorTitle": "تعذّر تحميل المكافآت",
       "errorDescription": "حدث خطأ أثناء تحميل المكافآت. يرجى المحاولة مرة أخرى.",
-      "redemptionsPlaceholder": "ستظهر قائمة الاستبدالات هنا عند الربط.",
-      "ledgerPlaceholder": "سيظهر سجل النقاط هنا عند الربط.",
-      "emptyCatalog": "لا مكافآت في الفهرس بعد."
+      "emptyCatalog": "لا مكافآت في الفهرس بعد.",
+      "comingSoon": "كتالوج المكافآت والاستبدالات غير متصلة بعد. تأتي مع المرحلة القادمة من الخادم."
     },
     "kpis": {
-      "sectionLabel": "ملخص المكافآت",
-      "pointsAwarded": "النقاط الممنوحة · {{month}}",
-      "pointsRedeemed": "النقاط المستبدلة · {{month}}",
-      "redemptions": "عمليات الاستبدال",
-      "waitingFulfillment": "بانتظار التنفيذ",
-      "months": {
-        "aug": "أغسطس",
-        "sep": "سبتمبر"
-      },
-      "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}% مقارنة بـ {{month}}",
-        "oldestDays": "الأقدم {{count}} أيام"
-      }
-    },
-    "columns": {
-      "reward": "المكافأة",
-      "cost": "التكلفة",
-      "left": "المتبقي",
-      "redeemed": "استُبدلت",
-      "live": "منشورة"
-    },
-    "catalog": {
-      "stockUnlimited": "غير محدود",
-      "stockLimited": "{{left}} / {{total}}",
-      "costPoints": "{{count}} نقطة",
-      "toggleLive": "تبديل الحالة المباشرة لـ {{name}}"
-    },
-    "items": {
-      "profileHighlight": "إبراز الملف · 7 أيام",
-      "profileHighlightSub": "زيادة الظهور في ملفات الأعضاء",
-      "vipPass": "تذكرة VIP · موسم الرياض",
-      "vipPassSub": "دخول لمواقع مختارة في الموسم",
-      "riggingCourse": "دورة سلامة التعليق",
-      "riggingCourseSub": "ورشة نصف يوم معتمدة",
-      "crewJacket": "جاكيت الطاقم",
-      "crewJacketSub": "سترة بعلامة تجارية · مقاسات محدودة",
-      "coffeeOnUs": "قهوتك علينا",
-      "coffeeOnUsSub": "قسيمة في مقاهٍ شريكة",
-      "eventTicket": "رصيد تذاكر فعاليات",
-      "eventTicketSub": "استبدال في فعاليات شريكة"
+      "sectionLabel": "ملخص النقاط",
+      "entries": "قيود السجل",
+      "eventAttendance": "نقاط حضور الفعاليات",
+      "adjustments": "تعديلات يدوية"
     },
     "earnRules": {
       "title": "كيف يكسب الأعضاء النقاط",
-      "editRules": "تعديل القواعد",
+      "editRules": "تعديل في الإعدادات",
       "pointsPositive": "+{{count}} نقطة",
       "pointsZero": "0 نقطة",
-      "items": {
-        "eventRegister": "التسجيل في فعالية",
-        "verifiedAttendance": "حضور فعالية مؤكد",
-        "volunteerShift": "إكمال وردية تطوع",
-        "profileComplete": "إكمال الملف 100%",
-        "friendReferral": "إحالة صديق ينضم"
-      }
+      "off": "متوقفة"
     },
     "manualAdjustment": {
       "title": "تعديل يدوي",
-      "memberLabel": "العضو",
-      "pointsLabel": "النقاط (+/−)",
-      "reasonLabel": "السبب (داخلي)",
-      "helper": "تُسجَّل التعديلات ويراها المشرفون فقط.",
-      "apply": "تطبيق التعديل",
-      "memberOption": "{{name}} · {{points}} نقطة",
-      "reasons": {
-        "scannerOffline": "الماسح offline عند تسجيل الحضور — رصيد حسن نية"
-      }
+      "memberLabel": "ابحث عن عضو",
+      "searchPlaceholder": "الاسم أو البريد أو الجوال",
+      "helper": "اكتب حرفين على الأقل. كل تعديل يحتاج سببًا ويُسجَّل.",
+      "noMatches": "لا يوجد أعضاء مطابقون.",
+      "balance": "{{points}} نقطة",
+      "adjust": "تعديل"
     },
-    "members": {
-      "reemAlharbi": "ريم الحربي",
-      "faisalAlmutairi": "فيصل المطيري",
-      "nouraAlqahtani": "نورة القحطاني"
-    },
-    "toasts": {
-      "adjustmentApplied": "تم تطبيق تعديل النقاط.",
-      "editRules": "محرر قواعد الكسب غير متصل بعد.",
-      "addReward": "إضافة مكافأة غير متصلة بعد."
+    "ledger": {
+      "empty": "لا يوجد نشاط نقاط في هذه الفترة.",
+      "columns": {
+        "date": "التاريخ",
+        "member": "العضو",
+        "activity": "النشاط",
+        "points": "النقاط"
+      },
+      "types": {
+        "EVENT_ATTENDANCE": "حضور فعالية",
+        "VOLUNTEER_SHIFT": "مناوبة تطوعية",
+        "PROFILE_COMPLETED": "إكمال الملف",
+        "REFERRAL": "دعوة صديق",
+        "WORKSHOP_ATTENDANCE": "ورشة عمل",
+        "REWARD_REDEMPTION": "استبدال مكافأة",
+        "MANUAL_ADJUSTMENT": "تعديل يدوي",
+        "REVERSAL": "عكس"
+      },
+      "by": "بواسطة {{name}}",
+      "typeFilter": "نوع النشاط",
+      "allTypes": "كل الأنشطة"
     }
   },
   "news": {
@@ -1582,12 +1547,6 @@
       "city": "المدينة",
       "allCities": "كل المدن"
     },
-    "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alUla": "العلا"
-    },
     "table": {
       "label": "قائمة الفعاليات"
     },
@@ -1600,61 +1559,21 @@
     },
     "kpis": {
       "sectionLabel": "ملخص الفعاليات",
-      "upcomingEvents": "فعاليات قادمة",
-      "registrationsSep": "التسجيلات · سبتمبر",
-      "attendanceVerified": "نسبة الحضور المؤكد",
-      "pointsAwardedSep": "النقاط الممنوحة · سبتمبر",
-      "months": {
-        "aug": "أغسطس"
-      },
-      "footnotes": {
-        "percentVsMonth": "{{sign}}{{value}}% مقارنة بـ {{month}}"
+      "keys": {
+        "upcoming_events": "فعاليات قادمة",
+        "registrations": "التسجيلات",
+        "verified_attendance": "حضور موثّق"
       }
-    },
-    "items": {
-      "riyadhTechSummit": "قمة الرياض التقنية",
-      "jeddahDesignWeek": "أسبوع جدة للتصميم",
-      "crewMeetupRigging": "لقاء الطواقم: أساسيات التعليق",
-      "alulaNightConcert": "طاقم حفل العلا الليلي",
-      "expoBuildWeekend": "عطلة تجهيز المعرض",
-      "womenInEventsForum": "منتدى المرأة في الفعاليات",
-      "draftHospitalitySummit": "قمة الضيافة (مسودة)"
-    },
-    "venues": {
-      "riyadhFront": "واجهة الرياض",
-      "jeddahSuperdome": "جدة سوبردوم",
-      "industrialHub": "المركز الصناعي",
-      "marayaHall": "قاعة مرaya",
-      "riyadhExhibition": "مركز الرياض للمعارض",
-      "kafdConference": "مركز KAFD للمؤتمرات",
-      "draftVenueTbd": "الموقع لاحقاً"
-    },
-    "dates": {
-      "sep24to26": "24–26 سبتمبر",
-      "aug29": "29 أغسطس",
-      "aug22": "22 أغسطس",
-      "sep12": "12 سبتمبر",
-      "oct18to19": "18–19 أكتوبر",
-      "nov4": "4 نوفمبر",
-      "decTbd": "ديسمبر · لاحقاً"
-    },
-    "detailMeta": {
-      "riyadhTechSummitMeta": "واجهة الرياض · 24–26 سبتمبر · QR عند الباب",
-      "jeddahDesignWeekMeta": "سوبرdome جدة · 29 أغسطس · مُنحت النقاط",
-      "crewMeetupRiggingMeta": "المركز الصناعي · 22 أغسطس · قائمة يدوية",
-      "alulaNightConcertMeta": "قاعة مرaya · 12 سبتمبر · مُنحت النقاط",
-      "expoBuildWeekendMeta": "معرض الرياض · 18–19 أكتوبر",
-      "womenInEventsForumMeta": "KAFD · 4 نوفمبر",
-      "draftHospitalitySummitMeta": "جدة · مسودة · غير منشورة"
     },
     "pointsStatuses": {
       "awaitingCheckIns": "بانتظار الحضور",
       "pointsAwarded": "مُنحت النقاط",
-      "partlyAwarded": "مُنحت جزئيًا"
+      "partlyAwarded": "مُنحت جزئيًا",
+      "upcoming": "قادمة"
     },
     "checkInMethods": {
-      "qrAtDoor": "QR عند الباب",
-      "manualList": "قائمة يدوية"
+      "QR_SCAN": "رمز QR عند الباب",
+      "IMPORT": "قائمة مستوردة"
     },
     "detail": {
       "attendanceSection": "الحضور",
@@ -1664,19 +1583,24 @@
       "checkInMethodLabel": "طريقة التحقق",
       "notYetMatchedLabel": "لم تُطابق بعد",
       "unmatchedScans": "{{count}} مسح",
-      "pointsCallout": "امنح النقاط بعد توثيق الحضور فقط. المسوحات غير المطابقة تحتاج مراجعة قبل منح النقاط."
+      "pointsCallout": "امنح النقاط بعد توثيق الحضور فقط. المسوحات غير المطابقة تحتاج مراجعة قبل منح النقاط.",
+      "awardedLabel": "مُنحت النقاط لـ",
+      "pendingLabel": "بانتظار المنح"
     },
     "actions": {
       "export": "تصدير",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد التصدير.",
       "newEvent": "فعالية جديدة",
-      "importCheckIns": "استيراد الحضور",
-      "awardPoints": "منح {{count}} × {{points}} نقطة"
+      "awardPoints": "منح {{count}} × {{points}} نقطة",
+      "edit": "تعديل الفعالية"
     },
     "toasts": {
-      "importCheckIns": "استيراد الحضور غير متصل بعد.",
-      "newEvent": "إنشاء فعالية غير متصل بعد.",
-      "awardPoints": "سيُمنح {{count}} عضو {{points}} نقطة لكل منهم."
+      "awarded_zero": "لم تُمنح نقاط.",
+      "awarded_one": "مُنحت النقاط لحاضر واحد.",
+      "awarded_two": "مُنحت النقاط لحاضرَين.",
+      "awarded_few": "مُنحت النقاط لـ {{count}} حاضرين.",
+      "awarded_many": "مُنحت النقاط لـ {{count}} حاضرًا.",
+      "awarded_other": "مُنحت النقاط لـ {{count}} حاضر."
     },
     "states": {
       "loading": "جاري تحميل الفعاليات…",
@@ -1684,6 +1608,52 @@
       "errorDescription": "حدث خطأ أثناء تحميل الفعاليات. يرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد فعاليات تطابق هذه الفلاتر.",
       "pickEvent": "اختر فعالية لعرض الحضور والنقاط."
+    },
+    "tabNames": {
+      "past": "السابقة",
+      "upcoming": "القادمة",
+      "drafts": "المسودات"
+    },
+    "statuses": {
+      "DRAFT": "مسودة",
+      "PUBLISHED": "منشورة",
+      "CANCELLED": "ملغاة",
+      "COMPLETED": "منتهية"
+    },
+    "types": {
+      "CONFERENCE": "مؤتمر",
+      "EXHIBITION": "معرض",
+      "WORKSHOP": "ورشة عمل",
+      "NETWORKING": "تواصل مهني",
+      "CONCERT": "حفل",
+      "FESTIVAL": "مهرجان",
+      "MEETUP": "لقاء"
+    },
+    "form": {
+      "newTitle": "فعالية جديدة",
+      "editTitle": "تعديل الفعالية",
+      "description": "العنوان بالإنجليزية والتواريخ والمكان والمدينة مطلوبة. الأوقات بتوقيتك المحلي.",
+      "titleEn": "العنوان (بالإنجليزية)",
+      "titleAr": "العنوان (بالعربية)",
+      "descriptionEn": "الوصف (بالإنجليزية)",
+      "descriptionAr": "الوصف (بالعربية)",
+      "startsAt": "يبدأ",
+      "endsAt": "ينتهي",
+      "venue": "المكان",
+      "city": "المدينة",
+      "type": "النوع",
+      "status": "الحالة",
+      "capacity": "السعة",
+      "unlimited": "غير محدودة",
+      "points": "نقاط الحضور",
+      "checkInMethod": "تسجيل الحضور",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم تحديث الفعالية.",
+      "created": "تم إنشاء الفعالية.",
+      "failed": "تعذّر حفظ الفعالية. راجع الحقول المحددة."
+    },
+    "errors": {
+      "award": "تعذّر منح النقاط. حاول مرة أخرى."
     }
   },
   "claimsImports": {

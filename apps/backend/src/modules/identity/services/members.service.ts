@@ -47,6 +47,16 @@ export class MembersService {
     };
   }
 
+  /** Full names by account id, for back office lists; unknown ids are left out. */
+  async namesOf(userIds: readonly string[]): Promise<Map<string, string>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: [...new Set(userIds)] } },
+      select: { id: true, fullName: true },
+    });
+    return new Map(rows.map((r) => [r.id, r.fullName]));
+  }
+
   /** Contact details and language, or null when the account does not exist. */
   async contact(userId: string): Promise<MemberContact | null> {
     const user = await this.prisma.user.findUnique({

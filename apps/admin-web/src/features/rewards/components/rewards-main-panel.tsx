@@ -1,45 +1,26 @@
-import { Plus } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { RewardsCatalogTable } from '@/features/rewards/components/rewards-catalog-table'
-import { cn } from '@/lib/utils'
 import {
   REWARDS_TAB_IDS,
-  type RewardRow,
   type RewardsTabId,
 } from '@/features/rewards/types/rewards.types'
+import { cn } from '@/lib/utils'
 
 type RewardsMainPanelProps = {
   tab: RewardsTabId
   onTabChange: (tab: RewardsTabId) => void
-  pendingRedemptionsCount: number
-  rewards: readonly RewardRow[]
-  isLoading?: boolean
-  liveOverrides: Readonly<Record<string, boolean>>
-  onLiveChange: (id: string, live: boolean) => void
-}
-
-function tabLabel(
-  tabId: RewardsTabId,
-  pendingRedemptionsCount: number,
-  t: (key: string, options?: Record<string, string | number>) => string,
-): string {
-  if (tabId === 'redemptions') {
-    return t('rewards.tabs.redemptions', { count: pendingRedemptionsCount })
-  }
-  return t(`rewards.tabs.${tabId}`)
+  /** Filters shown next to the tabs on the ledger. */
+  toolbar?: ReactNode
+  /** The ledger table. */
+  ledger: ReactNode
 }
 
 export function RewardsMainPanel({
   tab,
   onTabChange,
-  pendingRedemptionsCount,
-  rewards,
-  isLoading = false,
-  liveOverrides,
-  onLiveChange,
+  toolbar,
+  ledger,
 }: RewardsMainPanelProps) {
   const { t } = useTranslation()
 
@@ -67,41 +48,21 @@ export function RewardsMainPanel({
                     : 'bg-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
-                {tabLabel(tabId, pendingRedemptionsCount, t)}
+                {t(`rewards.tabs.${tabId}`)}
               </button>
             )
           })}
         </div>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 shrink-0 self-start rounded-full px-3 text-xs font-bold text-primary hover:bg-primary/10 hover:text-primary sm:self-center"
-          onClick={() => {
-            toast.message(t('rewards.toasts.addReward'))
-          }}
-        >
-          <Plus data-icon="inline-start" className="size-3.5" aria-hidden="true" />
-          {t('rewards.actions.addReward')}
-        </Button>
+        {tab === 'ledger' ? toolbar : null}
       </div>
 
       <CardContent className="px-0 py-0">
-        {tab === 'catalog' ? (
-          <RewardsCatalogTable
-            rows={rewards}
-            isLoading={isLoading}
-            liveOverrides={liveOverrides}
-            onLiveChange={onLiveChange}
-          />
-        ) : tab === 'redemptions' ? (
-          <p className="px-4 py-12 text-center text-sm text-muted-foreground">
-            {t('rewards.states.redemptionsPlaceholder')}
-          </p>
+        {tab === 'ledger' ? (
+          ledger
         ) : (
+          // The rewards catalog and redemptions arrive with backend Phase 6C.
           <p className="px-4 py-12 text-center text-sm text-muted-foreground">
-            {t('rewards.states.ledgerPlaceholder')}
+            {t('rewards.states.comingSoon')}
           </p>
         )}
       </CardContent>
