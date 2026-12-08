@@ -46,6 +46,14 @@ Release safety, enforced in `AppConfig` whatever the defines say:
   bodies, headers or query strings.
 - A release build without `APP_ENV` counts as **prod**.
 
+### Offline start
+
+The signed-in user is saved in the keychain with the tokens (`TokenStorage`). If the
+app starts with no connection (or the request times out), it opens with that saved
+user instead of the sign-in screen, and checks with the server when the app returns
+to the foreground: a rejected session signs out. Signing out, or a failed token
+refresh, wipes the saved user with the tokens.
+
 ### Against a local backend
 
 Start `apps/backend` (port 3000), then:

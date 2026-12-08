@@ -12,6 +12,13 @@ import 'package:dio/dio.dart';
 class MemoryTokens implements TokenStorage {
   String? access;
   String? refresh;
+  String? sessionUser;
+
+  @override
+  Future<String?> readSessionUser() async => sessionUser;
+
+  @override
+  Future<void> saveSessionUser(String json) async => sessionUser = json;
 
   @override
   Future<String?> readAccessToken() async => access;
@@ -29,7 +36,7 @@ class MemoryTokens implements TokenStorage {
   }
 
   @override
-  Future<void> clear() async => access = refresh = null;
+  Future<void> clear() async => access = refresh = sessionUser = null;
 }
 
 typedef FakeReply = ({int status, Object? body});

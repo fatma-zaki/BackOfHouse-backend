@@ -13,6 +13,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MemoryTokenStorage implements TokenStorage {
   String? _access;
   String? _refresh;
+  String? _sessionUser;
+
+  @override
+  Future<String?> readSessionUser() async => _sessionUser;
+
+  @override
+  Future<void> saveSessionUser(String json) async => _sessionUser = json;
 
   @override
   Future<String?> readAccessToken() async => _access;
@@ -30,7 +37,7 @@ class MemoryTokenStorage implements TokenStorage {
   }
 
   @override
-  Future<void> clear() async => _access = _refresh = null;
+  Future<void> clear() async => _access = _refresh = _sessionUser = null;
 }
 
 Future<List<Override>> baseOverrides() async {
