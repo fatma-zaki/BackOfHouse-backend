@@ -4,6 +4,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../constants/app_icons.dart';
 import '../../extensions/context_extensions.dart';
 import '../../l10n/l10n_messages.dart';
+import '../../network/api_exception.dart';
 import '../buttons/boh_button.dart';
 import '../motion/boh_fade_slide.dart';
 
@@ -55,14 +56,18 @@ class BOHErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final offline = switch (error) {
+      ApiException(type: ApiErrorType.noConnection) => true,
+      _ => false,
+    };
     return _StateLayout(
       emblem: Icon(
-        AppIcons.error,
+        offline ? AppIcons.offline : AppIcons.error,
         size: AppSizes.iconLarge,
         color: context.colors.error,
       ),
       tone: _Tone.error,
-      title: title ?? l10n.errorStateTitle,
+      title: title ?? (offline ? l10n.offlineStateTitle : l10n.errorStateTitle),
       message:
           message ??
           (error == null ? l10n.errorStateMessage : l10n.error(error!)),

@@ -6,6 +6,7 @@ import '../l10n/content_language.dart';
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
 import 'auth_interceptor.dart';
+import 'request_log_interceptor.dart';
 import 'token_refresher.dart';
 
 /// Ticks every time the backend rejects our token, so the router can redirect.
@@ -63,14 +64,7 @@ final dioProvider = Provider<Dio>((ref) {
   );
 
   if (AppConfig.enableNetworkLogging) {
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false,
-        responseHeader: false,
-      ),
-    );
+    dio.interceptors.add(RequestLogInterceptor());
   }
 
   ref.onDispose(dio.close);

@@ -23,6 +23,7 @@
   "stateImageUnavailable": "Image unavailable",
   "errorStateTitle": "Something went off cue",
   "errorStateMessage": "We couldn't load this right now. Check your connection and try again.",
+  "offlineStateTitle": "You're offline",
   "emptyStateTitle": "Nothing on stage yet",
   "emptyStateMessage": "When there's something to show, it will appear here.",
   "comingSoonTitle": "Coming soon",

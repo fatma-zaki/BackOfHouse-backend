@@ -80,6 +80,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t load this right now. Check your connection and try again.';
 
   @override
+  String get offlineStateTitle => 'You\'re offline';
+
+  @override
   String get emptyStateTitle => 'Nothing on stage yet';
 
   @override

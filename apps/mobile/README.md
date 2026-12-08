@@ -34,8 +34,17 @@ These files are committed and **must not contain secrets**. For a machine-specif
 override, create `config/local.json` (git-ignored).
 
 `API_BASE_URL` is the root of the app surface (`contracts/app/openapi.yaml`); endpoint
-paths in `ApiEndpoints` are relative to it. Only **auth** talks to the API so far; every
-other feature still reads its mock, whatever `USE_MOCK_DATA` says.
+paths in `ApiEndpoints` are relative to it. Every feature talks to the API when
+`USE_MOCK_DATA` is off.
+
+Release safety, enforced in `AppConfig` whatever the defines say:
+
+- Mock data is served **only in dev**. Staging and prod always use the API; tests and
+  goldens build the mock sources directly.
+- Network logging is **always off in prod**. When on, it logs one line per request
+  (method, path, status, time, and on failure the error `code` and `trace_id`), never
+  bodies, headers or query strings.
+- A release build without `APP_ENV` counts as **prod**.
 
 ### Against a local backend
 
