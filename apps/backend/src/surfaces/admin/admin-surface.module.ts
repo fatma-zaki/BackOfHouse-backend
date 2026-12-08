@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminAuditController } from './audit/admin-audit.controller';
 import { AccessModule } from '../../modules/access';
 import { BackofficeModule } from '../../modules/backoffice';
 import { CompaniesModule } from '../../modules/companies';
@@ -71,6 +72,7 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminTeamController,
     AdminTaxonomyController,
     AdminNotificationsController,
+    AdminAuditController,
     AdminVerificationController,
     AdminUsersController,
     AdminNotesController,
