@@ -54,6 +54,7 @@ extension L10nMessages on AppLocalizations {
       ApiErrorType.insufficientPoints => errorInsufficientPoints,
       ApiErrorType.alreadyApplied => applyAlreadyApplied,
       ApiErrorType.notEligible => errorNotEligible,
+      ApiErrorType.alreadyResponded => supplierAlreadyResponded,
       ApiErrorType.companyNotVerified => errorCompanyNotVerified,
       ApiErrorType.unknown => errorUnknown,
     };

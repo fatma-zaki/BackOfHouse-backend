@@ -35,6 +35,9 @@ enum ApiErrorType {
   /// Apply: an earlier application to the listing blocks a new one.
   alreadyApplied,
 
+  /// Supplier request: this company has already responded.
+  alreadyResponded,
+
   /// Apply: the listing is not open to this applicant.
   notEligible,
 
@@ -108,6 +111,7 @@ class ApiException implements Exception {
     'UNAUTHENTICATED' => ApiErrorType.unauthorized,
     'ALREADY_APPLIED' => ApiErrorType.alreadyApplied,
     'NOT_ELIGIBLE' => ApiErrorType.notEligible,
+    'ALREADY_RESPONDED' => ApiErrorType.alreadyResponded,
     'COMPANY_NOT_VERIFIED' => ApiErrorType.companyNotVerified,
     _ => null,
   };
