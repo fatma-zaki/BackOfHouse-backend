@@ -6221,20 +6221,23 @@ components:
             - type: 'null'
         category:
           type: string
+          description: The app's RewardCategory (one reward model for both surfaces, decided 2026-12-08).
           enum:
             - LEARN
             - ATTEND
             - CAREER
             - COMMUNITY
-            - VISIBILITY
         kind:
           type: string
+          description: >-
+            The app's RewardKind. HIGHLIGHT is a Profile Highlight: a points reward, never verification and never
+            paid placement.
           enum:
-            - PROFILE_HIGHLIGHT
-            - PARTNER_VOUCHER
             - COURSE
-            - EVENT_PASS
-            - MERCH
+            - TICKET
+            - HIGHLIGHT
+            - REPORT
+            - COMMUNITY
         image_url:
           oneOf:
             - type: string
@@ -6243,8 +6246,11 @@ components:
         cost:
           type: integer
         required_level:
+          description: Points level (1-4) a member needs to redeem it; null for every level (LEVEL_TOO_LOW).
           oneOf:
             - type: integer
+              minimum: 1
+              maximum: 4
             - type: 'null'
         locked:
           type: boolean
@@ -6256,6 +6262,7 @@ components:
             - type: 'null'
         live:
           type: boolean
+          description: Redeemable. Off shows the reward to members as "Coming soon".
       required:
         - id
         - title
@@ -6283,8 +6290,19 @@ components:
             highlight_days:
               oneOf:
                 - type: integer
-                  description: For profile_highlight
+                  description: For HIGHLIGHT
                 - type: 'null'
+            benefits:
+              type: array
+              items:
+                type: string
+            steps:
+              type: array
+              description: How to use it once redeemed
+              items:
+                type: string
+            note:
+              type: string
     Redemption:
       type: object
       properties:

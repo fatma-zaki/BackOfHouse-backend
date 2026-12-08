@@ -14,3 +14,5 @@ export {
   type EarningRuleView,
 } from './services/earning-rules.service';
 export { ACTIVITY_OF, levelFor, POINT_ENTRY_TYPES, type PointEntryType } from './domain/points';
+export { RewardsService, type RedemptionView, type RewardView } from './services/rewards.service';
+export { REDEMPTION_STATUSES, REWARD_CATEGORIES, REWARD_KINDS } from './domain/rewards';

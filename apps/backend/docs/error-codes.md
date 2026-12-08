@@ -91,4 +91,4 @@ Where the Flutter contract and the admin hand-off used different codes for the s
 
 ## Open points
 
-- **Reward error codes.** The Flutter contract has `INSUFFICIENT_POINTS` and `REWARD_UNAVAILABLE`. BQ-76 adds `LEVEL_TOO_LOW` and `OUT_OF_STOCK`, so `contracts/app` gains both when Phase 6 adds redemption, and all four are 409 there. The hand-off used 422 for the points and level failures; that changes to 409 (the Flutter status wins, D3).
+- **Reward error codes.** ✅ Done in Phase 6C (2026-12-08): `contracts/app` lists all four (`REWARD_UNAVAILABLE`, `LEVEL_TOO_LOW`, `OUT_OF_STOCK`, `INSUFFICIENT_POINTS`), all 409, checked in that order.

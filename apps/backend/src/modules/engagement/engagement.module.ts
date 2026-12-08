@@ -5,16 +5,17 @@ import { ProfilesModule } from '../profiles';
 import { ProfileCompletionHandler } from './handlers/profile-completion.handler';
 import { EarningRulesService } from './services/earning-rules.service';
 import { PointsService } from './services/points.service';
+import { RewardsService } from './services/rewards.service';
 
 /**
  * Engagement (nest-module-map.md §4.19, layer L6): the points ledger, balances, levels and
- * earning rules (BQ-76, BQ-77). Job `points.reconcile` (nightly, 00:30 Riyadh) rebuilds any
+ * earning rules (BQ-76, BQ-77), and the rewards catalog and redemptions (Phase 6C). Job `points.reconcile` (nightly, 00:30 Riyadh) rebuilds any
  * balance that drifted from the ledger.
  */
 @Module({
   imports: [JobsModule, ProfilesModule],
-  providers: [PointsService, EarningRulesService, ProfileCompletionHandler],
-  exports: [PointsService, EarningRulesService],
+  providers: [PointsService, EarningRulesService, RewardsService, ProfileCompletionHandler],
+  exports: [PointsService, EarningRulesService, RewardsService],
 })
 export class EngagementModule implements OnModuleInit {
   private readonly logger = new Logger(EngagementModule.name);

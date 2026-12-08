@@ -58,6 +58,10 @@ export enum ErrorCode {
   MONTHLY_CAP_REACHED = 'MONTHLY_CAP_REACHED',
   INSUFFICIENT_POINTS = 'INSUFFICIENT_POINTS',
   RULE_LOCKED = 'RULE_LOCKED',
+  // Rewards (contracts/app /rewards/{id}/redeem, Phase 6C)
+  REWARD_UNAVAILABLE = 'REWARD_UNAVAILABLE',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
+  LEVEL_TOO_LOW = 'LEVEL_TOO_LOW',
   // Events (contracts/app /events/{id}/registration, Phase 6B)
   EVENT_FULL = 'EVENT_FULL',
 }

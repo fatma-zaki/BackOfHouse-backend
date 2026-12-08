@@ -37,6 +37,7 @@ import {
   AdminUserPointsController,
 } from './points/admin-points.controller';
 import { AdminEventsController, AdminUserEventsController } from './events/admin-events.controller';
+import { AdminRedemptionsController, AdminRewardsController } from './rewards/admin-rewards.controller';
 import { AdminNotesController } from './users/admin-notes.controller';
 import { AdminUsersController } from './users/admin-users.controller';
 import { AdminVerificationController } from './verification/admin-verification.controller';
@@ -87,6 +88,8 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminUserPointsController,
     AdminEventsController,
     AdminUserEventsController,
+    AdminRewardsController,
+    AdminRedemptionsController,
   ],
 })
 export class AdminSurfaceModule {}

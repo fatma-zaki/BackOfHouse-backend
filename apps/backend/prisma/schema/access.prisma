@@ -52,6 +52,9 @@ model StaffAccount {
   opportunityReviews    OpportunityReview[]
   pointAdjustments      PointEntry[]
   earningRuleChanges    EarningRule[]
+  rewardsCreated        Reward[]              @relation("RewardCreatedBy")
+  rewardsUpdated        Reward[]              @relation("RewardUpdatedBy")
+  redemptionsFulfilled  Redemption[]
 
   @@unique([email], map: "uq_staff_accounts__email")
   @@index([role, status], map: "ix_staff_accounts__role_status")
