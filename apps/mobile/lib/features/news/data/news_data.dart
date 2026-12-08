@@ -1,14 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
 import '../../../core/media/app_image.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/paginated.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../domain/article.dart';
+import 'news_json.dart';
 
 abstract interface class NewsDataSource {
   Future<Paginated<Article>> getArticles(NewsQuery query, PageRequest request);
@@ -295,15 +300,100 @@ class NewsMockDataSource implements NewsDataSource {
   }
 }
 
-/// TODO(api): select a `NewsRemoteDataSource` when `AppConfig.useMockData`
-/// is false.
-final newsDataSourceProvider = Provider<NewsDataSource>(
-  (ref) => NewsMockDataSource(
+/// Editorial briefings over the app API. The backend enforces who may like
+/// and comment (individuals) and who may delete a comment (its author).
+class NewsRemoteDataSource implements NewsDataSource {
+  const NewsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  Article _one(Object? body) => NewsJson.article(ApiEnvelope.data(body));
+
+  @override
+  Future<Paginated<Article>> getArticles(
+    NewsQuery query,
+    PageRequest request,
+  ) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.news,
+      queryParameters: ApiEnvelope.pageQuery(request, {
+        'order': switch (query.order) {
+          NewsOrder.forYou => 'FOR_YOU',
+          NewsOrder.latest => 'LATEST',
+        },
+        'topic': query.topic?.wireValue,
+        'q': query.query.trim(),
+      }),
+    ),
+    NewsJson.article,
+  );
+
+  @override
+  Future<Article> getArticle(String id) async =>
+      _one(await _api.get<dynamic>(ApiEndpoints.newsDetail(id)));
+
+  @override
+  Future<List<Article>> getRelated(String id) async => ApiEnvelope.list(
+    await _api.get<dynamic>(ApiEndpoints.newsRelated(id)),
+    NewsJson.article,
+  );
+
+  @override
+  Future<Article> setSaved(String id, {required bool saved}) async {
+    final path = ApiEndpoints.newsSave(id);
+    return _one(
+      saved ? await _api.put<dynamic>(path) : await _api.delete<dynamic>(path),
+    );
+  }
+
+  @override
+  Future<Article> setLiked(String id, {required bool liked}) async {
+    final path = ApiEndpoints.newsLike(id);
+    return _one(
+      liked ? await _api.put<dynamic>(path) : await _api.delete<dynamic>(path),
+    );
+  }
+
+  @override
+  Future<Paginated<ArticleComment>> getComments(
+    String articleId,
+    PageRequest request,
+  ) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.newsComments(articleId),
+      queryParameters: ApiEnvelope.pageQuery(request),
+    ),
+    NewsJson.comment,
+  );
+
+  @override
+  Future<ArticleComment> addComment(String articleId, String text) async =>
+      NewsJson.comment(
+        ApiEnvelope.data(
+          await _api.post<dynamic>(
+            ApiEndpoints.newsComments(articleId),
+            data: {'text': text.trim()},
+          ),
+        ),
+      );
+
+  @override
+  Future<void> deleteComment(String articleId, String commentId) =>
+      _api.delete<dynamic>(ApiEndpoints.newsComment(articleId, commentId));
+}
+
+final newsDataSourceProvider = Provider<NewsDataSource>((ref) {
+  if (!AppConfig.useMockData) {
+    // Saved, liked and "mine" are per account; rebuilt on a new sign in.
+    ref.watch(authControllerProvider.select((s) => s.value?.id));
+    return NewsRemoteDataSource(ref.watch(apiClientProvider));
+  }
+  return NewsMockDataSource(
     language: () => ref.read(contentLanguageProvider),
     latency: ref.watch(mockLatencyProvider),
     user: () => ref.read(authControllerProvider).value,
-  ),
-);
+  );
+});
 
 final newsRepositoryProvider = Provider<NewsRepository>(
   (ref) => NewsRepositoryImpl(ref.watch(newsDataSourceProvider)),

@@ -5,7 +5,20 @@ import '../../../core/utils/paginated.dart';
 import '../../auth/domain/account_type.dart';
 
 /// Editorial desk an article is filed under.
-enum NewsTopic { technical, regulatory, market }
+enum NewsTopic {
+  technical('TECHNICAL'),
+  regulatory('REGULATORY'),
+  market('MARKET');
+
+  const NewsTopic(this.wireValue);
+
+  final String wireValue;
+
+  static NewsTopic fromWire(String? value) => values.firstWhere(
+    (t) => t.wireValue == value?.toUpperCase(),
+    orElse: () => technical,
+  );
+}
 
 /// How the News list is ordered: "For you" leads with the breaking
 /// briefing, "Latest" is newest first.
