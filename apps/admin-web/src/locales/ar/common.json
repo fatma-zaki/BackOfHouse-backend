@@ -100,20 +100,8 @@
     "markAllAsRead": "تعيين الكل كمقروء",
     "userMenu": "قائمة الحساب",
     "signOut": "تسجيل الخروج",
-    "notices": {
-      "listingReview": "أرسلت مجموعة الفعاليات السعودية «مدير المسرح» للمراجعة",
-      "listingReported": "تم الإبلاغ عن فرصة «مروجون بدخل سريع» كرسائل مزعجة",
-      "pointsMissing": "نقاط قمة الرياض التقنية لم تصل",
-      "verificationRequests": "طلبات التوثيق",
-      "monthlyOverview": "النظرة الشهرية · أغسطس",
-      "times": {
-        "twelveMinutes": "12 د",
-        "sixHours": "6س",
-        "threeHours": "3س",
-        "oneDay": "يوم",
-        "twoDays": "يومان"
-      }
-    }
+    "notificationsLoading": "جاري تحميل الإشعارات…",
+    "notificationsError": "تعذّر تحميل الإشعارات."
   },
   "overview": {
     "description": "إليك ما يحدث في باك أوف هاوس هذا الشهر.",
@@ -1259,7 +1247,7 @@
   },
   "rewards": {
     "title": "المكافآت والنقاط",
-    "description": "سجل النقاط، وكيف يكسب الأعضاء النقاط، والتعديلات اليدوية.",
+    "description": "سجل النقاط، وكتالوج المكافآت، والاستبدالات، والتعديلات اليدوية.",
     "tabs": {
       "label": "أقسام المكافآت",
       "ledger": "سجل النقاط",
@@ -1275,13 +1263,17 @@
       "errorTitle": "تعذّر تحميل المكافآت",
       "errorDescription": "حدث خطأ أثناء تحميل المكافآت. يرجى المحاولة مرة أخرى.",
       "emptyCatalog": "لا مكافآت في الفهرس بعد.",
-      "comingSoon": "كتالوج المكافآت والاستبدالات غير متصلة بعد. تأتي مع المرحلة القادمة من الخادم."
+      "noAccess": "ليست لديك صلاحية الوصول إلى كتالوج المكافآت."
     },
     "kpis": {
       "sectionLabel": "ملخص النقاط",
       "entries": "قيود السجل",
       "eventAttendance": "نقاط حضور الفعاليات",
-      "adjustments": "تعديلات يدوية"
+      "adjustments": "تعديلات يدوية",
+      "available_rewards": "المكافآت المتاحة",
+      "redemptions": "الاستبدالات",
+      "pending_fulfilment": "بانتظار التسليم",
+      "points_spent": "النقاط المستبدلة"
     },
     "earnRules": {
       "title": "كيف يكسب الأعضاء النقاط",
@@ -1320,6 +1312,88 @@
       "by": "بواسطة {{name}}",
       "typeFilter": "نوع النشاط",
       "allTypes": "كل الأنشطة"
+    },
+    "catalog": {
+      "add": "إضافة مكافأة",
+      "columns": {
+        "reward": "المكافأة",
+        "kind": "النوع",
+        "cost": "التكلفة (نقطة)",
+        "stock": "المخزون",
+        "live": "مفعّلة"
+      },
+      "categories": {
+        "LEARN": "تعلّم",
+        "ATTEND": "حضور",
+        "CAREER": "مسار مهني",
+        "COMMUNITY": "مجتمع"
+      },
+      "kinds": {
+        "COURSE": "دورة",
+        "TICKET": "تذكرة",
+        "HIGHLIGHT": "إبراز الملف",
+        "REPORT": "تقرير",
+        "COMMUNITY": "مجتمع"
+      },
+      "level": "المستوى {{level}} فأعلى",
+      "unlimited": "غير محدود",
+      "redeemed": "استُبدلت {{value}}",
+      "liveToggle": "تفعيل: {{title}}",
+      "editReward": "تعديل {{title}}",
+      "switchedOn": "المكافأة مفعّلة",
+      "switchedOff": "تم إيقاف المكافأة (تظهر للأعضاء «قريبًا»)",
+      "saveFailed": "تعذّر حفظ المكافأة."
+    },
+    "form": {
+      "newTitle": "إضافة مكافأة",
+      "editTitle": "تعديل المكافأة",
+      "description": "يستبدلها الأعضاء بالنقاط من التطبيق. العنوان بالإنجليزية مطلوب.",
+      "titleEn": "العنوان (إنجليزي)",
+      "titleAr": "العنوان (عربي)",
+      "descriptionEn": "الوصف (إنجليزي)",
+      "descriptionAr": "الوصف (عربي)",
+      "category": "الفئة",
+      "kind": "النوع",
+      "cost": "التكلفة بالنقاط",
+      "stock": "المخزون",
+      "requiredLevel": "المستوى المطلوب",
+      "anyLevel": "أي مستوى",
+      "partner": "الشريك",
+      "highlightDays": "أيام الإبراز",
+      "imageUrl": "رابط الصورة",
+      "benefits": "المزايا",
+      "steps": "طريقة الاستخدام",
+      "onePerLine": "عنصر في كل سطر",
+      "note": "ملاحظة",
+      "live": "مفعّلة",
+      "liveHint": "عند الإيقاف تظهر المكافأة للأعضاء «قريبًا».",
+      "saving": "جاري الحفظ…",
+      "saved": "تم حفظ المكافأة",
+      "created": "تمت إضافة المكافأة"
+    },
+    "redemptions": {
+      "empty": "لا توجد استبدالات هنا.",
+      "columns": {
+        "date": "التاريخ",
+        "member": "العضو",
+        "reward": "المكافأة",
+        "points": "النقاط",
+        "status": "الحالة"
+      },
+      "statuses": {
+        "PENDING_FULFILMENT": "بانتظار التسليم",
+        "FULFILLED": "تم التسليم",
+        "CANCELLED": "ملغاة"
+      },
+      "statusFilter": "الحالة",
+      "allStatuses": "كل الحالات",
+      "verified": "عضو موثّق",
+      "fulfil": "تأكيد التسليم",
+      "confirmTitle": "تأكيد تسليم هذا الاستبدال؟",
+      "confirmDescription": "أكّد أن {{member}} استلم «{{reward}}». يُسجَّل هذا الإجراء ولا يمكن التراجع عنه.",
+      "fulfilled": "تم تأكيد التسليم",
+      "notPending": "هذا الاستبدال لم يعد بانتظار التسليم. تم تحديث القائمة.",
+      "fulfilFailed": "تعذّر تأكيد التسليم."
     }
   },
   "news": {

@@ -5,7 +5,6 @@ export type RewardsDateRange = {
   to: Date
 }
 
-/** The ledger is live; the catalog and redemptions arrive with backend Phase 6C. */
 export type RewardsTabId = 'ledger' | 'catalog' | 'redemptions'
 
 export const REWARDS_TAB_IDS: readonly RewardsTabId[] = [
@@ -48,8 +47,76 @@ export type EarnRuleRow = {
   limitNote: string | null
 }
 
-/** Counts of ledger entries in the range (the API sends no KPIs here). */
+/**
+ * A KPI: ledger counts for the range (`entries`, `eventAttendance`, `adjustments`) or
+ * the catalog's own from `GET /rewards` (`available_rewards`, `redemptions`, ...).
+ */
 export type RewardsKpiMetric = {
-  id: 'entries' | 'eventAttendance' | 'adjustments'
+  id: string
   value: number
+}
+
+export type RewardInput = AdminSchema<'RewardAdmin'>
+export type RewardCategory = NonNullable<RewardInput['category']>
+export type RewardKind = RewardInput['kind']
+export type RedemptionStatus = AdminSchema<'Redemption'>['status']
+
+export const REWARD_CATEGORIES: readonly RewardCategory[] = [
+  'LEARN',
+  'ATTEND',
+  'CAREER',
+  'COMMUNITY',
+]
+
+export const REWARD_KINDS: readonly RewardKind[] = [
+  'COURSE',
+  'TICKET',
+  'HIGHLIGHT',
+  'REPORT',
+  'COMMUNITY',
+]
+
+export const REDEMPTION_STATUSES: readonly RedemptionStatus[] = [
+  'PENDING_FULFILMENT',
+  'FULFILLED',
+  'CANCELLED',
+]
+
+/** A reward from `GET /rewards`. */
+export type RewardRow = {
+  id: string
+  title: string
+  titleEn: string
+  titleAr: string
+  descriptionEn: string
+  descriptionAr: string
+  category: RewardCategory
+  kind: RewardKind
+  cost: number
+  requiredLevel: number | null
+  /** Null = unlimited. */
+  stock: number | null
+  redeemedCount: number
+  live: boolean
+  partner: string | null
+  highlightDays: number | null
+  imageUrl: string | null
+  benefits: string[]
+  steps: string[]
+  note: string
+}
+
+/** A row of `GET /redemptions`. */
+export type RedemptionRow = {
+  id: string
+  rewardTitle: string
+  rewardKind: RewardKind | null
+  memberId: string | null
+  memberName: string | null
+  memberVerified: boolean
+  pointsSpent: number
+  code: string | null
+  status: RedemptionStatus
+  createdAt: string | null
+  fulfilledAt: string | null
 }
