@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'app_environment.dart';
 
 /// Compile-time configuration, resolved from `--dart-define` values.
@@ -11,8 +13,13 @@ import 'app_environment.dart';
 abstract final class AppConfig {
   static const String appName = 'Back Of House';
 
+  /// A release build with no `APP_ENV` is treated as production, so a
+  /// forgotten define can never ship a dev build to the stores.
   static final AppEnvironment environment = AppEnvironment.fromName(
-    const String.fromEnvironment('APP_ENV', defaultValue: 'dev'),
+    const String.fromEnvironment(
+      'APP_ENV',
+      defaultValue: kReleaseMode ? 'prod' : 'dev',
+    ),
   );
 
   /// Root of the app API surface (`contracts/app/openapi.yaml`, ADR-031).
@@ -31,21 +38,37 @@ abstract final class AppConfig {
   static const String termsUrl = '$webBaseUrl/terms-and-conditions';
   static const String privacyUrl = '$webBaseUrl/privacy-policy';
 
-  /// Wire-level request/response logging. Never enable for release builds.
-  static const bool enableNetworkLogging = bool.fromEnvironment(
-    'ENABLE_NETWORK_LOGGING',
-    defaultValue: true,
+  /// Request logging (method, path, status, timing, error code and trace id;
+  /// never bodies or headers). Always off in production.
+  static final bool enableNetworkLogging = resolveNetworkLogging(
+    requested: const bool.fromEnvironment(
+      'ENABLE_NETWORK_LOGGING',
+      defaultValue: true,
+    ),
+    environment: environment,
   );
 
   /// Serve repositories from in-memory mock data sources instead of the API.
-  /// On by default so a bare `flutter run` works without a backend.
-  /// `config/dev-api.json`, `config/staging.json` and `config/prod.json`
-  /// switch it off. Only auth is wired to the API so far; the other features
-  /// still read their mocks either way.
-  static const bool useMockData = bool.fromEnvironment(
-    'USE_MOCK_DATA',
-    defaultValue: true,
+  /// On by default in dev so a bare `flutter run` works without a backend;
+  /// `config/dev-api.json` switches it off. Staging and production always
+  /// talk to the API, whatever the define says. Tests and goldens build the
+  /// mock sources directly.
+  static final bool useMockData = resolveMockData(
+    requested: const bool.fromEnvironment('USE_MOCK_DATA', defaultValue: true),
+    environment: environment,
   );
+
+  @visibleForTesting
+  static bool resolveMockData({
+    required bool requested,
+    required AppEnvironment environment,
+  }) => requested && environment.isDev;
+
+  @visibleForTesting
+  static bool resolveNetworkLogging({
+    required bool requested,
+    required AppEnvironment environment,
+  }) => requested && !environment.isProd;
 
   static const Duration connectTimeout = Duration(seconds: 20);
   static const Duration receiveTimeout = Duration(seconds: 30);

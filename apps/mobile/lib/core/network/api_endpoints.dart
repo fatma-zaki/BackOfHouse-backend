@@ -90,7 +90,6 @@ abstract final class ApiEndpoints {
       '/company/supplier-responses/$id';
   static String supplierResponseStatus(String id) =>
       '/company/supplier-responses/$id/status';
-  static const String courses = '/courses';
   static const String events = '/events';
   static String event(String id) => '/events/$id';
   static String eventRegistration(String id) => '/events/$id/registration';

@@ -80,6 +80,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل المحتوى الآن. تحقق من اتصالك وحاول مجددًا.';
 
   @override
+  String get offlineStateTitle => 'أنت غير متصل';
+
+  @override
   String get emptyStateTitle => 'لا شيء على المسرح بعد';
 
   @override

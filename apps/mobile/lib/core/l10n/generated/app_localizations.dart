@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'We couldn\'t load this right now. Check your connection and try again.'**
   String get errorStateMessage;
 
+  /// No description provided for @offlineStateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get offlineStateTitle;
+
   /// No description provided for @emptyStateTitle.
   ///
   /// In en, this message translates to:

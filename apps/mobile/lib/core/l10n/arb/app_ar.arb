@@ -23,6 +23,7 @@
   "stateImageUnavailable": "الصورة غير متاحة",
   "errorStateTitle": "حدث خلل خلف الكواليس",
   "errorStateMessage": "تعذّر تحميل المحتوى الآن. تحقق من اتصالك وحاول مجددًا.",
+  "offlineStateTitle": "أنت غير متصل",
   "emptyStateTitle": "لا شيء على المسرح بعد",
   "emptyStateMessage": "سيظهر المحتوى هنا فور توفره.",
   "comingSoonTitle": "قريبًا",
