@@ -19,6 +19,7 @@ import {
   PointEntryView,
   PointsService,
 } from '../../../modules/engagement';
+import { MembersService } from '../../../modules/identity';
 import { Idempotent } from '../../../platform/idempotency';
 import { RequirePermission } from '../require-permission.decorator';
 
@@ -92,14 +93,26 @@ const OBJECT_BODY = { schema: { type: 'object' } };
 @ApiCookieAuth('adminSession')
 @Controller('points')
 export class AdminPointsController {
-  constructor(private readonly points: PointsService) {}
+  constructor(
+    private readonly points: PointsService,
+    private readonly members: MembersService,
+  ) {}
 
   @Get('ledger')
   @RequirePermission('points.view')
   @ApiOkResponse(OK)
   async ledger(@CurrentActor() actor: Actor | undefined, @Query() query: LedgerQueryDto) {
     const { items, total } = await this.points.ledger(actor, query);
-    return adminPage(items.map(presentPointsTransactionAdmin), query, total);
+    // The ledger spans all members: name whose entry each row is.
+    const names = await this.members.namesOf(items.map((e) => e.userId));
+    return adminPage(
+      items.map((e) => ({
+        ...presentPointsTransactionAdmin(e),
+        member: names.has(e.userId) ? { id: e.userId, full_name: names.get(e.userId)! } : null,
+      })),
+      query,
+      total,
+    );
   }
 
   @Post('adjustments')

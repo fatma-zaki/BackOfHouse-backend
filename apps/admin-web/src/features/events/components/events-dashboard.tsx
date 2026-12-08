@@ -1,59 +1,56 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSession } from '@/app/providers/session'
 import { ErrorState } from '@/components/shared/error-state'
+import type { EventsFilters } from '@/features/events/api/get-events-dashboard'
 import { EventsDetail } from '@/features/events/components/events-detail'
+import { EventsFormDialog } from '@/features/events/components/events-form-dialog'
 import { EventsHeader } from '@/features/events/components/events-header'
 import { EventsKpiGrid } from '@/features/events/components/events-kpi-grid'
 import { EventsTable } from '@/features/events/components/events-table'
-import { useEventsDashboard } from '@/features/events/hooks/use-events-dashboard'
 import {
-  countByTab,
-  filterEvents,
-  uniqueOptionValues,
-} from '@/features/events/lib/filter-events'
-import type { EventsTabId } from '@/features/events/types/events.types'
+  useEventCounts,
+  useEventsDashboard,
+} from '@/features/events/hooks/use-events-dashboard'
+import type { EventRow } from '@/features/events/types/events.types'
+
+type FormState = { open: false } | { open: true; event: EventRow | null }
 
 export function EventsDashboard() {
   const { t } = useTranslation()
-
-  const [tab, setTab] = useState<EventsTabId>('past')
-  const [cityId, setCityId] = useState('all')
+  const canManage = useSession().hasPermission('events.manage')
+  const [filters, setFilters] = useState<EventsFilters>({
+    tab: 'upcoming',
+    city: 'all',
+  })
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [form, setForm] = useState<FormState>({ open: false })
+  // Cities seen so far, for the filter (the API sends no city list).
+  const [seenCities, setSeenCities] = useState<string[]>([])
 
-  const { data, isPending, isError, refetch } = useEventsDashboard()
-
+  const { data, isPending, isError, refetch } = useEventsDashboard(filters)
+  const counts = useEventCounts()
   const rows = data?.events ?? []
 
-  const tabCounts = useMemo(() => countByTab(rows), [rows])
+  const newCities = rows
+    .map((row) => row.city)
+    .filter(
+      (city): city is string =>
+        Boolean(city) && !seenCities.includes(city as string),
+    )
+  if (newCities.length > 0) {
+    setSeenCities((current) => [...new Set([...current, ...newCities])].sort())
+  }
 
-  const visibleRows = useMemo(
-    () =>
-      filterEvents(rows, {
-        tab,
-        cityId,
-      }),
-    [rows, tab, cityId],
-  )
-
-  const selected =
-    visibleRows.find((row) => row.id === selectedId) ?? visibleRows[0] ?? null
-
-  const effectiveSelectedId = selected?.id ?? null
-
-  const cityOptions = useMemo(() => {
-    const values = uniqueOptionValues(rows, (row) => row.cityId)
-    return [
-      { value: 'all', label: t('events.filters.allCities') },
-      ...values.map((value) => ({
-        value,
-        label: t(`events.cities.${value}`),
-      })),
-    ]
-  }, [rows, t])
+  const selected = rows.find((row) => row.id === selectedId) ?? rows[0] ?? null
 
   return (
     <div className="flex flex-col gap-4">
-      <EventsHeader />
+      <EventsHeader
+        onNewEvent={
+          canManage ? () => setForm({ open: true, event: null }) : undefined
+        }
+      />
 
       {!isPending && isError ? (
         <ErrorState
@@ -69,24 +66,46 @@ export function EventsDashboard() {
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(20rem,1fr)]">
             <EventsTable
-              rows={visibleRows}
-              selectedId={effectiveSelectedId}
+              rows={rows}
+              selectedId={selected?.id ?? null}
               isLoading={isPending}
-              onSelect={(id) => setSelectedId(id)}
-              tab={tab}
-              onTabChange={(next) => {
-                setTab(next)
+              onSelect={setSelectedId}
+              tab={filters.tab}
+              onTabChange={(tab) => {
+                setFilters((current) => ({ ...current, tab }))
                 setSelectedId(null)
               }}
-              tabCounts={tabCounts}
-              cityId={cityId}
-              onCityChange={setCityId}
-              cityOptions={cityOptions}
+              tabCounts={counts.data}
+              cityId={filters.city}
+              onCityChange={(city) => {
+                setFilters((current) => ({ ...current, city }))
+                setSelectedId(null)
+              }}
+              cityOptions={[
+                { value: 'all', label: t('events.filters.allCities') },
+                ...seenCities.map((city) => ({ value: city, label: city })),
+              ]}
             />
-            <EventsDetail event={selected} isLoading={isPending} />
+            <EventsDetail
+              event={selected}
+              isLoading={isPending}
+              onEdit={
+                canManage && selected
+                  ? () => setForm({ open: true, event: selected })
+                  : undefined
+              }
+            />
           </div>
         </>
       )}
+
+      <EventsFormDialog
+        open={form.open}
+        event={form.open ? form.event : null}
+        onOpenChange={(open) => {
+          if (!open) setForm({ open: false })
+        }}
+      />
     </div>
   )
 }

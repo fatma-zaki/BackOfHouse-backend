@@ -1,92 +1,55 @@
+import type { AdminSchema } from '@/lib/admin-api'
+
 export type RewardsDateRange = {
   from: Date
   to: Date
 }
 
-export type RewardsDateRangeKey = {
-  from: string
-  to: string
-}
-
-export type RewardsTabId = 'catalog' | 'redemptions' | 'ledger'
+/** The ledger is live; the catalog and redemptions arrive with backend Phase 6C. */
+export type RewardsTabId = 'ledger' | 'catalog' | 'redemptions'
 
 export const REWARDS_TAB_IDS: readonly RewardsTabId[] = [
+  'ledger',
   'catalog',
   'redemptions',
-  'ledger',
 ] as const
 
-export type RewardThumbnailTone =
-  | 'violet'
-  | 'sky'
-  | 'mint'
-  | 'amber'
-  | 'rose'
-  | 'slate'
+export type PointsType = AdminSchema<'PointsTransaction'>['type']
 
-export type RewardStock =
-  | { kind: 'unlimited' }
-  | { kind: 'limited'; left: number; total: number }
+export const POINTS_TYPES: readonly PointsType[] = [
+  'EVENT_ATTENDANCE',
+  'VOLUNTEER_SHIFT',
+  'PROFILE_COMPLETED',
+  'REFERRAL',
+  'WORKSHOP_ATTENDANCE',
+  'REWARD_REDEMPTION',
+  'MANUAL_ADJUSTMENT',
+  'REVERSAL',
+]
 
-export type RewardRow = {
+/** A row of `GET /points/ledger`. */
+export type LedgerRow = {
   id: string
-  titleKey: string
-  subtitleKey: string
-  thumbnailTone: RewardThumbnailTone
-  costPoints: number
-  stock: RewardStock
-  redeemed: number
-  live: boolean
+  memberId: string | null
+  memberName: string | null
+  amount: number
+  type: PointsType
+  title: string | null
+  reason: string | null
+  createdBy: string | null
+  createdAt: string
 }
 
 export type EarnRuleRow = {
-  id: string
-  labelKey: string
+  key: string
+  activityKey: string
   points: number
+  enabled: boolean
+  limitNote: string | null
 }
 
-export type AdjustmentMemberOption = {
-  id: string
-  memberKey: string
-  pointsBalance: number
-}
-
-export type RewardsKpiId =
-  | 'pointsAwarded'
-  | 'pointsRedeemed'
-  | 'redemptions'
-  | 'waitingFulfillment'
-
-export type RewardsKpiDelta =
-  | {
-      kind: 'percentVsMonth'
-      value: number
-      monthKey: string
-      tone: 'up' | 'down' | 'neutral'
-    }
-  | {
-      kind: 'oldestDays'
-      value: number
-      tone: 'warning'
-    }
-
+/** Counts of ledger entries in the range (the API sends no KPIs here). */
 export type RewardsKpiMetric = {
-  id: RewardsKpiId
-  value: string
-  periodMonthKey?: string
-  delta?: RewardsKpiDelta
-}
-
-export type RewardsDashboardData = {
-  range: RewardsDateRangeKey
-  kpis: readonly RewardsKpiMetric[]
-  rewards: readonly RewardRow[]
-  earnRules: readonly EarnRuleRow[]
-  adjustmentMembers: readonly AdjustmentMemberOption[]
-  pendingRedemptionsCount: number
-  manualAdjustmentDefaults: {
-    memberId: string
-    pointsDelta: string
-    reasonKey: string
-  }
+  id: 'entries' | 'eventAttendance' | 'adjustments'
+  value: number
 }

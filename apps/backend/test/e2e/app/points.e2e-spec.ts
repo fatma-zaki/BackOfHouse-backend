@@ -110,6 +110,11 @@ describe('Points (e2e)', () => {
     expect(ledger.status).toBe(200);
     expect(contractErrors('admin', 'get', '/points/ledger', 200, ledger.body)).toEqual([]);
     expect(ledger.body.meta.total).toBe(2);
+    // The ledger spans all members, so each row names whose entry it is.
+    expect(ledger.body.data.map((e: { member: unknown }) => e.member)).toEqual([
+      { id: member.userId, full_name: 'Huda Rigger' },
+      { id: member.userId, full_name: 'Huda Rigger' },
+    ]);
     const ofUser = await staff('get', `/users/${member.userId}/points?limit=1`, 'SUPPORT');
     expect(contractErrors('admin', 'get', '/users/{id}/points', 200, ofUser.body)).toEqual([]);
     expect(ofUser.body.meta.has_more).toBe(true);

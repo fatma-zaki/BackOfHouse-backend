@@ -1,25 +1,33 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
-  getRewardsDashboard,
-  toRewardsDateRangeKey,
+  getEarnRules,
+  getLedger,
+  getRewardsKpis,
+  type LedgerFilters,
 } from '@/features/rewards/api/get-rewards-dashboard'
 import { rewardsKeys } from '@/features/rewards/query-keys'
-import type { RewardsDateRange } from '@/features/rewards/types/rewards.types'
 
-type UseRewardsDashboardParams = {
-  range: RewardsDateRange
-  enabled?: boolean
+export function useLedger(filters: LedgerFilters) {
+  return useQuery({
+    queryKey: rewardsKeys.ledger(filters),
+    queryFn: () => getLedger(filters),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useRewardsDashboard({
-  range,
-  enabled = true,
-}: UseRewardsDashboardParams) {
-  const rangeKey = toRewardsDateRangeKey(range)
-
+export function useRewardsKpis(from: Date, to: Date) {
   return useQuery({
-    queryKey: rewardsKeys.dashboard(rangeKey),
-    queryFn: () => getRewardsDashboard({ range }),
+    queryKey: rewardsKeys.kpis(from, to),
+    queryFn: () => getRewardsKpis({ from, to }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Earning rules need rewards.view; skip the call without it. */
+export function useEarnRules(enabled: boolean) {
+  return useQuery({
+    queryKey: rewardsKeys.earnRules(),
+    queryFn: getEarnRules,
     enabled,
   })
 }

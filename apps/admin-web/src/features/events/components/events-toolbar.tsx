@@ -38,7 +38,11 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
           )}
         >
           {selected?.label ?? label}
-          <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+          <ChevronDown
+            data-icon="inline-end"
+            className="size-3"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[10rem]">
@@ -62,7 +66,7 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
 type EventsToolbarProps = {
   tab: EventsTabId
   onTabChange: (tab: EventsTabId) => void
-  tabCounts: Record<EventsTabId, number>
+  tabCounts?: Record<EventsTabId, number>
   cityId: string
   onCityChange: (value: string) => void
   cityOptions: readonly { value: string; label: string }[]
@@ -101,7 +105,9 @@ export function EventsToolbar({
                   : 'bg-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              {t(`events.tabs.${tabId}`, { count: tabCounts[tabId] })}
+              {tabCounts
+                ? t(`events.tabs.${tabId}`, { count: tabCounts[tabId] })
+                : t(`events.tabNames.${tabId}`)}
             </button>
           )
         })}

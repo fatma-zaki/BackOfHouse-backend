@@ -9,8 +9,10 @@ type EventsPointsStatusBadgeProps = {
 
 function statusForPointsStatusId(
   statusId: EventPointsStatusId,
-): 'warning' | 'success' | 'info' {
+): 'warning' | 'success' | 'info' | 'neutral' {
   switch (statusId) {
+    case 'upcoming':
+      return 'neutral'
     case 'awaitingCheckIns':
       return 'warning'
     case 'pointsAwarded':

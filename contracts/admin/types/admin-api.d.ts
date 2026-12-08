@@ -2256,6 +2256,12 @@ export interface components {
             } | null;
             /** Format: date-time */
             created_at: string;
+            /** @description GET /points/ledger only, whose entry this is (the ledger spans all members). */
+            member?: {
+                /** Format: uuid */
+                id: string;
+                full_name: string;
+            } | null;
         };
         Reward: {
             /** Format: uuid */

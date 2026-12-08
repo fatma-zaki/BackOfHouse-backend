@@ -1,13 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Link } from 'react-router-dom'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import type { EarnRuleRow } from '@/features/rewards/types/rewards.types'
 
@@ -28,17 +22,13 @@ export function RewardsEarnRulesCard({
         <CardTitle className="text-sm font-bold">
           {t('rewards.earnRules.title')}
         </CardTitle>
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          className="h-auto px-0 text-xs font-bold text-primary"
-          onClick={() => {
-            toast.message(t('rewards.toasts.editRules'))
-          }}
+        {/* Earning rules are edited in Settings (settings.manage). */}
+        <Link
+          to="/admin/settings"
+          className="text-xs font-bold text-primary hover:underline"
         >
           {t('rewards.earnRules.editRules')}
-        </Button>
+        </Link>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-0 pt-0">
@@ -52,25 +42,27 @@ export function RewardsEarnRulesCard({
           <ul className="divide-y divide-border">
             {rules.map((rule) => (
               <li
-                key={rule.id}
+                key={rule.key}
                 className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <span className="text-sm text-foreground">
-                  {t(`rewards.earnRules.items.${rule.labelKey}`)}
+                  {t(`settings.pointsRules.activities.${rule.activityKey}`)}
                 </span>
                 <span
                   className={cn(
                     'shrink-0 text-sm font-bold tabular-nums',
-                    rule.points > 0
+                    rule.enabled && rule.points > 0
                       ? 'text-success'
                       : 'text-muted-foreground',
                   )}
                 >
-                  {rule.points > 0
-                    ? t('rewards.earnRules.pointsPositive', {
-                        count: rule.points,
-                      })
-                    : t('rewards.earnRules.pointsZero')}
+                  {!rule.enabled
+                    ? t('rewards.earnRules.off')
+                    : rule.points > 0
+                      ? t('rewards.earnRules.pointsPositive', {
+                          count: rule.points,
+                        })
+                      : t('rewards.earnRules.pointsZero')}
                 </span>
               </li>
             ))}
