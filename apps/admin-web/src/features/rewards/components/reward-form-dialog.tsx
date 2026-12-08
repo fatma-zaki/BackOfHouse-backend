@@ -49,9 +49,12 @@ type Form = {
   partner: string
   highlightDays: string
   imageUrl: string
-  benefits: string
-  steps: string
-  note: string
+  benefitsEn: string
+  benefitsAr: string
+  stepsEn: string
+  stepsAr: string
+  noteEn: string
+  noteAr: string
   live: boolean
 }
 
@@ -69,9 +72,12 @@ function initialForm(reward: RewardRow | null): Form {
     partner: reward?.partner ?? '',
     highlightDays: reward?.highlightDays ? String(reward.highlightDays) : '',
     imageUrl: reward?.imageUrl ?? '',
-    benefits: reward?.benefits.join('\n') ?? '',
-    steps: reward?.steps.join('\n') ?? '',
-    note: reward?.note ?? '',
+    benefitsEn: reward?.benefitsEn.join('\n') ?? '',
+    benefitsAr: reward?.benefitsAr.join('\n') ?? '',
+    stepsEn: reward?.stepsEn.join('\n') ?? '',
+    stepsAr: reward?.stepsAr.join('\n') ?? '',
+    noteEn: reward?.noteEn ?? '',
+    noteAr: reward?.noteAr ?? '',
     live: reward?.live ?? false,
   }
 }
@@ -145,9 +151,12 @@ function FormBody({
             ? Number(form.highlightDays)
             : null,
         image_url: form.imageUrl.trim() || null,
-        benefits: lines(form.benefits),
-        steps: lines(form.steps),
-        note: form.note.trim(),
+        benefits_i18n: {
+          en: lines(form.benefitsEn),
+          ar: lines(form.benefitsAr),
+        },
+        steps_i18n: { en: lines(form.stepsEn), ar: lines(form.stepsAr) },
+        note_i18n: { en: form.noteEn.trim(), ar: form.noteAr.trim() },
         live: form.live,
       }),
     onSuccess: async () => {
@@ -376,40 +385,47 @@ function FormBody({
           />,
           'image_url',
         )}
-        {field(
-          'benefits',
-          'rewards.form.benefits',
-          <Textarea
-            id="reward-benefits"
-            rows={3}
-            placeholder={t('rewards.form.onePerLine')}
-            value={form.benefits}
-            onChange={(e) => set('benefits', e.target.value)}
-          />,
+        {(['benefits', 'steps'] as const).map((list) =>
+          (['En', 'Ar'] as const).map((lang) => {
+            const key = `${list}${lang}` as const
+            return (
+              <div key={key}>
+                {field(
+                  key,
+                  `rewards.form.${key}`,
+                  <Textarea
+                    id={`reward-${key}`}
+                    dir={lang === 'Ar' ? 'rtl' : 'ltr'}
+                    rows={3}
+                    placeholder={t('rewards.form.onePerLine')}
+                    value={form[key]}
+                    onChange={(e) => set(key, e.target.value)}
+                  />,
+                  `${list}_i18n.${lang.toLowerCase()}`,
+                )}
+              </div>
+            )
+          }),
         )}
-        {field(
-          'steps',
-          'rewards.form.steps',
-          <Textarea
-            id="reward-steps"
-            rows={3}
-            placeholder={t('rewards.form.onePerLine')}
-            value={form.steps}
-            onChange={(e) => set('steps', e.target.value)}
-          />,
-        )}
-        <div className="sm:col-span-2">
-          {field(
-            'note',
-            'rewards.form.note',
-            <Input
-              id="reward-note"
-              maxLength={500}
-              value={form.note}
-              onChange={(e) => set('note', e.target.value)}
-            />,
-          )}
-        </div>
+        {(['En', 'Ar'] as const).map((lang) => {
+          const key = `note${lang}` as const
+          return (
+            <div key={key}>
+              {field(
+                key,
+                `rewards.form.${key}`,
+                <Input
+                  id={`reward-${key}`}
+                  dir={lang === 'Ar' ? 'rtl' : 'ltr'}
+                  maxLength={500}
+                  value={form[key]}
+                  onChange={(e) => set(key, e.target.value)}
+                />,
+                `note_i18n.${lang.toLowerCase()}`,
+              )}
+            </div>
+          )
+        })}
         <label className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:col-span-2">
           <span className="text-sm">
             <span className="block font-bold">{t('rewards.form.live')}</span>

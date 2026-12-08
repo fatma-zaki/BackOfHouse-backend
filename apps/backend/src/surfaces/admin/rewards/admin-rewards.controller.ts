@@ -51,9 +51,12 @@ export function presentRewardAdmin(v: RewardView) {
     redeemed_count: v.redeemedCount,
     partner: v.partner,
     highlight_days: v.highlightDays,
-    benefits: v.benefits,
-    steps: v.steps,
-    note: v.note,
+    benefits: v.benefits.en,
+    benefits_i18n: v.benefits,
+    steps: v.steps.en,
+    steps_i18n: v.steps,
+    note: v.note.en,
+    note_i18n: v.note,
   };
 }
 

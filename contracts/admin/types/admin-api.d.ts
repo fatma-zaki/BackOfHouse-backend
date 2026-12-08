@@ -2173,6 +2173,11 @@ export interface components {
             en?: string;
             ar?: string;
         };
+        /** @description Bilingual list of short lines. Member endpoints return the Accept-Language list, or the English one when the Arabic list is empty. */
+        LocalizedLines: {
+            en?: string[];
+            ar?: string[];
+        };
         PageMeta: {
             page: number;
             page_size: number;
@@ -2295,10 +2300,15 @@ export interface components {
             redeemed_count?: number;
             partner?: string | null;
             highlight_days?: number | null;
+            /** @description English benefits. Writing it keeps the Arabic; `benefits_i18n` wins when both are sent. */
             benefits?: string[];
-            /** @description How to use it once redeemed */
+            benefits_i18n?: components["schemas"]["LocalizedLines"];
+            /** @description How to use it once redeemed, in English. `steps_i18n` wins when both are sent. */
             steps?: string[];
+            steps_i18n?: components["schemas"]["LocalizedLines"];
+            /** @description English note. `note_i18n` wins when both are sent. */
             note?: string;
+            note_i18n?: components["schemas"]["LocalizedText"];
         };
         Redemption: {
             /** Format: uuid */

@@ -40,7 +40,8 @@ export const SEEDERS: readonly Seeder[] = [
     name: 'rewards: sample catalog (points-architecture.md §11)',
     environments: ['local', 'test', 'staging'],
     run: async (prisma) => {
-      process.stdout.write(`  sample rewards created: ${await seedSampleRewards(prisma)}
+      const { created, translated } = await seedSampleRewards(prisma);
+      process.stdout.write(`  sample rewards created: ${created}, given Arabic text: ${translated}
 `);
     },
   },

@@ -29,9 +29,12 @@ function toRewardRow(r: ApiReward): RewardRow {
     partner: r.partner ?? null,
     highlightDays: r.highlight_days ?? null,
     imageUrl: r.image_url ?? null,
-    benefits: r.benefits ?? [],
-    steps: r.steps ?? [],
-    note: r.note ?? '',
+    benefitsEn: r.benefits_i18n?.en ?? r.benefits ?? [],
+    benefitsAr: r.benefits_i18n?.ar ?? [],
+    stepsEn: r.steps_i18n?.en ?? r.steps ?? [],
+    stepsAr: r.steps_i18n?.ar ?? [],
+    noteEn: r.note_i18n?.en ?? r.note ?? '',
+    noteAr: r.note_i18n?.ar ?? '',
   }
 }
 
