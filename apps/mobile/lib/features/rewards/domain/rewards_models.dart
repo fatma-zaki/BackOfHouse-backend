@@ -130,12 +130,37 @@ class PointsTransaction {
   bool get isEarned => points >= 0;
 }
 
-enum RewardCategory { learn, attend, career, community }
+enum RewardCategory {
+  learn('LEARN'),
+  attend('ATTEND'),
+  career('CAREER'),
+  community('COMMUNITY');
+
+  const RewardCategory(this.wireValue);
+
+  final String wireValue;
+
+  static RewardCategory fromWire(String? value) => values.firstWhere(
+    (c) => c.wireValue == value?.toUpperCase(),
+    orElse: () => community,
+  );
+}
 
 /// Visual family for a reward's icon.
 /// [highlight] is a temporary, points-funded visibility benefit. It is not
 /// verification and not a paid Featured / Promoted placement.
-enum RewardKind { course, ticket, highlight, report, community }
+enum RewardKind {
+  course,
+  ticket,
+  highlight,
+  report,
+  community;
+
+  static RewardKind fromWire(String? value) => values.firstWhere(
+    (k) => k.name.toUpperCase() == value?.toUpperCase(),
+    orElse: () => community,
+  );
+}
 
 @immutable
 class Reward {
@@ -151,6 +176,7 @@ class Reward {
     required this.note,
     this.image,
     this.available = true,
+    this.requiredLevel,
   });
 
   final String id;
@@ -166,6 +192,9 @@ class Reward {
 
   /// False for rewards announced but not yet redeemable ("Coming soon").
   final bool available;
+
+  /// Points level (1-4) needed to redeem, or `null` for every level.
+  final int? requiredLevel;
 }
 
 @immutable

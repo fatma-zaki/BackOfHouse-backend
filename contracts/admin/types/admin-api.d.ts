@@ -2262,16 +2262,24 @@ export interface components {
             id: string;
             title: string;
             description?: string | null;
-            /** @enum {string} */
-            category?: "LEARN" | "ATTEND" | "CAREER" | "COMMUNITY" | "VISIBILITY";
-            /** @enum {string} */
-            kind: "PROFILE_HIGHLIGHT" | "PARTNER_VOUCHER" | "COURSE" | "EVENT_PASS" | "MERCH";
+            /**
+             * @description The app's RewardCategory (one reward model for both surfaces, decided 2026-12-08).
+             * @enum {string}
+             */
+            category?: "LEARN" | "ATTEND" | "CAREER" | "COMMUNITY";
+            /**
+             * @description The app's RewardKind. HIGHLIGHT is a Profile Highlight: a points reward, never verification and never paid placement.
+             * @enum {string}
+             */
+            kind: "COURSE" | "TICKET" | "HIGHLIGHT" | "REPORT" | "COMMUNITY";
             image_url?: string | null;
             cost: number;
+            /** @description Points level (1-4) a member needs to redeem it; null for every level (LEVEL_TOO_LOW). */
             required_level?: number | null;
             /** @description Member's level is below requiredLevel */
             locked?: boolean;
             remaining?: number | null;
+            /** @description Redeemable. Off shows the reward to members as "Coming soon". */
             live?: boolean;
         };
         RewardAdmin: components["schemas"]["Reward"] & {
@@ -2281,6 +2289,10 @@ export interface components {
             redeemed_count?: number;
             partner?: string | null;
             highlight_days?: number | null;
+            benefits?: string[];
+            /** @description How to use it once redeemed */
+            steps?: string[];
+            note?: string;
         };
         Redemption: {
             /** Format: uuid */

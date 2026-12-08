@@ -147,6 +147,11 @@ describe('admin permission matrix (e2e)', () => {
         'POST /events/{id}/check-ins',
         'POST /events/{id}/award-points',
         'GET /users/{id}/events',
+        'GET /rewards',
+        'POST /rewards',
+        'PATCH /rewards/{id}',
+        'GET /redemptions',
+        'POST /redemptions/{id}/fulfil',
       ].sort(),
     );
   });

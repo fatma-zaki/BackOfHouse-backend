@@ -4,7 +4,13 @@ import { IsIn, IsOptional } from 'class-validator';
 import type { Actor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { AppPageMeta, AppPaginationQueryDto, Page } from '../../../common/pagination';
-import { ACTIVITY_OF, PointEntryView, PointsService, PointsSummaryView } from '../../../modules/engagement';
+import {
+  ACTIVITY_OF,
+  PointEntryView,
+  PointsService,
+  PointsSummaryView,
+  RewardsService,
+} from '../../../modules/engagement';
 import { IndividualsOnly } from '../account-context';
 
 /** contracts/app GET /me/points/transactions query. */
@@ -16,8 +22,8 @@ export class PointsHistoryQueryDto extends AppPaginationQueryDto {
 }
 
 /**
- * contracts/app `PointsSummary`. `next_benefit_at` is the next level's target until the
- * rewards catalog arrives (Phase 6C), when it becomes the cheapest reward above the balance.
+ * contracts/app `PointsSummary`. `next_benefit_at` is the cheapest redeemable reward above the
+ * balance, or the next level's target when there is none.
  */
 export function presentPointsSummary(s: PointsSummaryView, nextBenefitAt: number = s.levelTarget) {
   return {
@@ -50,12 +56,16 @@ const OK = { description: 'OK', schema: { type: 'object', properties: { data: {}
 @IndividualsOnly()
 @Controller('me/points')
 export class AppPointsController {
-  constructor(private readonly points: PointsService) {}
+  constructor(
+    private readonly points: PointsService,
+    private readonly rewards: RewardsService,
+  ) {}
 
   @Get()
   @ApiOkResponse(OK)
   async summary(@CurrentActor() actor: Actor | undefined) {
-    return presentPointsSummary(await this.points.summary(actor));
+    const summary = await this.points.summary(actor);
+    return presentPointsSummary(summary, await this.rewards.nextBenefitAt(summary.balance, summary.levelTarget));
   }
 
   @Get('transactions')

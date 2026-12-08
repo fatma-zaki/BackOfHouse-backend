@@ -103,3 +103,100 @@ model EarningRule {
   @@map("earning_rules")
   @@schema("app")
 }
+
+/// contracts/app `RewardCategory`.
+enum RewardCategory {
+  LEARN
+  ATTEND
+  CAREER
+  COMMUNITY
+
+  @@map("reward_category")
+  @@schema("app")
+}
+
+/// contracts/app `RewardKind`. HIGHLIGHT is a Profile Highlight: a points reward, never
+/// verification and never paid placement.
+enum RewardKind {
+  COURSE
+  TICKET
+  HIGHLIGHT
+  REPORT
+  COMMUNITY
+
+  @@map("reward_kind")
+  @@schema("app")
+}
+
+/// contracts/admin `Redemption.status`.
+enum RedemptionStatus {
+  PENDING_FULFILMENT
+  FULFILLED
+  CANCELLED
+
+  @@map("redemption_status")
+  @@schema("app")
+}
+
+/// The rewards catalog (BQ-76): points are spent on a reward. Titles and descriptions are
+/// bilingual; benefits, steps and the note are shown as written. `available` false shows the
+/// reward as "Coming soon" and refuses redeeming (`REWARD_UNAVAILABLE`). `stock` is what is
+/// left (null = unlimited), taken down under a row lock on each redemption. Spending never
+/// lowers the level, so a level gate stays met after redeeming.
+model Reward {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  category         RewardCategory
+  kind             RewardKind
+  titleEn          String         @map("title_en")
+  titleAr          String         @default("") @map("title_ar")
+  descriptionEn    String         @default("") @map("description_en")
+  descriptionAr    String         @default("") @map("description_ar")
+  cost             Int
+  benefits         String[]       @default([])
+  steps            String[]       @default([])
+  note             String         @default("")
+  imageUrl         String?        @map("image_url")
+  available        Boolean        @default(false)
+  /// The level a member needs to redeem it (1–4), or null for every level (`LEVEL_TOO_LOW`).
+  requiredLevel    Int?           @map("required_level")
+  stock            Int?
+  partner          String?
+  highlightDays    Int?           @map("highlight_days")
+  createdByStaffId String?        @map("created_by_staff_id") @db.Uuid
+  updatedByStaffId String?        @map("updated_by_staff_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy        StaffAccount?  @relation("RewardCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_rewards__created_by_staff_id")
+  updatedBy        StaffAccount?  @relation("RewardUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_rewards__updated_by_staff_id")
+  redemptions      Redemption[]
+
+  @@index([category, cost], map: "ix_rewards__category_cost")
+  @@map("rewards")
+  @@schema("app")
+}
+
+/// A member's redemption: the reward as it was, the points spent (the matching negative
+/// REWARD_REDEMPTION ledger entry) and the code to use it. Back of House marks it fulfilled.
+model Redemption {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  rewardId           String           @map("reward_id") @db.Uuid
+  userId             String           @map("user_id") @db.Uuid
+  pointsSpent        Int              @map("points_spent")
+  code               String
+  validUntil         DateTime?        @map("valid_until") @db.Timestamptz(6)
+  status             RedemptionStatus @default(PENDING_FULFILMENT)
+  ledgerEntryId      String           @map("ledger_entry_id") @db.Uuid
+  fulfilledAt        DateTime?        @map("fulfilled_at") @db.Timestamptz(6)
+  fulfilledByStaffId String?          @map("fulfilled_by_staff_id") @db.Uuid
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  reward             Reward           @relation(fields: [rewardId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_redemptions__reward_id")
+  user               User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_redemptions__user_id")
+  fulfilledBy        StaffAccount?    @relation(fields: [fulfilledByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_redemptions__fulfilled_by_staff_id")
+
+  @@unique([code], map: "uq_redemptions__code")
+  @@unique([ledgerEntryId], map: "uq_redemptions__ledger_entry_id")
+  @@index([userId, createdAt(sort: Desc)], map: "ix_redemptions__user_created_at")
+  @@index([status, createdAt(sort: Desc)], map: "ix_redemptions__status_created_at")
+  @@map("redemptions")
+  @@schema("app")
+}

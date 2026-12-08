@@ -306,11 +306,13 @@ Decay is **applied at calculation time**. Ledger amounts are never mutated. Deca
 
 ## 11. Rewards
 
-> **Decisions BQ-08 (2026-09-15) and BQ-59 (2026-09-17):** points are **not a currency** and are **never deducted** when a Reward is used. Points **unlock** Levels, Rewards and Benefits.
+> **Decision BQ-76 (2026-10-11) supersedes BQ-08 and BQ-59:** points **are spent** when a reward is redeemed. The level comes from lifetime **earned** points, so spending never lowers it. Built in Phase 6C (2026-12-08).
 
-- `rewards` is a **catalog of unlockable benefits** (`database-entities.md`). A reward is unlocked when the subject reaches `unlock_level_id` or `unlock_min_points`. Unlocking is **computed**; there is no redemption row, no spendable balance and no "spend points" endpoint.
-- A `DEBIT` in the ledger only ever means a **penalty** or a **decrease of a computed score**. It never means spending.
-- **Profile Highlight** (`PROFILE_HIGHLIGHT`) is a reward benefit. It is **separate from Verification** and from **Featured / Promoted** paid placement: the API exposes it as its own `highlight` field with its own label. Unlock level, activation, duration and whether it affects ranking → **BQ-71**.
+- `rewards` is the catalog (`engagement/services/rewards.service.ts`): bilingual title and description, cost, benefits, steps, note, `available` (off shows "Coming soon"), optional `stock` (what is left; null is unlimited) and optional `required_level` (1-4). One model serves both surfaces: the app's categories (LEARN, ATTEND, CAREER, COMMUNITY) and kinds (COURSE, TICKET, HIGHLIGHT, REPORT, COMMUNITY), decided 2026-12-08.
+- **Redeeming** is one transaction: lock the reward row, refuse `REWARD_UNAVAILABLE`, `LEVEL_TOO_LOW`, `OUT_OF_STOCK` or `INSUFFICIENT_POINTS` (all 409), write a negative `REWARD_REDEMPTION` ledger entry through `PointsService.credit` (balance row locked, never below zero), take the stock down and write the `redemptions` row with a code like `BOH-7K2Q-94XM`. Parallel redeems never oversell stock or overspend points.
+- Back of House sees redemptions waiting to be fulfilled and marks them `FULFILLED` (`rewards.fulfil`); fulfilling twice is 409 `INVALID_TRANSITION`.
+- `PointsSummary.next_benefit_at` is the cheapest redeemable reward above the balance, or the next level's target when there is none.
+- **Profile Highlight** (kind `HIGHLIGHT`, optional `highlight_days`) is a points reward. It is **separate from Verification** and from **Featured / Promoted** paid placement. Activation and whether it affects ranking → **BQ-71**.
 - **Companies to Watch** is a discovery section, not a reward and not paid placement (criteria → BQ-70).
 - Level **benefits** (§9.1, RG-22) are also delivered as eligibility checks (e.g. `event_ticket_types.min_level_id`), without consuming points.
 - "Coupons & perks" (§6) belong to deferred **billing** (rules §11), not to points.

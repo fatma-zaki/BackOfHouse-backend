@@ -1,23 +1,18 @@
+import '../../../core/media/app_image.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_envelope.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/utils/paginated.dart';
 import '../domain/rewards_models.dart';
 import 'rewards_data_source.dart';
 
-/// Points over the app API (`/me/points`, `/me/points/transactions`).
-///
-/// The reward catalogue has no endpoint yet: it is browsed from
-/// [catalogue] (the sample data) and redeeming is refused, so no member
-/// ever spends points the server does not know about.
+/// Points and rewards over the app API (`/me/points*`, `/rewards*`).
+/// Redeeming is the server's: it checks availability, level, stock and
+/// balance, spends the points and issues the code.
 class RewardsRemoteDataSource implements RewardsDataSource {
-  const RewardsRemoteDataSource(this._api, {required this.catalogue});
+  const RewardsRemoteDataSource(this._api);
 
   final ApiClient _api;
-
-  /// Source of the reward catalogue until the rewards API ships.
-  final RewardsDataSource catalogue;
 
   @override
   Future<PointsSummary> getSummary() async => pointsSummaryFromJson(
@@ -46,15 +41,57 @@ class RewardsRemoteDataSource implements RewardsDataSource {
   Future<List<Reward>> getRewards({
     RewardCategory? category,
     String query = '',
-  }) => catalogue.getRewards(category: category, query: query);
+  }) async => ApiEnvelope.list(
+    await _api.get<dynamic>(
+      ApiEndpoints.rewards,
+      queryParameters: {
+        if (category != null) 'category': category.wireValue,
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    ),
+    rewardFromJson,
+  );
 
   @override
-  Future<Reward> getReward(String id) => catalogue.getReward(id);
+  Future<Reward> getReward(String id) async => rewardFromJson(
+    ApiEnvelope.data(await _api.get<dynamic>(ApiEndpoints.reward(id))),
+  );
 
   @override
-  Future<Redemption> redeem(String rewardId) async => throw const ApiException(
-    type: ApiErrorType.unknown,
-    serverMessage: 'Redeeming rewards is not on the API yet',
+  Future<Redemption> redeem(String rewardId) async {
+    final json = ApiEnvelope.data(
+      await _api.post<dynamic>(ApiEndpoints.rewardRedeem(rewardId)),
+    );
+    return Redemption(
+      reward: rewardFromJson(
+        (json['reward'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
+      code: json['code'] is String ? json['code'] as String : '',
+      remainingBalance: (json['remaining_balance'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+Reward rewardFromJson(Map<String, dynamic> json) {
+  List<String> strings(Object? list) => [
+    if (list is List)
+      for (final s in list)
+        if (s is String) s,
+  ];
+  String text(Object? value) => value is String ? value : '';
+  return Reward(
+    id: json['id']?.toString() ?? '',
+    category: RewardCategory.fromWire(json['category'] as String?),
+    kind: RewardKind.fromWire(json['kind'] as String?),
+    title: text(json['title']),
+    description: text(json['description']),
+    cost: (json['cost'] as num?)?.toInt() ?? 0,
+    benefits: strings(json['benefits']),
+    steps: strings(json['steps']),
+    note: text(json['note']),
+    image: AppImage.fromUrl(json['image_url'] as String?),
+    available: json['available'] == true,
+    requiredLevel: (json['required_level'] as num?)?.toInt(),
   );
 }
 

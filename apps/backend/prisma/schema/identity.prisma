@@ -69,6 +69,7 @@ model User {
   applications            Application[]
   pointEntries            PointEntry[]
   pointBalance            PointBalance?
+  redemptions             Redemption[]
   eventRegistrations      EventRegistration[]
 
   @@unique([email], map: "uq_users__email")

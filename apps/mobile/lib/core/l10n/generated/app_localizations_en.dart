@@ -303,6 +303,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'That file is too large. Upload a PDF, JPG or PNG up to 10 MB.';
 
   @override
+  String get errorLevelTooLow =>
+      'This reward needs a higher points level. Keep earning to unlock it.';
+
+  @override
+  String get errorOutOfStock => 'This reward has run out.';
+
+  @override
+  String get errorRewardUnavailable => 'This reward isn\'t available yet.';
+
+  @override
   String get errorEventFull => 'This event is full. No seats are left.';
 
   @override

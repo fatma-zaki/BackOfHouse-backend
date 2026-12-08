@@ -27,6 +27,7 @@ import {
 } from './opportunities/app-applications.controller';
 import { AppSuppliersController } from './opportunities/app-suppliers.controller';
 import { AppPointsController } from './rewards/app-points.controller';
+import { AppRewardsController } from './rewards/app-rewards.controller';
 import { AppEventsController } from './events/app-events.controller';
 
 /**
@@ -62,6 +63,7 @@ import { AppEventsController } from './events/app-events.controller';
     AppCompanyApplicantsController,
     AppSuppliersController,
     AppPointsController,
+    AppRewardsController,
     AppEventsController,
   ],
   providers: [AppUserAssembler],
