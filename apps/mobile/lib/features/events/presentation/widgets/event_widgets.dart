@@ -16,6 +16,9 @@ extension EventTypeL10n on EventType {
     EventType.workshop => l10n.eventFilterWorkshops,
     EventType.networking => l10n.eventFilterNetworking,
     EventType.expo => l10n.eventFilterExpos,
+    EventType.concert => l10n.eventFilterConcerts,
+    EventType.festival => l10n.eventFilterFestivals,
+    EventType.meetup => l10n.eventFilterMeetups,
   };
 
   /// Singular category, for tags.
@@ -24,6 +27,9 @@ extension EventTypeL10n on EventType {
     EventType.workshop => l10n.eventTypeWorkshop,
     EventType.networking => l10n.eventTypeNetworking,
     EventType.expo => l10n.eventTypeExpo,
+    EventType.concert => l10n.eventTypeConcert,
+    EventType.festival => l10n.eventTypeFestival,
+    EventType.meetup => l10n.eventTypeMeetup,
   };
 
   /// Category colour, shared by every event tag.
@@ -32,6 +38,9 @@ extension EventTypeL10n on EventType {
     EventType.workshop => BOHTagVariant.green,
     EventType.networking => BOHTagVariant.amber,
     EventType.expo => BOHTagVariant.blue,
+    EventType.concert => BOHTagVariant.accent,
+    EventType.festival => BOHTagVariant.amber,
+    EventType.meetup => BOHTagVariant.green,
   };
 
   IconData get icon => switch (this) {
@@ -39,6 +48,9 @@ extension EventTypeL10n on EventType {
     EventType.workshop => AppIcons.workshop,
     EventType.networking => AppIcons.people,
     EventType.expo => AppIcons.companies,
+    EventType.concert => AppIcons.star,
+    EventType.festival => AppIcons.ticket,
+    EventType.meetup => AppIcons.handshake,
   };
 }
 

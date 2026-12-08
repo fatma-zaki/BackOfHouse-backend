@@ -22,6 +22,7 @@ extension PointsActivityPresentation on PointsActivity {
     PointsActivity.volunteerShiftCompleted => l10n.activityVolunteerShift,
     PointsActivity.followedCompany => l10n.activityFollowedCompany,
     PointsActivity.redeemedReward => l10n.activityRedeemedReward,
+    PointsActivity.adjustment => l10n.activityAdjustment,
   };
 
   IconData get icon => switch (this) {
@@ -32,6 +33,7 @@ extension PointsActivityPresentation on PointsActivity {
     PointsActivity.volunteerShiftCompleted => AppIcons.heart,
     PointsActivity.followedCompany => AppIcons.follow,
     PointsActivity.redeemedReward => AppIcons.redeemed,
+    PointsActivity.adjustment => AppIcons.points,
   };
 }
 

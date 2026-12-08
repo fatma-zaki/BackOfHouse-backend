@@ -35,6 +35,9 @@ enum ApiErrorType {
   /// Apply: an earlier application to the listing blocks a new one.
   alreadyApplied,
 
+  /// Event registration: no seat is left.
+  eventFull,
+
   /// Supplier request: this company has already responded.
   alreadyResponded,
 
@@ -112,6 +115,7 @@ class ApiException implements Exception {
     'ALREADY_APPLIED' => ApiErrorType.alreadyApplied,
     'NOT_ELIGIBLE' => ApiErrorType.notEligible,
     'ALREADY_RESPONDED' => ApiErrorType.alreadyResponded,
+    'EVENT_FULL' => ApiErrorType.eventFull,
     'COMPANY_NOT_VERIFIED' => ApiErrorType.companyNotVerified,
     _ => null,
   };

@@ -305,6 +305,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الملف كبير جدًا. ارفع ملف PDF أو JPG أو PNG بحجم 10 ميجابايت كحد أقصى.';
 
   @override
+  String get errorEventFull =>
+      'اكتمل العدد في هذه الفعالية، لا توجد مقاعد متاحة.';
+
+  @override
   String get errorNotEligible => 'لا يمكنك التقديم على هذه الفرصة.';
 
   @override
@@ -550,6 +554,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activityRedeemedReward => 'استبدال مكافأة';
 
   @override
+  String get activityAdjustment => 'تعديل النقاط';
+
+  @override
   String get rewardsTitle => 'المكافآت';
 
   @override
@@ -694,6 +701,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventFilterExpos => 'معارض';
 
   @override
+  String get eventFilterConcerts => 'حفلات';
+
+  @override
+  String get eventFilterFestivals => 'مهرجانات';
+
+  @override
+  String get eventFilterMeetups => 'لقاءات';
+
+  @override
   String get eventTypeConference => 'مؤتمر';
 
   @override
@@ -704,6 +720,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventTypeExpo => 'معرض';
+
+  @override
+  String get eventTypeConcert => 'حفلة';
+
+  @override
+  String get eventTypeFestival => 'مهرجان';
+
+  @override
+  String get eventTypeMeetup => 'لقاء';
 
   @override
   String get eventFlagshipTag => 'رئيسية';

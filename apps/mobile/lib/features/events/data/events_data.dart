@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/data/mock_support.dart';
 import '../../../core/l10n/content_language.dart';
 import '../../../core/media/app_image.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/paginated.dart';
+import '../../auth/presentation/controllers/auth_controller.dart';
 import '../domain/event.dart';
 
 /// Transport for events: the API client or the in-memory mock.
@@ -142,9 +147,132 @@ class EventsMockDataSource implements EventsDataSource {
   }
 }
 
-/// TODO(api): select an `EventsRemoteDataSource` when
-/// `AppConfig.useMockData` is false.
+/// Mapping from the app API's `Event`, `EventSpeaker` and `AgendaItem`.
+abstract final class EventJson {
+  static Event event(Map<String, dynamic> json) => Event(
+    id: json['id']?.toString() ?? '',
+    title: _string(json['title']),
+    type: EventType.fromWire(json['type'] as String?),
+    startsAt: _dateTime(json['starts_at']),
+    endsAt: _dateTime(json['ends_at']),
+    city: _string(json['city']),
+    venue: _string(json['venue']),
+    organizer: _string(json['organizer']),
+    organizerVerified: json['organizer_verified'] == true,
+    description: _string(json['description']),
+    topics: _strings(json['topics']),
+    attendees: _int(json['attendees']),
+    image: AppImage.fromUrl(json['image_url'] as String?),
+    isRegistered: json['is_registered'] == true,
+    passCode: switch (json['pass_code']) {
+      final String code when code.trim().isNotEmpty => code,
+      _ => null,
+    },
+    accredited: json['accredited'] == true,
+    // Credited after verified attendance, never on registration.
+    pointsReward: _int(json['points_reward']),
+    networkPeers: _int(json['network_peers']),
+    matchScore: (json['match_score'] as num?)?.toInt(),
+    speakers: [
+      for (final s in _objects(json['speakers']))
+        EventSpeaker(
+          name: _string(s['name']),
+          role: _string(s['role']),
+          organization: _string(s['organization']),
+          photo: AppImage.fromUrl(s['photo_url'] as String?),
+          host: s['host'] == true,
+        ),
+    ],
+    agenda: [
+      for (final a in _objects(json['agenda']))
+        AgendaItem(
+          day: _int(a['day']),
+          startsAt: _dateTime(a['starts_at']),
+          endsAt: _dateTime(a['ends_at']),
+          title: _string(a['title']),
+          description: _string(a['description']),
+          format: switch (a['format']) {
+            final String f when f.trim().isNotEmpty => f,
+            _ => null,
+          },
+          keynote: a['keynote'] == true,
+        ),
+    ],
+  );
+
+  static Iterable<Map<String, dynamic>> _objects(Object? list) =>
+      list is List ? list.whereType<Map<String, dynamic>>() : const [];
+
+  static DateTime _dateTime(Object? value) =>
+      (value is String ? DateTime.tryParse(value)?.toLocal() : null) ??
+      DateTime.now();
+
+  static String _string(Object? value) => value is String ? value : '';
+
+  static int _int(Object? value) => value is num ? value.toInt() : 0;
+
+  static List<String> _strings(Object? list) => [
+    if (list is List)
+      for (final s in list)
+        if (s is String) s,
+  ];
+}
+
+/// Events over the app API. Registering is idempotent and issues the pass
+/// code; it earns no points (those follow verified attendance).
+class EventsRemoteDataSource implements EventsDataSource {
+  const EventsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<Paginated<Event>> getEvents(
+    EventsQuery query,
+    PageRequest request,
+  ) async => ApiEnvelope.page(
+    await _api.get<dynamic>(
+      ApiEndpoints.events,
+      queryParameters: ApiEnvelope.pageQuery(request, {
+        'type': query.type?.wireValue,
+        'q': query.query.trim(),
+      }),
+    ),
+    EventJson.event,
+  );
+
+  @override
+  Future<Event> getEvent(String id) async => EventJson.event(
+    ApiEnvelope.data(await _api.get<dynamic>(ApiEndpoints.event(id))),
+  );
+
+  @override
+  Future<Event> setRegistration(String id, {required bool registered}) async {
+    final path = ApiEndpoints.eventRegistration(id);
+    return EventJson.event(
+      ApiEnvelope.data(
+        registered
+            ? await _api.put<dynamic>(path)
+            : await _api.delete<dynamic>(path),
+      ),
+    );
+  }
+
+  /// The upcoming count is part of the Discover counts.
+  @override
+  Future<int> countUpcoming() async {
+    final json = ApiEnvelope.data(
+      await _api.get<dynamic>(ApiEndpoints.discoverCounts),
+    );
+    return (json['events'] as num?)?.toInt() ?? 0;
+  }
+}
+
 final eventsDataSourceProvider = Provider<EventsDataSource>((ref) {
+  if (!AppConfig.useMockData) {
+    // Registration state is per account; rebuilt when another signs in.
+    ref.watch(authControllerProvider.select((s) => s.value?.id));
+    return EventsRemoteDataSource(ref.watch(apiClientProvider));
+  }
   return EventsMockDataSource(
     language: () => ref.read(contentLanguageProvider),
     latency: ref.watch(mockLatencyProvider),
