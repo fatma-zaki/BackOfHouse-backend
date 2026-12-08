@@ -1,11 +1,12 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import type { Actor } from '../../../common/context/actor';
 import { RequestContext } from '../../../common/context/request-context';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { CursorPageMeta, Page } from '../../../common/pagination';
+import { SkipAuditAssert } from '../audit-assert.interceptor';
 import { StaffBellService, StaffNotificationView } from '../../../modules/notifications';
 
 /** contracts/admin GET /notifications query. */
@@ -52,5 +53,23 @@ export class AdminNotificationsController {
       next_cursor: nextCursor,
       has_more: nextCursor !== null,
     });
+  }
+
+  // Read state is the staff member's own view of their bell, not a business action: not audited.
+  // Declared before ':id/read' so the literal path wins.
+  @Post('read-all')
+  @SkipAuditAssert()
+  @HttpCode(204)
+  @ApiNoContentResponse({ description: 'Done' })
+  async markAllRead(@CurrentActor() actor: Actor | undefined): Promise<void> {
+    await this.bell.markAllRead(actor);
+  }
+
+  @Post(':id/read')
+  @SkipAuditAssert()
+  @HttpCode(204)
+  @ApiNoContentResponse({ description: 'Done' })
+  async markRead(@CurrentActor() actor: Actor | undefined, @Param('id') id: string): Promise<void> {
+    await this.bell.markRead(actor, id);
   }
 }

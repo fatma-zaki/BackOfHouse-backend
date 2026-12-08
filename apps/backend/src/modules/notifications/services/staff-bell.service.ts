@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { CLOCK, Clock } from '../../../common/clock/clock';
 import { Actor } from '../../../common/context/actor';
-import { ForbiddenError } from '../../../common/errors';
+import { ForbiddenError, NotFoundError } from '../../../common/errors';
 import type { Locale } from '../../../common/i18n/locale';
 import { decodeCursor, encodeCursor } from '../../../common/pagination';
 import { parseInput } from '../../../common/validation/parse-input';
@@ -40,6 +41,7 @@ export class StaffBellService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly team: TeamService,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   /** Stores the item for every active staff member who may act on it. */
@@ -101,5 +103,28 @@ export class StaffBellService {
       }),
       nextCursor: last ? encodeCursor({ created_at: last.createdAt.toISOString(), id: last.id }) : null,
     };
+  }
+
+  /** POST /notifications/{id}/read: one of the staff member's own items; 404 for anyone else's. */
+  async markRead(actor: Actor | undefined, notificationId: string): Promise<void> {
+    if (actor?.kind !== 'staff') throw new ForbiddenError();
+    if (!z.string().uuid().safeParse(notificationId).success) throw new NotFoundError('Notification not found');
+    const owned = await this.prisma.staffNotification.count({
+      where: { id: notificationId, recipientStaffId: actor.staffId },
+    });
+    if (owned === 0) throw new NotFoundError('Notification not found');
+    await this.prisma.staffNotification.updateMany({
+      where: { id: notificationId, readAt: null },
+      data: { readAt: this.clock.now() },
+    });
+  }
+
+  /** POST /notifications/read-all: every unread item of the staff member. */
+  async markAllRead(actor: Actor | undefined): Promise<void> {
+    if (actor?.kind !== 'staff') throw new ForbiddenError();
+    await this.prisma.staffNotification.updateMany({
+      where: { recipientStaffId: actor.staffId, readAt: null },
+      data: { readAt: this.clock.now() },
+    });
   }
 }
