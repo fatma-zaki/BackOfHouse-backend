@@ -9,6 +9,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { toDriverConnectionString } from '../../src/platform/database/connection-string';
+import { seedSampleRewards } from './seeders/rewards.seeder';
 import { seedSuperAdmin } from './seeders/super-admin.seeder';
 import { seedLocations, seedSampleTaxonomy } from './seeders/taxonomy.seeder';
 
@@ -33,6 +34,14 @@ export const SEEDERS: readonly Seeder[] = [
     environments: ['local', 'test'],
     run: async (prisma) => {
       process.stdout.write(`  sample items created: ${await seedSampleTaxonomy(prisma)}\n`);
+    },
+  },
+  {
+    name: 'rewards: sample catalog (points-architecture.md §11)',
+    environments: ['local', 'test', 'staging'],
+    run: async (prisma) => {
+      process.stdout.write(`  sample rewards created: ${await seedSampleRewards(prisma)}
+`);
     },
   },
   {
