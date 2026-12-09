@@ -1,42 +1,37 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   getAnalystHome,
-  getMyDesk,
-  getMyQueue,
-  getMyTickets,
+  getEditorDesk,
+  getReviewerHome,
+  getSupportHome,
 } from '@/features/my-work/api/get-my-work'
 import { myWorkKeys } from '@/features/my-work/query-keys'
+import type { QueueKind, SupportHomeView } from '@/features/my-work/types/my-work.types'
 
-type EnabledParam = { enabled?: boolean }
+const REFRESH_MS = 60_000
 
-export function useMyQueue({ enabled = true }: EnabledParam = {}) {
+export function useMyQueue(kind: QueueKind) {
   return useQuery({
-    queryKey: myWorkKeys.myQueue(),
-    queryFn: () => getMyQueue(),
-    enabled,
+    queryKey: myWorkKeys.myQueue(kind),
+    queryFn: () => getReviewerHome(kind),
+    placeholderData: keepPreviousData,
+    refetchInterval: REFRESH_MS,
   })
 }
 
-export function useMyDesk({ enabled = true }: EnabledParam = {}) {
+export function useMyDesk() {
+  return useQuery({ queryKey: myWorkKeys.myDesk(), queryFn: getEditorDesk })
+}
+
+export function useMyTickets(view: SupportHomeView) {
   return useQuery({
-    queryKey: myWorkKeys.myDesk(),
-    queryFn: () => getMyDesk(),
-    enabled,
+    queryKey: myWorkKeys.myTickets(view),
+    queryFn: () => getSupportHome(view),
+    placeholderData: keepPreviousData,
+    refetchInterval: REFRESH_MS,
   })
 }
 
-export function useMyTickets({ enabled = true }: EnabledParam = {}) {
-  return useQuery({
-    queryKey: myWorkKeys.myTickets(),
-    queryFn: () => getMyTickets(),
-    enabled,
-  })
-}
-
-export function useAnalystHome({ enabled = true }: EnabledParam = {}) {
-  return useQuery({
-    queryKey: myWorkKeys.analystHome(),
-    queryFn: () => getAnalystHome(),
-    enabled,
-  })
+export function useAnalystHome() {
+  return useQuery({ queryKey: myWorkKeys.analystHome(), queryFn: getAnalystHome })
 }

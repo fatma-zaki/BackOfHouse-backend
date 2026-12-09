@@ -1,7 +1,7 @@
-/**
- * Feature-local Overview dashboard contracts.
- * Not a backend DTO — replace when a real API contract exists.
- */
+import type { AdminSchema } from '@/lib/admin-api'
+
+/** `GET /overview` (dashboard.overview). */
+export type ApiOverview = AdminSchema<'Overview'>
 
 /** Inclusive calendar date range used for Overview queries (local UI state). */
 export type OverviewDateRange = {
@@ -9,7 +9,7 @@ export type OverviewDateRange = {
   to: Date
 }
 
-/** Stable YYYY-MM-DD keys for query caches and mock filtering. */
+/** Stable YYYY-MM-DD keys for query caches and the API (Riyadh days). */
 export type OverviewDateRangeKey = {
   from: string
   to: string
@@ -22,15 +22,19 @@ export type OverviewKpiId =
   | 'applications'
   | 'supplierRequests'
 
+export type DeltaTone = 'OK' | 'WARN' | 'BAD' | 'NEUTRAL'
+
 export type OverviewKpiSecondary =
-  | { kind: 'percentVsPreviousMonth'; value: number }
+  /** Change against the previous period of the same length. */
+  | { kind: 'percentVsPrevious'; value: number; display: string; tone: DeltaTone }
   | { kind: 'verifiedCount'; value: number }
-  | { kind: 'deltaThisMonth'; value: number }
+  /** Added during the range. */
+  | { kind: 'newInRange'; value: number }
 
 export type OverviewKpiMetric = {
   id: OverviewKpiId
   value: number
-  secondary: OverviewKpiSecondary
+  secondary: OverviewKpiSecondary | null
 }
 
 export type OverviewSignupPoint = {
@@ -41,7 +45,7 @@ export type OverviewSignupPoint = {
 
 export type OverviewSignupsSeries = {
   points: OverviewSignupPoint[]
-  /** Sum of `points` counts for the active filtered range. */
+  /** Sum of `points` counts for the active range. */
   totalInRange: number
   peak: OverviewSignupPoint | null
 }
@@ -51,28 +55,25 @@ export type OverviewAttentionId =
   | 'verificationRequests'
   | 'reportedContent'
   | 'openSupportTickets'
+  | 'pageClaims'
 
-export type OverviewAttentionTone =
-  | 'warning'
-  | 'info'
-  | 'destructive'
-  | 'neutral'
+export type OverviewAttentionTone = 'warning' | 'info' | 'destructive' | 'neutral'
 
 export type OverviewAttentionItem = {
   id: OverviewAttentionId
   count: number
+  /** Past their deadline (0 where the queue has none). */
+  overdue: number
   tone: OverviewAttentionTone
-  /** Demo detail fields for a later UI checkpoint — not i18n keys. */
-  detail: Record<string, number | string>
   href: string
 }
 
 export type OverviewFunnelStageId =
   | 'listingViews'
-  | 'applicationsStarted'
   | 'submitted'
+  | 'reviewed'
   | 'shortlisted'
-  | 'selected'
+  | 'accepted'
 
 export type OverviewFunnelStage = {
   id: OverviewFunnelStageId
@@ -80,45 +81,23 @@ export type OverviewFunnelStage = {
 }
 
 export type OverviewFunnel = {
-  /**
-   * Derived in the feature adapter: submitted ÷ listingViews × 100.
-   * `null` when the rate cannot be computed safely.
-   */
+  /** accepted ÷ submitted × 100; `null` without submitted applications. */
   conversionRatePercent: number | null
   stages: OverviewFunnelStage[]
 }
 
-export type OverviewActivityTone =
-  | 'primary'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'destructive'
-
-/** i18n keys under `overview.activity.entities.*` (demo display names). */
-export type OverviewActivityEntityKey =
-  | 'saudiEventsGroup'
-  | 'fatmaZaki'
-  | 'riyadhFrontEvents'
-  | 'listing'
-  | 'stageManager'
-  | 'eventProducer'
-  | 'stageAndLighting'
-  | 'quickCashPromoters'
+export type OverviewActivityTone = 'primary' | 'info' | 'success' | 'warning' | 'destructive'
 
 export type OverviewActivityItem = {
   id: string
   tone: OverviewActivityTone
   /** ISO-8601 timestamp. */
   occurredAt: string
-  /**
-   * Demo entity key fragments. Visible copy uses i18n
-   * (`overview.activity.items.*` + `overview.activity.entities.*`).
-   */
-  message: {
-    actorKey: OverviewActivityEntityKey
-    targetKey?: OverviewActivityEntityKey
-  }
+  /** The audit action, e.g. `company.verify`. */
+  action: string
+  actorName: string
+  targetType: string | null
+  targetLabel: string | null
 }
 
 export type OverviewDashboardData = {
@@ -128,11 +107,6 @@ export type OverviewDashboardData = {
   attention: OverviewAttentionItem[]
   funnel: OverviewFunnel
   activity: OverviewActivityItem[]
-  /**
-   * ISO-8601 reference instant for relative activity timestamps.
-   * Provided by the adapter (mock clock today; real server time later).
-   */
-  activityAsOf: string
 }
 
 export type GetOverviewDashboardParams = {

@@ -20,10 +20,13 @@ export const SUPPORT_TABS: readonly SupportTicketTab[] = [
 
 export type SupportTabCounts = Record<SupportTicketTab, number>
 
-export type SupportMacro = {
-  id: string
-  title: string
-  body: { en: string; ar: string }
-}
+export type SupportMacro = AdminSchema<'SupportMacro'>
+
+export type SupportUpload = AdminSchema<'Upload'>
+
+/** Files accepted by `POST /support/attachments`. */
+export const SUPPORT_ATTACHMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
+export const SUPPORT_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024
+export const SUPPORT_ATTACHMENTS_PER_MESSAGE = 3
 
 export type SupportAssignee = { id: string; name: string }
