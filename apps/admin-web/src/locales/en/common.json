@@ -2112,7 +2112,7 @@
   },
   "audit": {
     "title": "Audit log",
-    "description": "Every admin action on Back of House, searchable and exportable.",
+    "description": "What the Back of House team and the system did, newest first. Append-only.",
     "filters": {
       "admin": "Admin",
       "action": "Action"
@@ -2138,54 +2138,99 @@
       "errorDescription": "Something went wrong while loading the audit log. Please try again.",
       "emptyList": "No entries match these filters."
     },
-    "admins": {
-      "noraAlQahtani": "Nora Al-Qahtani",
-      "hessaAlmarri": "Hessa Almarri",
-      "faisalAlanazi": "Faisal Alanazi",
-      "yousefAlsaleh": "Yousef Alsaleh",
-      "turkiAlamri": "Turki Alamri",
-      "danaAlkhaldi": "Dana Alkhaldi"
-    },
     "actions": {
       "exportLog": "Export log",
-      "exportDisabledHint": "Export is unavailable until an export contract is available.",
-      "exportedData": "Exported data",
-      "requestedChanges": "Requested changes",
-      "adjustedPoints": "Adjusted points",
-      "approvedVerification": "Approved verification",
-      "suspendedAccount": "Suspended account",
-      "publishedStory": "Published story",
-      "changedRole": "Changed role",
-      "signedIn": "Signed in"
+      "exportDisabledHint": "Export is unavailable until an export contract is available."
     },
-    "targets": {
-      "applicationsSepExcel": "Applications · Sep export",
-      "listingSummerCoop": "Listing · Summer co-op",
-      "userReemAlharbi": "User · Reem Alharbi",
-      "companyRiyadhFrontEvents": "Company · Riyadh Front Events",
-      "companyQuickCrewKsa": "Company · Quick Crew KSA",
-      "newsJeddahDesignWeek": "News · Jeddah Design Week",
-      "adminRanaAlbassam": "Admin · Rana Albassam",
-      "backOffice": "Back office"
+    "system": "System",
+    "roles": {
+      "SUPER_ADMIN": "Super admin",
+      "REVIEWER": "Reviewer",
+      "EDITOR": "Editor",
+      "SUPPORT": "Support",
+      "ANALYST": "Analyst"
     },
-    "details": {
-      "rows4870": "4,870 rows",
-      "addWorkingHours": "Asked to add working hours",
-      "plus150ScannerOffline": "+150 pts · scanner offline",
-      "documentsChecked3": "3 documents checked",
-      "reports7UnpaidCrew": "7 reports · unpaid crew",
-      "invitedAsAnalyst": "Invited as analyst",
-      "riyadhChrome2Step": "Riyadh · Chrome · 2-step"
+    "families": {
+      "opportunity": "Listings",
+      "verification": "Verification",
+      "claim": "Page claims",
+      "moderation": "Moderation",
+      "article": "News",
+      "user": "Users",
+      "company": "Companies",
+      "event": "Events",
+      "points": "Points",
+      "reward": "Rewards",
+      "redemption": "Redemptions",
+      "support": "Support",
+      "team": "Team",
+      "settings": "Settings",
+      "admin": "Sign-ins"
     },
-    "when": {
-      "sep28_1042": "Sep 28 · 10:42",
-      "sep28_1015": "Sep 28 · 10:15",
-      "sep28_0958": "Sep 28 · 09:58",
-      "sep28_0930": "Sep 28 · 09:30",
-      "sep28_0902": "Sep 28 · 09:02",
-      "sep27_1820": "Sep 27 · 18:20",
-      "sep27_1705": "Sep 27 · 17:05",
-      "sep27_1648": "Sep 27 · 16:48"
+    "targetTypes": {
+      "user": "User",
+      "company": "Company",
+      "opportunity": "Listing",
+      "article": "News",
+      "event": "Event",
+      "rewards": "Reward",
+      "reward": "Reward",
+      "redemptions": "Redemption",
+      "staff_account": "Admin",
+      "verification_request": "Verification",
+      "verification_document": "Document",
+      "moderation_case": "Moderation case",
+      "support_ticket": "Ticket",
+      "platform_settings": "Settings",
+      "earning_rules": "Earning rule",
+      "application": "Application",
+      "supplier_response": "Supplier response",
+      "event_registration": "Registration"
+    },
+    "actionLabels": {
+      "admin_sign_in": "Signed in",
+      "admin_sign_out": "Signed out",
+      "admin_sign_in_denied": "Sign-in denied",
+      "opportunity_approve": "Approved listing",
+      "opportunity_reject": "Rejected listing",
+      "opportunity_request_changes": "Requested changes",
+      "opportunity_close": "Closed listing",
+      "verification_approve": "Approved verification",
+      "verification_reject": "Rejected verification",
+      "verification_request_info": "Asked for more info",
+      "verification_view_document": "Viewed document",
+      "claim_approve": "Approved page claim",
+      "claim_reject": "Rejected page claim",
+      "user_suspend": "Suspended account",
+      "user_unsuspend": "Restored account",
+      "user_password_reset_send": "Sent password reset",
+      "user_contact_view": "Viewed contact details",
+      "company_update": "Edited company",
+      "company_feature": "Featured company",
+      "company_verification_remove": "Removed company verification",
+      "article_create": "Created story",
+      "article_update": "Edited story",
+      "article_publish": "Published story",
+      "article_unpublish": "Unpublished story",
+      "article_unschedule": "Unscheduled story",
+      "points_adjust": "Adjusted points",
+      "event_create": "Created event",
+      "event_award_points": "Awarded event points",
+      "event_check_in": "Recorded check-in",
+      "earning_rule_update": "Changed earning rule",
+      "reward_create": "Added reward",
+      "reward_update": "Edited reward",
+      "redemption_fulfil": "Fulfilled redemption",
+      "team_invite": "Invited teammate",
+      "team_invite_cancel": "Cancelled invite",
+      "team_update": "Changed teammate",
+      "settings_update": "Changed settings",
+      "taxonomy_update": "Changed lists",
+      "note_create": "Added note",
+      "support_ticket_reply": "Replied to ticket",
+      "support_ticket_note": "Added ticket note",
+      "support_ticket_solve": "Solved ticket",
+      "support_ticket_update": "Updated ticket"
     }
   },
   "team": {
@@ -2294,7 +2339,7 @@
   },
   "support": {
     "title": "Support inbox",
-    "description": "Reply to members, adjust points, and close tickets from one place.",
+    "description": "Member and company questions, answered within 4 working hours (Sun–Thu, 9:00–17:00).",
     "actions": {
       "exportTickets": "Export tickets",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
@@ -2304,19 +2349,24 @@
       "send": "Send",
       "sendAndSolve": "Send & solve",
       "openProfile": "Open profile",
-      "adjustPoints": "Adjust points"
+      "adjustPoints": "Adjust points",
+      "unassign": "Unassign",
+      "addNote": "Add note"
     },
     "tabs": {
       "label": "Ticket queue",
-      "open": "Open · {{count}}",
-      "mine": "Mine · {{count}}",
-      "closed": "Closed · {{count}}"
+      "OPEN": "Open · {{count}}",
+      "MINE": "Mine · {{count}}",
+      "SHARED": "Unassigned · {{count}}",
+      "WAITING": "Waiting · {{count}}",
+      "CLOSED": "Closed · {{count}}"
     },
     "categories": {
-      "points": "Points",
-      "company": "Company",
-      "verification": "Verification",
-      "account": "Account"
+      "POINTS": "Points",
+      "ACCOUNT": "Account",
+      "VERIFICATION": "Verification",
+      "COMPANY": "Company",
+      "OTHER": "Other"
     },
     "states": {
       "loading": "Loading tickets…",
@@ -2328,98 +2378,22 @@
       "closedTicket": "This ticket is closed."
     },
     "toasts": {
-      "replyRequired": "Write a reply before sending.",
-      "sent": "Reply sent (demo only).",
+      "sent": "Reply sent. The ticket now waits on the member.",
       "sentAndSolved": "Reply sent and ticket marked solved.",
-      "closed": "Ticket closed (demo only).",
-      "assigned": "Assignee updated (demo only).",
-      "openProfile": "Open profile is not connected yet.",
-      "adjustPoints": "Adjust points is not connected yet."
+      "noted": "Internal note added.",
+      "closed": "Ticket closed.",
+      "assigned": "Assignee updated.",
+      "closedAlready": "This ticket is closed. The inbox was refreshed.",
+      "failed": "Couldn't update the ticket. Please try again."
     },
     "meta": {
       "opened": "#{{number}} · {{sender}} · opened {{when}}"
     },
-    "senders": {
-      "faisalAlotaibi": "Faisal Alotaibi",
-      "saudiEventsGroup": "Saudi Events Group",
-      "anonymousUser": "Anonymous user",
-      "hananAlQahtani": "Hanan Al-Qahtani",
-      "gulfStagesLlc": "Gulf Stages LLC",
-      "omarAlHarbi": "Omar Alharbi",
-      "liveTechSolutions": "LiveTech Solutions",
-      "nouraAlDossary": "Noura Al-Dossary",
-      "riyadhFrontEvents": "Riyadh Front Events",
-      "yousefAlMutairi": "Yousef Al-Mutairi",
-      "desertStage": "Desert Stage"
-    },
-    "subjects": {
-      "pointsMissingRiyadhTech": "Points missing · Riyadh Tech Summit",
-      "verifyCompanyDocs": "Verify company documents",
-      "passwordResetLink": "Password reset link expired",
-      "coopHoursProfile": "Co-op hours on profile",
-      "wrongCompanyLogo": "Wrong company logo",
-      "verificationPending": "Verification still pending",
-      "duplicateCompanyPage": "Duplicate company page",
-      "eventPointsDelay": "Event points delayed",
-      "supplierBadgeIssue": "Supplier badge issue",
-      "accountLocked": "Account locked",
-      "listingVisibility": "Listing not visible",
-      "priorBadgeQuestion": "Prior badge question",
-      "closedVerification": "Closed verification question"
-    },
-    "age": {
-      "h3": "3h ago",
-      "h4": "4h ago",
-      "d1": "1d ago",
-      "d2": "2d ago",
-      "d3": "3d ago",
-      "d4": "4d ago",
-      "d5": "5d ago",
-      "d6": "6d ago",
-      "closed": "Closed",
-      "aug3": "Aug 3",
-      "jul28": "Jul 28"
-    },
     "sla": {
-      "left1h": "1h left",
-      "left2h": "2h left",
-      "overdue": "Overdue"
-    },
-    "assignees": {
-      "nora": "Nora",
-      "sam": "Sam",
-      "unassigned": "Unassigned"
-    },
-    "authors": {
-      "faisal": "Faisal",
-      "nora": "Nora"
-    },
-    "times": {
-      "t912": "9:12 AM",
-      "t1040": "10:40 AM",
-      "t1042": "10:42 AM"
-    },
-    "messages": {
-      "faisalOpening": "Hi — I checked in at Riyadh Tech Summit but only got 75 of 150 points. My QR scan shows in the app.",
-      "noraReplyPoints": "Thanks Faisal. I'm checking the check-in import now and will adjust if the scan matched.",
-      "linkedCheckInImport": "Linked to check-in import · riyadh_tech_summit_attendees.csv",
-      "quickPointsTimingBody": "Points usually appear within 24 hours after attendance is verified. I'll follow up if yours are still missing tomorrow.",
-      "quickVerificationDocsBody": "Please upload your CR extract or authorization letter on company letterhead so we can verify your page.",
-      "quickResetPasswordBody": "I sent a fresh password reset link to your email. It expires in 30 minutes."
-    },
-    "quickReplies": {
-      "quickPointsTiming": "Points timing",
-      "quickVerificationDocs": "Verification docs",
-      "quickResetPassword": "Reset password"
-    },
-    "profileTypes": {
-      "individualJeddah": "Individual · Jeddah",
-      "companyRiyadh": "Company · Riyadh",
-      "individualUnknown": "Individual",
-      "individualRiyadh": "Individual · Riyadh",
-      "companyDammam": "Company · Dammam",
-      "individualDammam": "Individual · Dammam",
-      "companyAlUla": "Company · AlUla"
+      "minutes": "{{count}} min",
+      "hours": "{{count}}h",
+      "left": "{{span}} left",
+      "overdueBy": "Overdue by {{span}}"
     },
     "sidebar": {
       "points": "Points",
@@ -2428,13 +2402,31 @@
       "related": "Related"
     },
     "related": {
-      "riyadhTechSummit": "Riyadh Tech Summit",
-      "scanFoundPartial": "Scan found · partial points",
-      "ticket4410": "Ticket #4410",
-      "closedAug3": "Closed Aug 3"
+      "attended": "Attended · {{points}} points",
+      "statuses": {
+        "REGISTERED": "Registered",
+        "CANCELLED": "Cancelled",
+        "OPEN": "Open",
+        "WAITING_ON_MEMBER": "Waiting on member",
+        "SOLVED": "Solved",
+        "CLOSED": "Closed"
+      }
     },
     "reply": {
-      "placeholder": "Write a reply…"
+      "placeholder": "Write a reply…",
+      "notePlaceholder": "Write an internal note (only the team sees it)…",
+      "internalToggle": "Internal note",
+      "internalLabel": "Internal note"
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "WAITING_ON_MEMBER": "Waiting on member",
+      "SOLVED": "Solved",
+      "CLOSED": "Closed"
+    },
+    "requesterTypes": {
+      "USER": "Member",
+      "COMPANY": "Company account"
     }
   },
   "moderation": {

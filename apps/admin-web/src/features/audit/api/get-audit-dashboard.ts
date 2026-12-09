@@ -1,103 +1,37 @@
-/**
- * Local async adapter over Audit log mock data.
- * No REST endpoints and no Axios — swap this function body when a real API exists.
- *
- * Demo rows use `whenKey` prefixes like `sep28_1042` (month + day). Entries are
- * filtered against the requested range when that prefix can be parsed; otherwise
- * they are kept. Year is assumed 2026 to match the mock demo month.
- */
+import { format } from 'date-fns'
+import type { AuditEntry, AuditFilters } from '@/features/audit/types/audit.types'
+import type { AdminSchema } from '@/lib/admin-api'
+import { adminApi } from '@/lib/api-client'
 
-import { AUDIT_MOCK_DASHBOARD } from '@/features/audit/mocks/audit-dashboard.mock'
-import type {
-  AuditDashboardData,
-  AuditDateRangeKey,
-  AuditRow,
-} from '@/features/audit/types/audit.types'
+const day = (date: Date) => format(date, 'yyyy-MM-dd')
 
-const MOCK_LATENCY_MS = 160
-
-const MONTH_INDEX: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  aug: 7,
-  sep: 8,
-  oct: 9,
-  nov: 10,
-  dec: 11,
+/** `GET /audit-log` (audit.view): staff and system actions, newest first. */
+export async function getAuditLog(
+  filters: AuditFilters,
+): Promise<{ entries: AuditEntry[]; total: number }> {
+  const { data } = await adminApi.get<{
+    data: AuditEntry[]
+    meta: AdminSchema<'PageMeta'>
+  }>('/audit-log', {
+    params: {
+      from: day(filters.from),
+      to: day(filters.to),
+      page: filters.page,
+      page_size: filters.pageSize,
+      ...(filters.category ? { category: filters.category } : {}),
+      ...(filters.actorId !== 'all' ? { actor_id: filters.actorId } : {}),
+      ...(filters.action !== 'all' ? { action: filters.action } : {}),
+    },
+  })
+  return { entries: data.data, total: data.meta.total }
 }
 
-const DEMO_YEAR = 2026
-
-export function toAuditDateRangeKey(range: {
-  from: Date
-  to: Date
-}): AuditDateRangeKey {
-  return {
-    from: range.from.toISOString(),
-    to: range.to.toISOString(),
-  }
-}
-
-function parseAuditWhenKey(whenKey: string): Date | null {
-  const match = /^([a-z]{3})(\d{1,2})_/i.exec(whenKey)
-  if (!match) return null
-  const month = MONTH_INDEX[match[1].toLowerCase()]
-  const day = Number(match[2])
-  if (month === undefined || !Number.isFinite(day) || day < 1) return null
-  return new Date(DEMO_YEAR, month, day)
-}
-
-function startOfLocalDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
-function endOfLocalDay(date: Date): Date {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    23,
-    59,
-    59,
-    999,
+/** The team, for the "Admin" filter (`GET /team`, team.view). */
+export async function getAuditActors(): Promise<{ id: string; name: string }[]> {
+  const { data } = await adminApi.get<{ data: AdminSchema<'AdminUser'>[] }>(
+    '/team',
   )
-}
-
-function filterEntriesByRange(
-  entries: readonly AuditRow[],
-  range: { from: Date; to: Date },
-): AuditRow[] {
-  const from = startOfLocalDay(range.from)
-  const to = endOfLocalDay(range.to)
-
-  return entries.filter((entry) => {
-    const occurred = parseAuditWhenKey(entry.whenKey)
-    if (!occurred) return true
-    return occurred >= from && occurred <= to
-  })
-}
-
-export async function getAuditDashboard(params: {
-  range: { from: Date; to: Date }
-}): Promise<AuditDashboardData> {
-  await new Promise((resolve) => {
-    setTimeout(resolve, MOCK_LATENCY_MS)
-  })
-
-  const rangeKey = toAuditDateRangeKey(params.range)
-  const entries = filterEntriesByRange(
-    AUDIT_MOCK_DASHBOARD.entries,
-    params.range,
-  ).map((row) => ({ ...row }))
-
-  return {
-    range: rangeKey,
-    entries,
-    totalCount: entries.length,
-  }
+  return data.data
+    .map((u) => ({ id: u.id, name: u.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
 }

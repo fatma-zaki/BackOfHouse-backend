@@ -1,9 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { getNotifications } from '@/features/notifications/api/get-notifications'
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  type StaffNotification,
+} from '@/features/notifications/api/get-notifications'
 
-const SEEN_KEY = 'boh.admin.notifications.seenAt'
 const REFRESH_MS = 60_000
 
 export const notificationsKeys = {
@@ -23,43 +30,64 @@ export function useNotifications() {
   })
 }
 
-function readSeenAt(): number {
-  try {
-    return Number(localStorage.getItem(SEEN_KEY) ?? 0) || 0
-  } catch {
-    return 0
-  }
-}
+export const isUnread = (n: StaffNotification) => !n.read_at
 
 /**
- * Read state kept in this browser: the API has no "mark as read" yet, so items newer
- * than the last "mark all as read" (and not opened) count as unread.
+ * Read state lives on the server (`POST /notifications/{id}/read`, `/read-all`). The bell
+ * updates at once and refetches afterwards; a failed call puts the items back.
  */
-export function useSeenNotifications() {
-  const [seenAt, setSeenAt] = useState(readSeenAt)
-  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
+export function useMarkNotificationsRead() {
+  const queryClient = useQueryClient()
 
-  const isUnread = useCallback(
-    (n: { id: string; created_at: string; read_at?: string | null }) =>
-      !n.read_at &&
-      !opened.has(n.id) &&
-      new Date(n.created_at).getTime() > seenAt,
-    [opened, seenAt],
-  )
+  const markLocally = (ids: ReadonlySet<string> | 'all') => {
+    const at = new Date().toISOString()
+    const snapshot = queryClient.getQueriesData<StaffNotification[]>({
+      queryKey: notificationsKeys.all,
+    })
+    queryClient.setQueriesData<StaffNotification[]>(
+      { queryKey: notificationsKeys.all },
+      (items) =>
+        items?.map((n) =>
+          !n.read_at && (ids === 'all' || ids.has(n.id))
+            ? { ...n, read_at: at }
+            : n,
+        ),
+    )
+    return snapshot
+  }
 
-  const markAllSeen = useCallback((newest: string | undefined) => {
-    const at = newest ? new Date(newest).getTime() : Date.now()
-    setSeenAt(at)
-    try {
-      localStorage.setItem(SEEN_KEY, String(at))
-    } catch {
-      // Private mode: read state lasts for this page only.
-    }
-  }, [])
+  const settle = {
+    onError: (
+      _error: unknown,
+      _vars: unknown,
+      snapshot: [readonly unknown[], StaffNotification[] | undefined][] | undefined,
+    ) => {
+      snapshot?.forEach(([key, data]) => queryClient.setQueryData(key, data))
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: notificationsKeys.all }),
+  }
 
-  const markOpened = useCallback((id: string) => {
-    setOpened((current) => new Set(current).add(id))
-  }, [])
+  const one = useMutation({
+    mutationFn: markNotificationRead,
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: notificationsKeys.all })
+      return markLocally(new Set([id]))
+    },
+    ...settle,
+  })
 
-  return { isUnread, markAllSeen, markOpened }
+  const all = useMutation({
+    mutationFn: markAllNotificationsRead,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: notificationsKeys.all })
+      return markLocally('all')
+    },
+    ...settle,
+  })
+
+  return {
+    markRead: (id: string) => one.mutate(id),
+    markAllRead: () => all.mutate(),
+  }
 }

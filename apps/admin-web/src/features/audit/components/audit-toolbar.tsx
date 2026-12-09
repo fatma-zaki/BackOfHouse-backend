@@ -62,10 +62,10 @@ function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
 type AuditToolbarProps = {
   tab: AuditTabId
   onTabChange: (tab: AuditTabId) => void
-  adminKey: string
-  onAdminChange: (value: string) => void
-  adminOptions: readonly { value: string; label: string }[]
-  actionId: string
+  actorId: string
+  onActorChange: (value: string) => void
+  actorOptions: readonly { value: string; label: string }[]
+  action: string
   onActionChange: (value: string) => void
   actionOptions: readonly { value: string; label: string }[]
 }
@@ -73,10 +73,10 @@ type AuditToolbarProps = {
 export function AuditToolbar({
   tab,
   onTabChange,
-  adminKey,
-  onAdminChange,
-  adminOptions,
-  actionId,
+  actorId,
+  onActorChange,
+  actorOptions,
+  action,
   onActionChange,
   actionOptions,
 }: AuditToolbarProps) {
@@ -114,13 +114,13 @@ export function AuditToolbar({
       <div className="flex flex-wrap items-center gap-1.5">
         <FilterMenu
           label={t('audit.filters.admin')}
-          value={adminKey}
-          options={adminOptions}
-          onChange={onAdminChange}
+          value={actorId}
+          options={actorOptions}
+          onChange={onActorChange}
         />
         <FilterMenu
           label={t('audit.filters.action')}
-          value={actionId}
+          value={action}
           options={actionOptions}
           onChange={onActionChange}
         />

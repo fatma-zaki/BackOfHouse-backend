@@ -1,7 +1,6 @@
-import type { AuditDateRangeKey } from '@/features/audit/types/audit.types'
+import type { AuditFilters } from '@/features/audit/types/audit.types'
 
 export const auditKeys = {
   all: ['audit'] as const,
-  dashboard: (range: AuditDateRangeKey) =>
-    [...auditKeys.all, 'dashboard', range] as const,
+  list: (filters: AuditFilters) => [...auditKeys.all, 'list', filters] as const,
 }

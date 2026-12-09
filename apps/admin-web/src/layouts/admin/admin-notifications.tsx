@@ -22,8 +22,9 @@ import {
   type StaffNotification,
 } from '@/features/notifications/api/get-notifications'
 import {
+  isUnread,
+  useMarkNotificationsRead,
   useNotifications,
-  useSeenNotifications,
 } from '@/features/notifications/hooks/use-notifications'
 import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -48,7 +49,7 @@ export function AdminNotifications() {
   const navigate = useNavigate()
   const format = useDateFormat()
   const notifications = useNotifications()
-  const { isUnread, markAllSeen, markOpened } = useSeenNotifications()
+  const { markRead, markAllRead } = useMarkNotificationsRead()
   const items = notifications.data ?? []
   const unread = items.filter(isUnread).length
   // Times are relative to the last refresh (refreshed every minute).
@@ -103,7 +104,7 @@ export function AdminNotifications() {
             <button
               type="button"
               className="border-0 bg-transparent p-0 text-xs font-bold text-accent-foreground"
-              onClick={() => markAllSeen(items[0]?.created_at)}
+              onClick={markAllRead}
             >
               {t('header.markAllAsRead')}
             </button>
@@ -133,15 +134,16 @@ export function AdminNotifications() {
                 <button
                   key={notice.id}
                   type="button"
-                  disabled={!to}
                   className={cn(
-                    'flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-start text-[12.5px] leading-[18px] text-muted-foreground hover:bg-muted disabled:cursor-default disabled:hover:bg-transparent',
+                    'flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-start text-[12.5px] leading-[18px] text-muted-foreground hover:bg-muted',
                     unreadItem && 'font-bold text-foreground',
                   )}
                   onClick={() => {
-                    markOpened(notice.id)
-                    setOpen(false)
-                    if (to) navigate(to)
+                    if (unreadItem) markRead(notice.id)
+                    if (to) {
+                      setOpen(false)
+                      navigate(to)
+                    }
                   }}
                 >
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">

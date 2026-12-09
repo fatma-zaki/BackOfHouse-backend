@@ -1,80 +1,29 @@
-export type SupportTicketCategory =
-  | 'points'
-  | 'company'
-  | 'verification'
-  | 'account'
+import type { AdminSchema } from '@/lib/admin-api'
 
-export type SupportCategoryTone = 'violet' | 'success' | 'warning' | 'info'
+export type ApiTicket = AdminSchema<'Ticket'>
+export type ApiTicketDetail = AdminSchema<'TicketDetail'>
+export type ApiTicketMessage = AdminSchema<'TicketMessage'>
 
-export type SupportTicketTab = 'open' | 'mine' | 'closed'
+export type SupportTicketCategory = NonNullable<ApiTicket['category']>
+export type SupportTicketStatus = ApiTicket['status']
 
-export type SupportSlaTone = 'danger' | 'warning' | 'muted'
+/** Inbox views (`GET /support/tickets?view=`). */
+export type SupportTicketTab = 'OPEN' | 'MINE' | 'SHARED' | 'WAITING' | 'CLOSED'
 
-export type SupportMessageKind = 'user' | 'agent' | 'system'
+export const SUPPORT_TABS: readonly SupportTicketTab[] = [
+  'OPEN',
+  'MINE',
+  'SHARED',
+  'WAITING',
+  'CLOSED',
+]
 
-export type SupportTicketStatus = 'open' | 'closed'
+export type SupportTabCounts = Record<SupportTicketTab, number>
 
-export type SupportMessage = {
+export type SupportMacro = {
   id: string
-  kind: SupportMessageKind
-  bodyKey: string
-  /** Local/demo agent replies that are not i18n keys. */
-  bodyText?: string
-  authorKey?: string
-  timeKey?: string
+  title: string
+  body: { en: string; ar: string }
 }
 
-export type SupportRelatedKind = 'event' | 'ticket'
-
-export type SupportRelatedItem = {
-  id: string
-  kind: SupportRelatedKind
-  titleKey: string
-  detailKey: string
-}
-
-export type SupportRequester = {
-  nameKey: string
-  initials: string
-  profileTypeKey: string
-  locationKey: string
-  points: number
-  eventsAttended: number
-  pastTickets: number
-}
-
-export type SupportAssignee = {
-  id: string
-  nameKey: string
-}
-
-export type SupportQuickReply = {
-  id: string
-  labelKey: string
-  bodyKey: string
-}
-
-export type SupportTicket = {
-  id: string
-  number: string
-  status: SupportTicketStatus
-  assigneeId: string | null
-  senderNameKey: string
-  subjectKey: string
-  category: SupportTicketCategory
-  ageKey: string
-  slaLabelKey?: string
-  slaTone?: SupportSlaTone
-  openedAgoKey: string
-  messages: readonly SupportMessage[]
-  requester: SupportRequester
-  related: readonly SupportRelatedItem[]
-}
-
-export type SupportInboxData = {
-  currentAgentId: string
-  assignees: readonly SupportAssignee[]
-  quickReplies: readonly SupportQuickReply[]
-  tabCounts: Record<SupportTicketTab, number>
-  tickets: readonly SupportTicket[]
-}
+export type SupportAssignee = { id: string; name: string }
