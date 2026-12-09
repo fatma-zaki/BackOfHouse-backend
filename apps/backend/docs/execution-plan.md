@@ -857,7 +857,12 @@ All inputs decided (BQ-76, BQ-77, D9). Nothing blocks this phase.
 > - **Rules:** first public reply due 4 working hours after opening (`support/domain/working-hours.ts`, D9 hours, no public holidays yet); `sla_state` OK / DUE_SOON (last hour) / OVERDUE, computed on read. A public reply waits on the member (or solves with `solve`), sets the first reply and assigns an unassigned ticket to the replier; a member reply reopens a waiting or solved ticket; CLOSED is final (409 `INVALID_TRANSITION`). Assignees must be active staff with `support.view`. Inbox views OPEN / MINE / SHARED (unassigned) / WAITING / CLOSED, with `counts` per view; the open queue sorts by deadline.
 > - **Ticket context** (`backoffice/services/support-context.service.ts`): points balance, events attended, past tickets, and the latest events and tickets as `related`.
 > - **Bell:** `support.ticket_opened` → staff with `support.reply`; `support.ticket_assigned` → the assignee only. Both use category SYSTEM (the contract has no SUPPORT category) with `data.ticket_id`.
-> - **Not built:** attachments (upload pipeline, TQ-10; a non-empty list is refused), the satisfaction survey after solve, member notifications of replies (the app's notification categories have no support value yet), the overdue job and macro editing.
+> - **Completed (2026-12-09, branch `backend-support-complete`):**
+>   - **Attachments:** `POST /support/attachments` on both surfaces: PDF, JPEG or PNG ≤ 10 MB, checked by type and scanned (staging/production answer 503 until TQ-10 picks a scanner). A file is sent with `attachment_upload_ids` (≤ 3, the uploader's own, within a day); files never sent are purged daily (`support.attachments.purge`).
+>   - **Rating:** `POST /me/support/tickets/{id}/rating` (GOOD/BAD, once, after solve); `rating`/`can_rate` on the app ticket and `satisfaction` on the admin ticket. A BAD rating rings the assignee's bell.
+>   - **Member notifications:** `support.replied` (push + email) and `support.solved` (push), with the new app category `SUPPORT` and target `SUPPORT_TICKET` (additive enum values; the Flutter app must tolerate them).
+>   - **Overdue job:** `support.sla` every 10 minutes announces a missed first reply once (`staff.ticket_overdue`: the assignee, else the team).
+>   - **Saved replies:** `POST /support/macros`, `PATCH`/`DELETE /support/macros/{id}` (`support.reply`, audited; removal keeps the row inactive).
 > - **Exit tests built:** `support/domain/working-hours.spec.ts` (Thursday 16:00 Riyadh → Sunday 12:00), `test/e2e/support.e2e-spec.ts` (both contracts, privacy between requesters and companies, statuses, audit rows, bell), `admin-matrix` covers the 5 operations.
 
 **Domain**

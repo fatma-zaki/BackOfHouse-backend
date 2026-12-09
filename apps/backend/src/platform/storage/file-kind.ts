@@ -1,4 +1,4 @@
-/** contracts/app: PDF, JPEG or PNG, at most 10 MB. */
+/** PDF, JPEG or PNG, at most 10 MB: verification documents (contracts/app) and support attachments. */
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 
 export interface DocumentKind {
@@ -21,7 +21,7 @@ export function sniffDocument(bytes: Buffer): DocumentKind | null {
 }
 
 /**
- * The member's file name, made safe to show: no path, no control characters, at most 120
+ * The uploader's file name, made safe to show: no path, no control characters, at most 120
  * characters. It is never used as a storage path.
  */
 export function displayFileName(name: string | undefined, fallbackExtension: string): string {

@@ -23,6 +23,14 @@ enum SupportTicketCategory {
   @@schema("app")
 }
 
+enum SupportRating {
+  GOOD
+  BAD
+
+  @@map("support_rating")
+  @@schema("app")
+}
+
 enum SupportAuthorType {
   MEMBER
   ADMIN
@@ -49,13 +57,21 @@ model SupportTicket {
   lastMessageAt      DateTime              @map("last_message_at") @db.Timestamptz(6)
   solvedAt           DateTime?             @map("solved_at") @db.Timestamptz(6)
   closedAt           DateTime?             @map("closed_at") @db.Timestamptz(6)
+  /// Set once the support.sla job announced the missed first-reply deadline.
+  slaAlertedAt       DateTime?             @map("sla_alerted_at") @db.Timestamptz(6)
+  /// The requester's satisfaction answer, once the ticket is solved.
+  rating             SupportRating?
+  ratingComment      String?               @map("rating_comment")
+  ratedAt            DateTime?             @map("rated_at") @db.Timestamptz(6)
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   requester          User                  @relation(fields: [requesterUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__requester_user_id")
   requesterCompany   Company?              @relation(fields: [requesterCompanyId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__requester_company_id")
   assignee           StaffAccount?         @relation(fields: [assigneeStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__assignee_staff_id")
   messages           SupportMessage[]
+  attachments        SupportAttachment[]
 
+  @@index([status, firstReplyDueAt], map: "ix_support_tickets__status_due")
   @@index([status, lastMessageAt(sort: Desc)], map: "ix_support_tickets__status_last_message")
   @@index([assigneeStaffId, status], map: "ix_support_tickets__assignee_status")
   @@index([requesterUserId, createdAt(sort: Desc)], map: "ix_support_tickets__requester_created")
@@ -66,33 +82,65 @@ model SupportTicket {
 /// A message on a ticket (contracts/admin `TicketMessage`). Append-only. Internal notes are
 /// staff-only and never shown to the requester.
 model SupportMessage {
-  id            String            @id @default(uuid(7)) @db.Uuid
-  ticketId      String            @map("ticket_id") @db.Uuid
-  authorType    SupportAuthorType @map("author_type")
-  authorUserId  String?           @map("author_user_id") @db.Uuid
-  authorStaffId String?           @map("author_staff_id") @db.Uuid
+  id            String              @id @default(uuid(7)) @db.Uuid
+  ticketId      String              @map("ticket_id") @db.Uuid
+  authorType    SupportAuthorType   @map("author_type")
+  authorUserId  String?             @map("author_user_id") @db.Uuid
+  authorStaffId String?             @map("author_staff_id") @db.Uuid
   body          String
-  internal      Boolean           @default(false)
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  ticket        SupportTicket     @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__ticket_id")
-  authorUser    User?             @relation(fields: [authorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_user_id")
-  authorStaff   StaffAccount?     @relation(fields: [authorStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_staff_id")
+  internal      Boolean             @default(false)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket        SupportTicket       @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__ticket_id")
+  authorUser    User?               @relation(fields: [authorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_user_id")
+  authorStaff   StaffAccount?       @relation(fields: [authorStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_staff_id")
+  attachments   SupportAttachment[]
 
   @@index([ticketId, createdAt], map: "ix_support_messages__ticket_created")
   @@map("support_messages")
   @@schema("app")
 }
 
+/// A file on a ticket message. Uploaded first, on its own (ticket and message null, kept for a
+/// day), then sent with a new ticket or a reply by the same uploader. Checked by its real type
+/// and scanned before it is stored in the private bucket.
+model SupportAttachment {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  ticketId        String?         @map("ticket_id") @db.Uuid
+  messageId       String?         @map("message_id") @db.Uuid
+  uploaderUserId  String?         @map("uploader_user_id") @db.Uuid
+  uploaderStaffId String?         @map("uploader_staff_id") @db.Uuid
+  fileName        String          @map("file_name")
+  contentType     String          @map("content_type")
+  sizeBytes       Int             @map("size_bytes")
+  sha256          String
+  bucket          String
+  path            String
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket          SupportTicket?  @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_attachments__ticket_id")
+  message         SupportMessage? @relation(fields: [messageId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_attachments__message_id")
+  uploaderUser    User?           @relation(fields: [uploaderUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_attachments__uploader_user_id")
+  uploaderStaff   StaffAccount?   @relation(fields: [uploaderStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_attachments__uploader_staff_id")
+
+  @@unique([bucket, path], map: "uq_support_attachments__object")
+  @@index([ticketId, messageId], map: "ix_support_attachments__ticket_message")
+  @@index([messageId, createdAt], map: "ix_support_attachments__pending")
+  @@map("support_attachments")
+  @@schema("app")
+}
+
 /// A saved reply (contracts/admin GET /support/macros), in both languages.
 model SupportMacro {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  title     String
-  bodyEn    String   @map("body_en")
-  bodyAr    String   @default("") @map("body_ar")
-  sortOrder Int      @default(0) @map("sort_order")
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String        @id @default(uuid(7)) @db.Uuid
+  title            String
+  bodyEn           String        @map("body_en")
+  bodyAr           String        @default("") @map("body_ar")
+  sortOrder        Int           @default(0) @map("sort_order")
+  active           Boolean       @default(true)
+  /// The staff member who last created or edited it.
+  updatedByStaffId String?       @map("updated_by_staff_id") @db.Uuid
+  updatedBy        StaffAccount? @relation("SupportMacroUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_macros__updated_by_staff_id")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("support_macros")
   @@schema("app")

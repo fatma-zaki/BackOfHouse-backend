@@ -595,8 +595,8 @@ paths:
       tags: [Me]
       summary: Upload one verification document
       description: |
-        The only file upload in the app. Accepts PDF, JPEG or PNG up to
-        10 MB. Uploading the same document type again replaces it. Only
+        Accepts PDF, JPEG or PNG up to 10 MB (support attachments use
+        POST /support/attachments). Uploading the same document type again replaces it. Only
         while the request is DRAFT (`VERIFICATION_LOCKED` otherwise).
       requestBody:
         required: true
@@ -1326,7 +1326,8 @@ paths:
       description: >-
         Opens a ticket with its first message. Individuals and company accounts; a company's
         tickets are shared by its team. The team replies within 4 working hours
-        (Sunday–Thursday 09:00–17:00 Riyadh). Attachments are not supported yet.
+        (Sunday–Thursday 09:00–17:00 Riyadh). Up to 3 files uploaded first with
+        POST /support/attachments go with the first message.
       requestBody:
         required: true
         content:
@@ -1338,6 +1339,11 @@ paths:
                 subject: { type: string, minLength: 1, maxLength: 150 }
                 category: { $ref: '#/components/schemas/SupportTicketCategory' }
                 message: { type: string, minLength: 1, maxLength: 5000 }
+                attachment_upload_ids:
+                  type: array
+                  maxItems: 3
+                  description: Your own uploads from the last day, not sent yet
+                  items: { type: string }
       responses:
         '201':
           description: Opened
@@ -1347,6 +1353,36 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /support/attachments:
+    post:
+      x-phase: '7'
+      tags: [Support]
+      summary: Upload a file for a support message
+      description: |
+        PDF, JPEG or PNG up to 10 MB, scanned before it is stored. Send its id in
+        `attachment_upload_ids` with a new ticket or a reply within a day; files never
+        sent are removed.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SupportAttachment' }
+        '413': { description: 'File too large (`FILE_TOO_LARGE`)' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /me/support/tickets:
@@ -1403,6 +1439,10 @@ paths:
               required: [body]
               properties:
                 body: { type: string, minLength: 1, maxLength: 5000 }
+                attachment_upload_ids:
+                  type: array
+                  maxItems: 3
+                  items: { type: string }
       responses:
         '201':
           description: Sent
@@ -1412,6 +1452,38 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '#/components/schemas/SupportMessage' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/support/tickets/{id}/rating:
+    post:
+      x-phase: '7'
+      tags: [Support]
+      summary: Rate a solved ticket
+      description: >-
+        Once per ticket, after it is SOLVED or CLOSED (`can_rate`). Otherwise 409
+        `INVALID_TRANSITION`.
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { $ref: '#/components/schemas/SupportRating' }
+                comment: { type: [string, 'null'], maxLength: 1000 }
+      responses:
+        '200':
+          description: Rated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SupportTicket' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
@@ -2136,10 +2208,12 @@ components:
       enum: [PRODUCTION, DESIGN, TECHNICAL, OTHER]
     NotificationCategory:
       type: string
-      enum: [OPPORTUNITIES, EVENTS, CREDENTIALS, NEWS]
+      description: SUPPORT is a reply or a solved ticket on the member's support ticket.
+      enum: [OPPORTUNITIES, EVENTS, CREDENTIALS, NEWS, SUPPORT]
     NotificationTargetType:
       type: string
-      enum: [OPPORTUNITY, EVENT, REWARD, ARTICLE, PROFILE]
+      description: SUPPORT_TICKET opens /me/support/tickets/{target_id}.
+      enum: [OPPORTUNITY, EVENT, REWARD, ARTICLE, PROFILE, SUPPORT_TICKET]
     VerificationDocument:
       type: string
       description: IDENTITY = National ID, Iqama or student ID (students, BQ-79); EXPERIENCE = certificate, contract or reference letter
@@ -2810,14 +2884,34 @@ components:
           description: WAITING_ON_MEMBER means support replied and waits for you
         created_at: { type: string, format: date-time }
         last_message_at: { type: string, format: date-time }
+        rating:
+          oneOf:
+            - $ref: '#/components/schemas/SupportRating'
+            - type: 'null'
+        can_rate: { type: boolean, description: 'Solved or closed and not rated yet' }
+    SupportRating:
+      type: string
+      enum: [GOOD, BAD]
+    SupportAttachment:
+      type: object
+      required: [id, name, mime, size, url]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        mime: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        size: { type: integer, description: Bytes }
+        url: { type: string, format: uri, description: Short-lived signed download URL }
     SupportMessage:
       type: object
-      required: [id, from, author_name, body, created_at]
+      required: [id, from, author_name, body, attachments, created_at]
       properties:
         id: { type: string }
         from: { type: string, enum: [ME, SUPPORT] }
         author_name: { type: string, description: 'The requester, or "Back of House" for the support team' }
         body: { type: string }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/SupportAttachment' }
         created_at: { type: string, format: date-time }
     SupportTicketDetail:
       allOf:

@@ -68,6 +68,27 @@ export const STAFF_NOTIFICATION_CATALOG: readonly StaffCatalogEntry[] = [
       ar: { title: 'أُسندت إليك التذكرة #{{number}}', body: 'أسند إليك أحد الزملاء تذكرة دعم.' },
     },
   },
+  {
+    // Fed by `support.ticket_overdue` (the support.sla job, once per ticket): the assignee,
+    // or the whole team while nobody owns it.
+    type: 'staff.ticket_overdue',
+    category: 'SYSTEM',
+    permission: 'support.reply',
+    templates: {
+      en: { title: 'Ticket #{{number}} is overdue', body: 'The first reply is past its deadline.' },
+      ar: { title: 'التذكرة #{{number}} متأخرة', body: 'تجاوز أول رد الموعد المحدد.' },
+    },
+  },
+  {
+    // Fed by `support.ticket_rated` with BAD: the assignee hears about it.
+    type: 'staff.ticket_rated_bad',
+    category: 'SYSTEM',
+    permission: 'support.view',
+    templates: {
+      en: { title: 'Ticket #{{number}} was rated poorly', body: 'The requester was not satisfied with the answer.' },
+      ar: { title: 'تقييم سلبي للتذكرة #{{number}}', body: 'لم يكن صاحب التذكرة راضيًا عن الرد.' },
+    },
+  },
 ];
 
 const BY_TYPE = new Map(STAFF_NOTIFICATION_CATALOG.map((entry) => [entry.type, entry]));

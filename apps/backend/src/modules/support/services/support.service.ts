@@ -11,12 +11,15 @@ import { OutboxWriter } from '../../../platform/outbox';
 import { PermissionKey, TeamService } from '../../access';
 import { AuditLogger, auditActorOf } from '../../audit';
 import { addWorkingHours, FIRST_REPLY_WORKING_HOURS, SlaState, slaState } from '../domain/working-hours';
+import { AttachmentView, MAX_ATTACHMENTS_PER_MESSAGE, SupportAttachmentsService } from './support-attachments.service';
 
 export const SUPPORT_CATEGORIES = ['POINTS', 'ACCOUNT', 'VERIFICATION', 'COMPANY', 'OTHER'] as const;
 export const SUPPORT_STATUSES = ['OPEN', 'WAITING_ON_MEMBER', 'SOLVED', 'CLOSED'] as const;
 export const SUPPORT_VIEWS = ['OPEN', 'MINE', 'SHARED', 'WAITING', 'CLOSED'] as const;
 export type SupportCategory = (typeof SUPPORT_CATEGORIES)[number];
 export type SupportStatus = (typeof SUPPORT_STATUSES)[number];
+export const SUPPORT_RATINGS = ['GOOD', 'BAD'] as const;
+export type SupportRating = (typeof SUPPORT_RATINGS)[number];
 
 const text = (max: number) => z.string({ error: 'is required' }).trim().min(1, 'is required').max(max);
 
@@ -25,15 +28,25 @@ const openSchema = z
     subject: text(150),
     category: z.enum(SUPPORT_CATEGORIES).default('OTHER'),
     message: text(5000),
-    // Attachments wait for the upload pipeline (TQ-10); an empty list is accepted.
-    attachment_upload_ids: z.array(z.string()).max(0, 'attachments are not supported yet').optional(),
+    attachment_upload_ids: z.array(z.string()).max(MAX_ATTACHMENTS_PER_MESSAGE).default([]),
   })
   .strict();
 
-const memberReplySchema = z.object({ body: text(5000) }).strict();
+const attachmentIds = z.array(z.string()).max(MAX_ATTACHMENTS_PER_MESSAGE).default([]);
+
+const memberReplySchema = z.object({ body: text(5000), attachment_upload_ids: attachmentIds }).strict();
+
+const rateSchema = z
+  .object({ rating: z.enum(SUPPORT_RATINGS), comment: z.string().trim().max(1000).nullable().optional() })
+  .strict();
 
 const staffReplySchema = z
-  .object({ body: text(5000), internal: z.boolean().default(false), solve: z.boolean().default(false) })
+  .object({
+    body: text(5000),
+    internal: z.boolean().default(false),
+    solve: z.boolean().default(false),
+    attachment_upload_ids: attachmentIds,
+  })
   .strict()
   .refine((r) => !(r.internal && r.solve), { message: 'an internal note cannot solve a ticket', path: ['solve'] });
 
@@ -79,6 +92,8 @@ export interface TicketView {
   slaState: SlaState;
   createdAt: Date;
   lastMessageAt: Date;
+  /** The requester's answer once the ticket was solved. */
+  satisfaction: { rating: SupportRating; comment: string | null; ratedAt: Date } | null;
 }
 
 /** contracts/admin `TicketMessage`. */
@@ -87,17 +102,12 @@ export interface TicketMessageView {
   author: { type: 'MEMBER' | 'ADMIN' | 'SYSTEM'; name: string };
   body: string;
   internal: boolean;
+  attachments: AttachmentView[];
   createdAt: Date;
 }
 
 export interface TicketDetailView extends TicketView {
   messages: TicketMessageView[];
-}
-
-export interface MacroView {
-  id: string;
-  title: string;
-  body: { en: string; ar: string };
 }
 
 const ticketInclude = {
@@ -121,7 +131,10 @@ const BACK_OF_HOUSE = 'Back of House';
  * open tickets and reply; staff with `support.view` read the inbox and those with
  * `support.reply` answer, add internal notes, assign and change status. The first public
  * staff reply is due 4 working hours after opening (D9). Internal notes never reach the
- * requester. A closed ticket is final.
+ * requester. A closed ticket is final. Messages carry up to 3 files (SupportAttachmentsService);
+ * the requester rates a solved ticket once. Public replies and solving notify the requester
+ * (`support.ticket_replied`, `support.ticket_solved`); the support.sla job announces missed
+ * first-reply deadlines once (`support.ticket_overdue`).
  */
 @Injectable()
 export class SupportService {
@@ -131,6 +144,7 @@ export class SupportService {
     private readonly audit: AuditLogger,
     private readonly outbox: OutboxWriter,
     private readonly team: TeamService,
+    private readonly attachments: SupportAttachmentsService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -151,10 +165,20 @@ export class SupportService {
           firstReplyDueAt: addWorkingHours(now, FIRST_REPLY_WORKING_HOURS),
           lastMessageAt: now,
           createdAt: now,
-          messages: {
-            create: { authorType: 'MEMBER', authorUserId: requester.userId, body: data.message, createdAt: now },
-          },
         },
+      });
+      const message = await tx.supportMessage.create({
+        data: {
+          ticketId: ticket.id,
+          authorType: 'MEMBER',
+          authorUserId: requester.userId,
+          body: data.message,
+          createdAt: now,
+        },
+      });
+      await this.attachments.attach(tx, { userId: requester.userId }, data.attachment_upload_ids, {
+        ticketId: ticket.id,
+        messageId: message.id,
       });
       await this.audit.record({
         actor: auditActorOf(actor),
@@ -204,13 +228,13 @@ export class SupportService {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
     // Members see "Back of House", not the staff member's name.
-    return { ...this.view(ticket), messages: messages.map((m) => this.messageView(m, true)) };
+    return { ...this.view(ticket), messages: await this.messageViews(messages, true) };
   }
 
   /** POST /me/support/tickets/{id}/messages: a waiting or solved ticket opens again; a closed one is final. */
   async memberReply(actor: Actor | undefined, ticketId: string, input: unknown): Promise<TicketMessageView> {
     const requester = this.requireRequester(actor);
-    const { body } = parseInput(memberReplySchema, input);
+    const { body, attachment_upload_ids: attachmentIds } = parseInput(memberReplySchema, input);
     const owned = await this.findOwned(requester, ticketId);
     const now = this.clock.now();
     const message = await this.transactions.run(async (tx) => {
@@ -219,6 +243,10 @@ export class SupportService {
       const created = await tx.supportMessage.create({
         data: { ticketId: ticket.id, authorType: 'MEMBER', authorUserId: requester.userId, body, createdAt: now },
         include: messageInclude,
+      });
+      await this.attachments.attach(tx, { userId: requester.userId }, attachmentIds, {
+        ticketId: ticket.id,
+        messageId: created.id,
       });
       await tx.supportTicket.update({
         where: { id: ticket.id },
@@ -233,7 +261,52 @@ export class SupportService {
       });
       return created;
     });
-    return this.messageView(message, true);
+    return (await this.messageViews([message], true))[0]!;
+  }
+
+  /**
+   * POST /me/support/tickets/{id}/rating: the requester rates a solved (or closed) ticket,
+   * once. The assignee sees a bad rating in the bell (`support.ticket_rated`).
+   */
+  async rate(actor: Actor | undefined, ticketId: string, input: unknown): Promise<TicketView> {
+    const requester = this.requireRequester(actor);
+    const data = parseInput(rateSchema, input);
+    const owned = await this.findOwned(requester, ticketId);
+    const now = this.clock.now();
+    await this.transactions.run(async (tx) => {
+      const ticket = await this.lock(tx, owned.id);
+      if (ticket.status !== 'SOLVED' && ticket.status !== 'CLOSED') {
+        throw new DomainError(ErrorCode.INVALID_TRANSITION, 'Only a solved ticket can be rated', HttpStatus.CONFLICT);
+      }
+      if (ticket.rating) {
+        throw new DomainError(ErrorCode.INVALID_TRANSITION, 'This ticket was already rated', HttpStatus.CONFLICT);
+      }
+      const comment = data.comment ? data.comment : null;
+      await tx.supportTicket.update({
+        where: { id: ticket.id },
+        data: { rating: data.rating, ratingComment: comment, ratedAt: now },
+      });
+      await this.audit.record({
+        actor: auditActorOf(actor),
+        action: 'support.ticket.rate',
+        entityType: 'support_ticket',
+        entityId: ticket.id,
+        changes: { after: { rating: data.rating } },
+      });
+      await this.outbox.emit({
+        name: 'support.ticket_rated',
+        aggregateType: 'support_ticket',
+        aggregateId: ticket.id,
+        actor: { type: 'USER', user_id: requester.userId },
+        data: {
+          ticket_id: ticket.id,
+          number: ticket.number,
+          rating: data.rating,
+          assignee_staff_id: ticket.assigneeStaffId,
+        },
+      });
+    });
+    return this.view(await this.find(owned.id));
   }
 
   // ---- Back of House (contracts/admin) ----
@@ -295,7 +368,7 @@ export class SupportService {
       include: messageInclude,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
-    return { ...this.view(ticket), messages: messages.map((m) => this.messageView(m, false)) };
+    return { ...this.view(ticket), messages: await this.messageViews(messages, false) };
   }
 
   /** PATCH /support/tickets/{id} (`support.reply`): assign, or change status. */
@@ -329,6 +402,9 @@ export class SupportService {
           after: { status, assignee_id: assignee },
         },
       });
+      if (status === 'SOLVED' && ticket.status !== 'SOLVED') {
+        await this.emitToRequester('support.ticket_solved', ticket, staff.staffId);
+      }
       if (assignee && assignee !== ticket.assigneeStaffId && assignee !== staff.staffId) {
         await this.outbox.emit({
           name: 'support.ticket_assigned',
@@ -366,6 +442,10 @@ export class SupportService {
         },
         include: messageInclude,
       });
+      await this.attachments.attach(tx, { staffId: staff.staffId }, data.attachment_upload_ids, {
+        ticketId: ticket.id,
+        messageId: created.id,
+      });
       const status: SupportStatus = data.internal ? ticket.status : data.solve ? 'SOLVED' : 'WAITING_ON_MEMBER';
       if (!data.internal) {
         await tx.supportTicket.update({
@@ -378,6 +458,11 @@ export class SupportService {
             solvedAt: status === 'SOLVED' ? now : null,
           },
         });
+        await this.emitToRequester(
+          status === 'SOLVED' ? 'support.ticket_solved' : 'support.ticket_replied',
+          ticket,
+          staff.staffId,
+        );
       }
       await this.audit.record({
         actor: auditActorOf(staff),
@@ -388,17 +473,43 @@ export class SupportService {
       });
       return created;
     });
-    return this.messageView(message, false);
+    return (await this.messageViews([message], false))[0]!;
   }
 
-  /** GET /support/macros (`support.reply`): saved replies in display order. */
-  async macros(actor: Actor | undefined): Promise<MacroView[]> {
-    this.requireStaff(actor, 'support.reply');
-    const rows = await this.prisma.supportMacro.findMany({
-      where: { active: true },
-      orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }],
+  /**
+   * The support.sla job: open tickets past their first-reply deadline with no public reply
+   * yet are announced once (`support.ticket_overdue`) to the assignee, or to the team.
+   */
+  async alertOverdue(limit = 100): Promise<number> {
+    const now = this.clock.now();
+    const overdue = await this.prisma.supportTicket.findMany({
+      where: { status: 'OPEN', firstRepliedAt: null, slaAlertedAt: null, firstReplyDueAt: { lt: now } },
+      select: { id: true },
+      orderBy: { firstReplyDueAt: 'asc' },
+      take: limit,
     });
-    return rows.map((m) => ({ id: m.id, title: m.title, body: { en: m.bodyEn, ar: m.bodyAr } }));
+    let announced = 0;
+    for (const { id } of overdue) {
+      await this.transactions.run(async (tx) => {
+        const ticket = await this.lock(tx, id);
+        if (ticket.status !== 'OPEN' || ticket.firstRepliedAt || ticket.slaAlertedAt) return;
+        await tx.supportTicket.update({ where: { id }, data: { slaAlertedAt: now } });
+        await this.outbox.emit({
+          name: 'support.ticket_overdue',
+          aggregateType: 'support_ticket',
+          aggregateId: id,
+          actor: { type: 'SYSTEM', user_id: null },
+          data: {
+            ticket_id: id,
+            number: ticket.number,
+            assignee_staff_id: ticket.assigneeStaffId,
+            due_at: ticket.firstReplyDueAt.toISOString(),
+          },
+        });
+        announced += 1;
+      });
+    }
+    return announced;
   }
 
   // ---- Helpers ----
@@ -418,10 +529,32 @@ export class SupportService {
       slaState: slaState(row, this.clock.now()),
       createdAt: row.createdAt,
       lastMessageAt: row.lastMessageAt,
+      satisfaction:
+        row.rating && row.ratedAt ? { rating: row.rating, comment: row.ratingComment, ratedAt: row.ratedAt } : null,
     };
   }
 
-  private messageView(row: MessageRow, forMember: boolean): TicketMessageView {
+  private async messageViews(rows: MessageRow[], forMember: boolean): Promise<TicketMessageView[]> {
+    const files = await this.attachments.forMessages(rows.map((r) => r.id));
+    return rows.map((row) => this.messageView(row, forMember, files.get(row.id) ?? []));
+  }
+
+  /** The requester hears about public replies and solving (member notifications). */
+  private async emitToRequester(
+    name: 'support.ticket_replied' | 'support.ticket_solved',
+    ticket: { id: string; number: number; requesterUserId: string },
+    staffId: string,
+  ): Promise<void> {
+    await this.outbox.emit({
+      name,
+      aggregateType: 'support_ticket',
+      aggregateId: ticket.id,
+      actor: { type: 'STAFF', user_id: staffId },
+      data: { ticket_id: ticket.id, number: ticket.number, requester_user_id: ticket.requesterUserId },
+    });
+  }
+
+  private messageView(row: MessageRow, forMember: boolean, attachments: AttachmentView[]): TicketMessageView {
     const name =
       row.authorType === 'MEMBER'
         ? (row.authorUser?.fullName ?? '')
@@ -433,6 +566,7 @@ export class SupportService {
       author: { type: row.authorType, name },
       body: row.body,
       internal: row.internal,
+      attachments,
       createdAt: row.createdAt,
     };
   }

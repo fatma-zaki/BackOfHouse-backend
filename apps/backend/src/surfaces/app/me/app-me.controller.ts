@@ -13,7 +13,7 @@ import {
   VerificationService,
 } from '../../../modules/verification';
 import { IndividualsOnly } from '../account-context';
-import { FileTooLargeInterceptor } from './file-too-large.interceptor';
+import { FileTooLargeInterceptor } from '../../../common/interceptors/file-too-large.interceptor';
 
 const OK = { description: 'OK', schema: { type: 'object', properties: { data: {} } } };
 

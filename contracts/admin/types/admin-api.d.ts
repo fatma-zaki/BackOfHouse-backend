@@ -1697,7 +1697,55 @@ export interface paths {
          */
         get: operations["getAdminSupportMacros"];
         put?: never;
+        /**
+         * Add a saved reply
+         * @description **Permission:** `support.reply`. Audited. Without `sort_order` it goes last.
+         */
+        post: operations["postAdminSupportMacros"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/macros/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
+        /**
+         * Remove a saved reply
+         * @description **Permission:** `support.reply`. Audited; no longer offered.
+         */
+        delete: operations["deleteAdminSupportMacrosId"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a saved reply
+         * @description **Permission:** `support.reply`. Audited.
+         */
+        patch: operations["patchAdminSupportMacrosId"];
+        trace?: never;
+    };
+    "/support/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a file for a reply
+         * @description **Permission:** `support.reply`. PDF, JPEG or PNG up to 10 MB, scanned before it is stored. Send its id in `attachment_upload_ids` with a reply or note within a day.
+         */
+        post: operations["postAdminSupportAttachments"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2251,6 +2299,8 @@ export interface components {
             url: string;
             mime: string;
             size?: number;
+            /** @description The uploader's file name, safe to show */
+            name?: string;
             /** @enum {string} */
             purpose: "AVATAR" | "COMPANY_LOGO" | "COMPANY_COVER" | "PORTFOLIO" | "VERIFICATION_DOC" | "ARTICLE_COVER" | "EVENT_COVER" | "REWARD_IMAGE" | "IMPORT_FILE" | "TICKET_ATTACHMENT";
         };
@@ -2917,6 +2967,23 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             last_message_at?: string;
+            /** @description The requester's rating once the ticket was solved */
+            satisfaction?: {
+                /** @enum {string} */
+                rating: "GOOD" | "BAD";
+                comment?: string | null;
+                /** Format: date-time */
+                rated_at: string;
+            } | null;
+        };
+        SupportMacro: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: components["schemas"]["LocalizedText"];
+            sort_order?: number;
+            /** Format: date-time */
+            updated_at?: string;
         };
         TicketMessage: {
             /** Format: uuid */
@@ -6407,12 +6474,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            /** Format: uuid */
-                            id?: string;
-                            title?: string;
-                            body?: components["schemas"]["LocalizedText"];
-                        }[];
+                        data: components["schemas"]["SupportMacro"][];
                     };
                 };
             };
@@ -6420,6 +6482,146 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    postAdminSupportMacros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    body: {
+                        en: string;
+                        ar?: string;
+                    };
+                    sort_order?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupportMacro"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAdminSupportMacrosId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchAdminSupportMacrosId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    body?: {
+                        en: string;
+                        ar?: string;
+                    };
+                    sort_order?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupportMacro"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAdminSupportAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Uploaded */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Upload"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description File too large (`FILE_TOO_LARGE`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getAdminSupportTickets: {
@@ -6543,6 +6745,8 @@ export interface operations {
                     internal?: boolean;
                     /** @description Send and mark solved */
                     solve?: boolean;
+                    /** @description Your own uploads from POST /support/attachments, not sent yet */
+                    attachment_upload_ids?: string[];
                 };
             };
         };

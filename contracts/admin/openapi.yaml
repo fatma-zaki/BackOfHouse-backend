@@ -4640,15 +4640,7 @@ paths:
                   data:
                     type: array
                     items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                          format: uuid
-                        title:
-                          type: string
-                        body:
-                          $ref: '#/components/schemas/LocalizedText'
+                      $ref: '#/components/schemas/SupportMacro'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4659,6 +4651,214 @@ paths:
           $ref: '#/components/responses/NotFound'
       security:
         - adminSession: []
+    post:
+      tags:
+        - Admin support
+      summary: Add a saved reply
+      operationId: postAdminSupportMacros
+      description: '**Permission:** `support.reply`. Audited. Without `sort_order` it goes last.'
+      x-phase: '7'
+      x-permission: support.reply
+      x-screens:
+        - admin:support-ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - body
+              properties:
+                title:
+                  type: string
+                  maxLength: 80
+                body:
+                  type: object
+                  properties:
+                    en:
+                      type: string
+                      maxLength: 5000
+                    ar:
+                      type: string
+                      maxLength: 5000
+                  required:
+                    - en
+                sort_order:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SupportMacro'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /support/macros/{id}:
+    patch:
+      tags:
+        - Admin support
+      summary: Edit a saved reply
+      operationId: patchAdminSupportMacrosId
+      description: '**Permission:** `support.reply`. Audited.'
+      x-phase: '7'
+      x-permission: support.reply
+      x-screens:
+        - admin:support-ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  maxLength: 80
+                body:
+                  type: object
+                  properties:
+                    en:
+                      type: string
+                      maxLength: 5000
+                    ar:
+                      type: string
+                      maxLength: 5000
+                  required:
+                    - en
+                sort_order:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SupportMacro'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+    delete:
+      tags:
+        - Admin support
+      summary: Remove a saved reply
+      operationId: deleteAdminSupportMacrosId
+      description: '**Permission:** `support.reply`. Audited; no longer offered.'
+      x-phase: '7'
+      x-permission: support.reply
+      x-screens:
+        - admin:support-ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /support/attachments:
+    post:
+      tags:
+        - Admin support
+      summary: Upload a file for a reply
+      operationId: postAdminSupportAttachments
+      description: >-
+        **Permission:** `support.reply`. PDF, JPEG or PNG up to 10 MB, scanned before it is
+        stored. Send its id in `attachment_upload_ids` with a reply or note within a day.
+      x-phase: '7'
+      x-permission: support.reply
+      x-screens:
+        - admin:support-ticket
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Upload'
+        '413':
+          description: File too large (`FILE_TOO_LARGE`)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
   /support/tickets:
     get:
       tags:
@@ -4878,6 +5078,13 @@ paths:
                 solve:
                   type: boolean
                   description: Send and mark solved
+                attachment_upload_ids:
+                  type: array
+                  maxItems: 3
+                  description: Your own uploads from POST /support/attachments, not sent yet
+                  items:
+                    type: string
+                    format: uuid
               required:
                 - body
       responses:
@@ -6143,6 +6350,9 @@ components:
           type: string
         size:
           type: integer
+        name:
+          type: string
+          description: The uploader's file name, safe to show
         purpose:
           type: string
           enum:
@@ -7875,11 +8085,51 @@ components:
         last_message_at:
           type: string
           format: date-time
+        satisfaction:
+          description: The requester's rating once the ticket was solved
+          oneOf:
+            - type: object
+              properties:
+                rating:
+                  type: string
+                  enum:
+                    - GOOD
+                    - BAD
+                comment:
+                  type:
+                    - string
+                    - 'null'
+                rated_at:
+                  type: string
+                  format: date-time
+              required:
+                - rating
+                - rated_at
+            - type: 'null'
       required:
         - id
         - number
         - subject
         - status
+    SupportMacro:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          $ref: '#/components/schemas/LocalizedText'
+        sort_order:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - body
     TicketMessage:
       type: object
       properties:
