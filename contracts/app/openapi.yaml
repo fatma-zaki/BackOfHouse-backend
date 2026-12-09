@@ -40,6 +40,8 @@ tags:
     description: The signed-in company's workspace (company accounts only)
   - name: Suppliers
     description: B2B supplier requests and responses (company accounts only)
+  - name: Support
+    description: Contact Back of House support (individuals and company accounts)
 
 paths:
   # ── Meta (Phase 0) ────────────────────────────────────────────────────────
@@ -1314,6 +1316,105 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Redemption' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  # ── Support (Phase 7) ─────────────────────────────────────────────────────
+  /support/tickets:
+    post:
+      x-phase: '7'
+      tags: [Support]
+      summary: Contact support
+      description: >-
+        Opens a ticket with its first message. Individuals and company accounts; a company's
+        tickets are shared by its team. The team replies within 4 working hours
+        (Sunday–Thursday 09:00–17:00 Riyadh). Attachments are not supported yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, message]
+              properties:
+                subject: { type: string, minLength: 1, maxLength: 150 }
+                category: { $ref: '#/components/schemas/SupportTicketCategory' }
+                message: { type: string, minLength: 1, maxLength: 5000 }
+      responses:
+        '201':
+          description: Opened
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/support/tickets:
+    get:
+      x-phase: '7'
+      tags: [Support]
+      summary: My support tickets, latest activity first
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupportTicket' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+
+  /me/support/tickets/{id}:
+    get:
+      x-phase: '7'
+      tags: [Support]
+      summary: One of my tickets with its messages
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/support/tickets/{id}/messages:
+    post:
+      x-phase: '7'
+      tags: [Support]
+      summary: Reply on my ticket
+      description: A waiting or solved ticket opens again. A closed ticket answers 409 `INVALID_TRANSITION`.
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 5000 }
+      responses:
+        '201':
+          description: Sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SupportMessage' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   # ── Company workspace ─────────────────────────────────────────────────────
   /company:
@@ -2692,6 +2793,42 @@ components:
           minimum: 1
           maximum: 4
           description: Points level needed to redeem (LEVEL_TOO_LOW below it); null for every level
+    SupportTicketCategory:
+      type: string
+      enum: [POINTS, ACCOUNT, VERIFICATION, COMPANY, OTHER]
+    SupportTicket:
+      type: object
+      required: [id, number, subject, category, status, created_at, last_message_at]
+      properties:
+        id: { type: string }
+        number: { type: integer, description: 'Shown as #1001' }
+        subject: { type: string }
+        category: { $ref: '#/components/schemas/SupportTicketCategory' }
+        status:
+          type: string
+          enum: [OPEN, WAITING_ON_MEMBER, SOLVED, CLOSED]
+          description: WAITING_ON_MEMBER means support replied and waits for you
+        created_at: { type: string, format: date-time }
+        last_message_at: { type: string, format: date-time }
+    SupportMessage:
+      type: object
+      required: [id, from, author_name, body, created_at]
+      properties:
+        id: { type: string }
+        from: { type: string, enum: [ME, SUPPORT] }
+        author_name: { type: string, description: 'The requester, or "Back of House" for the support team' }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
+    SupportTicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/SupportTicket'
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              description: Oldest first. Internal staff notes are never included.
+              items: { $ref: '#/components/schemas/SupportMessage' }
     Redemption:
       type: object
       required: [reward, code, remaining_balance]

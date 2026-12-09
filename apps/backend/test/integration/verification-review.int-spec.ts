@@ -116,6 +116,49 @@ describe('Verification review: bell and document access (real Postgres)', () => 
       expect(anonymous.status).toBe(401);
     });
 
+    it('marks bell items read: one, then all, and only the staff member’s own', async () => {
+      await submitRequest();
+      await dispatcher.dispatchOnce();
+      const http = () => request(app.getHttpServer());
+      const mine = await bell.list(staffActor('REVIEWER', staff.reviewer), {}, 'en');
+      const theirs = await bell.list(staffActor('SUPER_ADMIN', staff.superAdmin), {}, 'en');
+      expect(mine.items).toHaveLength(1);
+      expect(theirs.items).toHaveLength(1);
+
+      // Someone else's item is not found; a malformed id too.
+      const foreign = await http()
+        .post(`/api/admin/v1/notifications/${theirs.items[0].id}/read`)
+        .set('x-test-actor', 'staff:REVIEWER');
+      expect(foreign.status).toBe(404);
+      expect(
+        (await http().post('/api/admin/v1/notifications/nope/read').set('x-test-actor', 'staff:REVIEWER')).status,
+      ).toBe(404);
+
+      const one = await http()
+        .post(`/api/admin/v1/notifications/${mine.items[0].id}/read`)
+        .set('x-test-actor', 'staff:REVIEWER');
+      expect({ status: one.status, body: one.body }).toEqual({ status: 204, body: {} });
+      const after = await bell.list(staffActor('REVIEWER', staff.reviewer), {}, 'en');
+      expect(after.items[0].readAt).toEqual(expect.any(Date));
+      // Reading again keeps the first read time.
+      await http().post(`/api/admin/v1/notifications/${mine.items[0].id}/read`).set('x-test-actor', 'staff:REVIEWER');
+      expect((await bell.list(staffActor('REVIEWER', staff.reviewer), {}, 'en')).items[0].readAt).toEqual(
+        after.items[0].readAt,
+      );
+
+      await bell.notifyStaff({ event_id: '0191f0a0-0000-7000-8000-0000000e0009' } as never, {
+        type: 'staff.verification_submitted',
+        payload: {},
+      });
+      const all = await http().post('/api/admin/v1/notifications/read-all').set('x-test-actor', 'staff:REVIEWER');
+      expect(all.status).toBe(204);
+      const unread = await admin.query(
+        `SELECT recipient_staff_id FROM app.staff_notifications WHERE read_at IS NULL ORDER BY recipient_staff_id`,
+      );
+      // The Super admin's items stay unread.
+      expect(unread.rows.map((r) => r.recipient_staff_id)).toEqual([staff.superAdmin, staff.superAdmin]);
+    });
+
     it('pages with an opaque cursor, newest first', async () => {
       const event = (id: string) => ({ event_id: id }) as never;
       for (const id of ['0191f0a0-0000-7000-8000-0000000e0001', '0191f0a0-0000-7000-8000-0000000e0002']) {

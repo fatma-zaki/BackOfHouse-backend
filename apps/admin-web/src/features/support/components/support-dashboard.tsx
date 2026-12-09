@@ -1,200 +1,185 @@
-import { useMemo, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useSession } from '@/app/providers/session'
 import { ErrorState } from '@/components/shared/error-state'
+import {
+  sendMessage,
+  updateTicket,
+} from '@/features/support/api/get-support-inbox'
 import { SupportConversation } from '@/features/support/components/support-conversation'
 import { SupportHeader } from '@/features/support/components/support-header'
 import { SupportTicketList } from '@/features/support/components/support-ticket-list'
 import { SupportUserSidebar } from '@/features/support/components/support-user-sidebar'
-import { useSupportInbox } from '@/features/support/hooks/use-support-inbox'
 import {
-  countSupportByTab,
-  filterSupportTickets,
-} from '@/features/support/lib/filter-support-tickets'
+  useSupportAssignees,
+  useSupportMacros,
+  useSupportTicket,
+  useSupportTickets,
+} from '@/features/support/hooks/use-support-inbox'
+import { supportKeys } from '@/features/support/query-keys'
 import type {
-  SupportMessage,
-  SupportTicket,
+  SupportTicketStatus,
   SupportTicketTab,
 } from '@/features/support/types/support.types'
+import { AdjustPointsDialog } from '@/features/users/components/adjust-points-dialog'
+import { apiErrorCode } from '@/lib/api-client'
 
-type TicketOverride = {
-  status?: SupportTicket['status']
-  assigneeId?: string | null
-  extraMessages?: SupportMessage[]
-}
+const EMPTY_COUNTS = { OPEN: 0, MINE: 0, SHARED: 0, WAITING: 0, CLOSED: 0 }
 
 export function SupportDashboard() {
   const { t } = useTranslation()
-  const { data, isPending, isError, refetch } = useSupportInbox()
-
-  const [tab, setTab] = useState<SupportTicketTab>('open')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const { hasPermission, role } = useSession()
+  const queryClient = useQueryClient()
+  const [params, setParams] = useSearchParams()
+  const [tab, setTab] = useState<SupportTicketTab>('OPEN')
   const [reply, setReply] = useState('')
-  const [overrides, setOverrides] = useState<Record<string, TicketOverride>>({})
+  const [internal, setInternal] = useState(false)
+  const [adjusting, setAdjusting] = useState(false)
 
-  const tickets = useMemo(() => {
-    const base = data?.tickets ?? []
-    return base.map((ticket) => {
-      const patch = overrides[ticket.id]
-      if (!patch) return ticket
-      const { extraMessages: _ignored, ...rest } = patch
-      return { ...ticket, ...rest }
-    })
-  }, [data?.tickets, overrides])
+  const canReply = hasPermission('support.reply')
+  const list = useSupportTickets(tab)
+  const tickets = list.data?.tickets ?? []
+  // A ticket from the URL (bell, audit log) wins; otherwise the first in the list.
+  const selectedId = params.get('ticket') ?? tickets[0]?.id ?? null
+  const detail = useSupportTicket(selectedId)
+  const macros = useSupportMacros(canReply)
+  const assignees = useSupportAssignees(canReply && hasPermission('team.view'))
+  // Relative times are measured from the last refresh.
+  const now = list.dataUpdatedAt || detail.dataUpdatedAt
 
-  const currentAgentId = data?.currentAgentId ?? ''
-
-  const tabCounts = useMemo(
-    () => countSupportByTab(tickets, currentAgentId),
-    [tickets, currentAgentId],
-  )
-
-  const visibleTickets = useMemo(() => {
-    if (!data) return []
-    return filterSupportTickets(tickets, tab, currentAgentId)
-  }, [tickets, tab, data, currentAgentId])
-
-  const selected =
-    visibleTickets.find((ticket) => ticket.id === selectedId) ??
-    visibleTickets[0] ??
-    null
-
-  const effectiveSelectedId = selected?.id ?? null
-
-  const assigneeId =
-    selected && overrides[selected.id]?.assigneeId !== undefined
-      ? overrides[selected.id].assigneeId ?? null
-      : selected?.assigneeId ?? null
-
-  const extraMessages = selected
-    ? (overrides[selected.id]?.extraMessages ?? [])
-    : []
-
-  const patchTicket = (id: string, patch: TicketOverride) => {
-    setOverrides((prev) => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        ...patch,
-        extraMessages: patch.extraMessages
-          ? [...(prev[id]?.extraMessages ?? []), ...patch.extraMessages]
-          : prev[id]?.extraMessages,
+  const select = (id: string | null) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (id) next.set('ticket', id)
+        else next.delete('ticket')
+        return next
       },
-    }))
-  }
-
-  const appendAgentMessage = (ticketId: string, body: string) => {
-    const message: SupportMessage = {
-      id: `local-${Date.now()}`,
-      kind: 'agent',
-      bodyKey: '',
-      bodyText: body,
-      authorKey: 'nora',
-      timeKey: 'now',
-    }
-    patchTicket(ticketId, {
-      extraMessages: [message],
-    })
-  }
-
-  const handleSend = () => {
-    if (!selected || !reply.trim()) {
-      toast.warning(t('support.toasts.replyRequired'))
-      return
-    }
-    appendAgentMessage(selected.id, reply.trim())
+      { replace: true },
+    )
     setReply('')
-    toast.message(t('support.toasts.sent'))
+    setInternal(false)
   }
 
-  const handleSendAndSolve = () => {
-    if (!selected || !reply.trim()) {
-      toast.warning(t('support.toasts.replyRequired'))
-      return
+  const refresh = () => queryClient.invalidateQueries({ queryKey: supportKeys.all })
+
+  const onError = (error: unknown) => {
+    if (apiErrorCode(error) === 'INVALID_TRANSITION') {
+      toast.error(t('support.toasts.closedAlready'))
+      void refresh()
+    } else {
+      toast.error(t('support.toasts.failed'))
     }
-    appendAgentMessage(selected.id, reply.trim())
-    patchTicket(selected.id, { status: 'closed' })
-    setReply('')
-    setSelectedId(null)
-    toast.success(t('support.toasts.sentAndSolved'))
   }
 
-  const handleClose = () => {
-    if (!selected) return
-    patchTicket(selected.id, { status: 'closed' })
-    setSelectedId(null)
-    toast.message(t('support.toasts.closed'))
-  }
+  const send = useMutation({
+    mutationFn: ({ solve }: { solve: boolean }) =>
+      sendMessage(selectedId ?? '', { body: reply.trim(), internal, solve }),
+    onSuccess: async (_, { solve }) => {
+      toast.success(
+        t(
+          internal
+            ? 'support.toasts.noted'
+            : solve
+              ? 'support.toasts.sentAndSolved'
+              : 'support.toasts.sent',
+        ),
+      )
+      setReply('')
+      setInternal(false)
+      await refresh()
+    },
+    onError,
+  })
 
-  const handleAssigneeChange = (nextAssigneeId: string | null) => {
-    if (!selected) return
-    patchTicket(selected.id, { assigneeId: nextAssigneeId })
-    toast.message(t('support.toasts.assigned'))
-  }
+  const update = useMutation({
+    mutationFn: (body: { assignee_id?: string | null; status?: SupportTicketStatus }) =>
+      updateTicket(selectedId ?? '', body),
+    onSuccess: async (_, body) => {
+      toast.success(
+        t(body.status === 'CLOSED' ? 'support.toasts.closed' : 'support.toasts.assigned'),
+      )
+      await refresh()
+    },
+    onError,
+  })
 
-  const handleQuickReply = (bodyKey: string) => {
-    setReply(t(`support.messages.${bodyKey}`))
-  }
+  const busy = send.isPending || update.isPending
+  const requester = detail.data?.requester
 
   return (
     <div className="flex flex-col gap-4">
       <SupportHeader />
 
-      {!isPending && isError ? (
+      {!list.isPending && list.isError ? (
         <ErrorState
           title={t('support.states.errorTitle')}
           description={t('support.states.errorDescription')}
           onRetry={() => {
-            void refetch()
+            void list.refetch()
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,15rem)]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_minmax(0,15rem)]">
           <SupportTicketList
             tab={tab}
             onTabChange={(next) => {
               setTab(next)
-              setSelectedId(null)
+              select(null)
             }}
-            tabCounts={tabCounts}
-            tickets={visibleTickets}
-            selectedId={effectiveSelectedId}
-            isLoading={isPending}
-            onSelect={(id) => {
-              setSelectedId(id)
-              setReply('')
-            }}
+            tabCounts={list.data?.counts ?? EMPTY_COUNTS}
+            tickets={tickets}
+            selectedId={selectedId}
+            isLoading={list.isPending}
+            now={now}
+            onSelect={select}
           />
 
           <SupportConversation
-            ticket={selected}
-            isLoading={isPending}
-            assignees={data?.assignees ?? []}
-            assigneeId={assigneeId}
-            onAssigneeChange={handleAssigneeChange}
-            quickReplies={data?.quickReplies ?? []}
+            ticket={detail.data ?? null}
+            isLoading={Boolean(selectedId) && detail.isPending}
+            canReply={canReply}
+            busy={busy}
+            assignees={assignees.data ?? []}
+            macros={macros.data ?? []}
             reply={reply}
             onReplyChange={setReply}
-            extraMessages={extraMessages}
-            onQuickReply={handleQuickReply}
-            onSend={handleSend}
-            onSendAndSolve={handleSendAndSolve}
-            onClose={handleClose}
+            internal={internal}
+            onInternalChange={setInternal}
+            now={now}
+            onAssigneeChange={(assignee_id) => update.mutate({ assignee_id })}
+            onSend={() => send.mutate({ solve: false })}
+            onSendAndSolve={() => send.mutate({ solve: true })}
+            onClose={() => update.mutate({ status: 'CLOSED' })}
           />
 
           <SupportUserSidebar
-            requester={selected?.requester ?? null}
-            related={selected?.related ?? []}
-            isLoading={isPending}
-            onOpenProfile={() => {
-              toast.message(t('support.toasts.openProfile'))
-            }}
-            onAdjustPoints={() => {
-              toast.message(t('support.toasts.adjustPoints'))
-            }}
+            ticket={detail.data ?? null}
+            isLoading={Boolean(selectedId) && detail.isPending}
+            canAdjustPoints={hasPermission('points.adjust')}
+            onAdjustPoints={() => setAdjusting(true)}
+            onOpenTicket={select}
           />
         </div>
       )}
+
+      {adjusting && requester?.type === 'USER' && requester.id ? (
+        <AdjustPointsDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setAdjusting(false)
+          }}
+          userId={requester.id}
+          userName={requester.name ?? ''}
+          addOnly={role === 'support'}
+          onDone={() => {
+            void refresh()
+          }}
+        />
+      ) : null}
     </div>
   )
 }

@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { AdminAuditController } from './audit/admin-audit.controller';
+import { AdminSupportController } from './support/admin-support.controller';
+import { SupportModule } from '../../modules/support';
 import { AccessModule } from '../../modules/access';
 import { BackofficeModule } from '../../modules/backoffice';
 import { CompaniesModule } from '../../modules/companies';
@@ -63,6 +66,7 @@ import { AdminVerificationController } from './verification/admin-verification.c
     OpportunitiesModule,
     EngagementModule,
     EventsModule,
+    SupportModule,
   ],
   controllers: [
     AdminMetaController,
@@ -71,6 +75,8 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminTeamController,
     AdminTaxonomyController,
     AdminNotificationsController,
+    AdminAuditController,
+    AdminSupportController,
     AdminVerificationController,
     AdminUsersController,
     AdminNotesController,

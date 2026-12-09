@@ -2143,7 +2143,7 @@
   },
   "audit": {
     "title": "سجل التدقيق",
-    "description": "كل إجراء إداري على Back of House، قابل للبحث والتصدير.",
+    "description": "ما قام به فريق Back of House والنظام، الأحدث أولًا. لا يمكن تعديله.",
     "filters": {
       "admin": "المشرف",
       "action": "الإجراء"
@@ -2169,54 +2169,99 @@
       "errorDescription": "حدث خطأ أثناء تحميل سجل التدقيق. يرجى المحاولة مرة أخرى.",
       "emptyList": "لا توجد سجلات تطابق هذه الفلاتر."
     },
-    "admins": {
-      "noraAlQahtani": "نورة القحطاني",
-      "hessaAlmarri": "حصة المري",
-      "faisalAlanazi": "فيصل العنزي",
-      "yousefAlsaleh": "يوسف الصالح",
-      "turkiAlamri": "تركي العمري",
-      "danaAlkhaldi": "دانة الخالدي"
-    },
     "actions": {
       "exportLog": "تصدير السجل",
-      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
-      "exportedData": "تصدير بيانات",
-      "requestedChanges": "طلب تعديلات",
-      "adjustedPoints": "تعديل النقاط",
-      "approvedVerification": "اعتماد توثيق",
-      "suspendedAccount": "إيقاف حساب",
-      "publishedStory": "نشر قصة",
-      "changedRole": "تغيير دور",
-      "signedIn": "تسجيل دخول"
+      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير."
     },
-    "targets": {
-      "applicationsSepExcel": "الطلبات · تصدير سبتمبر",
-      "listingSummerCoop": "إعلان · تدريب صيفي",
-      "userReemAlharbi": "مستخدم · ريم الحربي",
-      "companyRiyadhFrontEvents": "شركة · فعاليات واجهة الرياض",
-      "companyQuickCrewKsa": "شركة · كويك كرو",
-      "newsJeddahDesignWeek": "خبر · Jeddah Design Week",
-      "adminRanaAlbassam": "مشرف · رنا البسام",
-      "backOffice": "لوحة الإدارة"
+    "system": "النظام",
+    "roles": {
+      "SUPER_ADMIN": "مدير عام",
+      "REVIEWER": "مراجع",
+      "EDITOR": "محرر",
+      "SUPPORT": "دعم",
+      "ANALYST": "محلل"
     },
-    "details": {
-      "rows4870": "4,870 سجلًا",
-      "addWorkingHours": "طلب إضافة ساعات عمل",
-      "plus150ScannerOffline": "+150 نقطة · ماسح غير متصل",
-      "documentsChecked3": "فُحصت 3 مستندات",
-      "reports7UnpaidCrew": "7 بلاغات · أجور غير مدفوعة",
-      "invitedAsAnalyst": "دُعيت كمحللة",
-      "riyadhChrome2Step": "الرياض · Chrome · بخطوتين"
+    "families": {
+      "opportunity": "الإعلانات",
+      "verification": "التوثيق",
+      "claim": "طلبات الصفحات",
+      "moderation": "الإشراف",
+      "article": "الأخبار",
+      "user": "المستخدمون",
+      "company": "الشركات",
+      "event": "الفعاليات",
+      "points": "النقاط",
+      "reward": "المكافآت",
+      "redemption": "الاستبدالات",
+      "support": "الدعم",
+      "team": "الفريق",
+      "settings": "الإعدادات",
+      "admin": "تسجيلات الدخول"
     },
-    "when": {
-      "sep28_1042": "28 سبتمبر · 10:42",
-      "sep28_1015": "28 سبتمبر · 10:15",
-      "sep28_0958": "28 سبتمبر · 09:58",
-      "sep28_0930": "28 سبتمبر · 09:30",
-      "sep28_0902": "28 سبتمبر · 09:02",
-      "sep27_1820": "27 سبتمبر · 18:20",
-      "sep27_1705": "27 سبتمبر · 17:05",
-      "sep27_1648": "27 سبتمبر · 16:48"
+    "targetTypes": {
+      "user": "مستخدم",
+      "company": "شركة",
+      "opportunity": "إعلان",
+      "article": "خبر",
+      "event": "فعالية",
+      "rewards": "مكافأة",
+      "reward": "مكافأة",
+      "redemptions": "استبدال",
+      "staff_account": "مشرف",
+      "verification_request": "توثيق",
+      "verification_document": "مستند",
+      "moderation_case": "حالة إشراف",
+      "support_ticket": "تذكرة",
+      "platform_settings": "الإعدادات",
+      "earning_rules": "قاعدة نقاط",
+      "application": "طلب تقديم",
+      "supplier_response": "رد مورّد",
+      "event_registration": "تسجيل"
+    },
+    "actionLabels": {
+      "admin_sign_in": "تسجيل دخول",
+      "admin_sign_out": "تسجيل خروج",
+      "admin_sign_in_denied": "رُفض تسجيل الدخول",
+      "opportunity_approve": "اعتمد إعلانًا",
+      "opportunity_reject": "رفض إعلانًا",
+      "opportunity_request_changes": "طلب تعديلات",
+      "opportunity_close": "أغلق إعلانًا",
+      "verification_approve": "اعتمد توثيقًا",
+      "verification_reject": "رفض توثيقًا",
+      "verification_request_info": "طلب معلومات إضافية",
+      "verification_view_document": "عرض مستندًا",
+      "claim_approve": "اعتمد طلب صفحة",
+      "claim_reject": "رفض طلب صفحة",
+      "user_suspend": "علّق حسابًا",
+      "user_unsuspend": "أعاد حسابًا",
+      "user_password_reset_send": "أرسل إعادة تعيين كلمة المرور",
+      "user_contact_view": "عرض بيانات التواصل",
+      "company_update": "عدّل شركة",
+      "company_feature": "أبرز شركة",
+      "company_verification_remove": "أزال توثيق شركة",
+      "article_create": "أنشأ خبرًا",
+      "article_update": "عدّل خبرًا",
+      "article_publish": "نشر خبرًا",
+      "article_unpublish": "ألغى نشر خبر",
+      "article_unschedule": "ألغى جدولة خبر",
+      "points_adjust": "عدّل النقاط",
+      "event_create": "أنشأ فعالية",
+      "event_award_points": "منح نقاط فعالية",
+      "event_check_in": "سجّل حضورًا",
+      "earning_rule_update": "عدّل قاعدة نقاط",
+      "reward_create": "أضاف مكافأة",
+      "reward_update": "عدّل مكافأة",
+      "redemption_fulfil": "سلّم استبدالًا",
+      "team_invite": "دعا زميلًا",
+      "team_invite_cancel": "ألغى دعوة",
+      "team_update": "عدّل زميلًا",
+      "settings_update": "عدّل الإعدادات",
+      "taxonomy_update": "عدّل القوائم",
+      "note_create": "أضاف ملاحظة",
+      "support_ticket_reply": "ردّ على تذكرة",
+      "support_ticket_note": "أضاف ملاحظة على تذكرة",
+      "support_ticket_solve": "حلّ تذكرة",
+      "support_ticket_update": "حدّث تذكرة"
     }
   },
   "team": {
@@ -2325,7 +2370,7 @@
   },
   "support": {
     "title": "صندوق الدعم",
-    "description": "الرد على الأعضاء وتعديل النقاط وإغلاق التذاكر من مكان واحد.",
+    "description": "أسئلة الأعضاء والشركات، يُرد عليها خلال 4 ساعات عمل (الأحد–الخميس، 9:00–17:00).",
     "actions": {
       "exportTickets": "تصدير التذاكر",
       "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
@@ -2335,19 +2380,24 @@
       "send": "إرسال",
       "sendAndSolve": "إرسال وإغلاق",
       "openProfile": "فتح الملف",
-      "adjustPoints": "تعديل النقاط"
+      "adjustPoints": "تعديل النقاط",
+      "unassign": "إلغاء الإسناد",
+      "addNote": "إضافة ملاحظة"
     },
     "tabs": {
       "label": "قائمة التذاكر",
-      "open": "مفتوحة · {{count}}",
-      "mine": "تذاكري · {{count}}",
-      "closed": "مغلقة · {{count}}"
+      "OPEN": "مفتوحة · {{count}}",
+      "MINE": "تذاكري · {{count}}",
+      "SHARED": "غير مُسندة · {{count}}",
+      "WAITING": "بانتظار العضو · {{count}}",
+      "CLOSED": "مغلقة · {{count}}"
     },
     "categories": {
-      "points": "النقاط",
-      "company": "الشركة",
-      "verification": "التوثيق",
-      "account": "الحساب"
+      "POINTS": "النقاط",
+      "ACCOUNT": "الحساب",
+      "VERIFICATION": "التوثيق",
+      "COMPANY": "الشركة",
+      "OTHER": "أخرى"
     },
     "states": {
       "loading": "جاري تحميل التذاكر…",
@@ -2359,98 +2409,22 @@
       "closedTicket": "هذه التذكرة مغلقة."
     },
     "toasts": {
-      "replyRequired": "اكتب ردًا قبل الإرسال.",
-      "sent": "تم إرسال الرد (عرض توضيحي فقط).",
-      "sentAndSolved": "تم الإرسال ووُسمت التذكرة كمحلولة.",
-      "closed": "تم إغلاق التذكرة (عرض توضيحي فقط).",
-      "assigned": "تم تحديث المُعيَّن (عرض توضيحي فقط).",
-      "openProfile": "فتح الملف غير متصل بعد.",
-      "adjustPoints": "تعديل النقاط غير متصل بعد."
+      "sent": "أُرسل الرد. التذكرة الآن بانتظار العضو.",
+      "sentAndSolved": "أُرسل الرد وتم حل التذكرة.",
+      "noted": "أُضيفت ملاحظة داخلية.",
+      "closed": "أُغلقت التذكرة.",
+      "assigned": "تم تحديث المسؤول.",
+      "closedAlready": "هذه التذكرة مغلقة. تم تحديث الصندوق.",
+      "failed": "تعذّر تحديث التذكرة. يرجى المحاولة مرة أخرى."
     },
     "meta": {
       "opened": "#{{number}} · {{sender}} · فُتحت {{when}}"
     },
-    "senders": {
-      "faisalAlotaibi": "فيصل العتيبي",
-      "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-      "anonymousUser": "مستخدم مجهول",
-      "hananAlQahtani": "Hanan Al-Qahtani",
-      "gulfStagesLlc": "Gulf Stages LLC",
-      "omarAlHarbi": "Omar Alharbi",
-      "liveTechSolutions": "لايف تك للحلول",
-      "nouraAlDossary": "Noura Al-Dossary",
-      "riyadhFrontEvents": "فعاليات واجهة الرياض",
-      "yousefAlMutairi": "Yousef Al-Mutairi",
-      "desertStage": "مسرح الصحراء"
-    },
-    "subjects": {
-      "pointsMissingRiyadhTech": "نقاط ناقصة · Riyadh Tech Summit",
-      "verifyCompanyDocs": "توثيق مستندات الشركة",
-      "passwordResetLink": "انتهت صلاحية رابط إعادة التعيين",
-      "coopHoursProfile": "ساعات التدريب على الملف",
-      "wrongCompanyLogo": "شعار شركة خاطئ",
-      "verificationPending": "التوثيق ما زال معلقًا",
-      "duplicateCompanyPage": "صفحة شركة مكررة",
-      "eventPointsDelay": "تأخر نقاط الفعالية",
-      "supplierBadgeIssue": "مشكلة شارة المورد",
-      "accountLocked": "الحساب مقفل",
-      "listingVisibility": "الإعلان غير ظاهر",
-      "priorBadgeQuestion": "سؤال سابق عن الشارة",
-      "closedVerification": "سؤال توثيق (مغلق)"
-    },
-    "age": {
-      "h3": "قبل 3 س",
-      "h4": "منذ 4 س",
-      "d1": "منذ يوم",
-      "d2": "منذ يومين",
-      "d3": "منذ 3 أيام",
-      "d4": "منذ 4 أيام",
-      "d5": "منذ 5 أيام",
-      "d6": "منذ 6 أيام",
-      "closed": "مغلقة",
-      "aug3": "3 أغسطس",
-      "jul28": "28 يوليو"
-    },
     "sla": {
-      "left1h": "متبقٍ ساعة",
-      "left2h": "ساعتان متبقيتان",
-      "overdue": "متأخرة"
-    },
-    "assignees": {
-      "nora": "نورة",
-      "sam": "Sam",
-      "unassigned": "غير مُسندة"
-    },
-    "authors": {
-      "faisal": "فيصل",
-      "nora": "نورة"
-    },
-    "times": {
-      "t912": "9:12 ص",
-      "t1040": "10:40 ص",
-      "t1042": "10:42 ص"
-    },
-    "messages": {
-      "faisalOpening": "مرحبًا — حضرت Riyadh Tech Summit لكن حصلت على 75 من 150 نقطة فقط. المسح يظهر في التطبيق.",
-      "noraReplyPoints": "شكرًا Faisal. أتحقق من استيراد الحضور الآن وسأعدّل إن تطابق المسح.",
-      "linkedCheckInImport": "مرتبط باستيراد حضور · riyadh_tech_summit_attendees.csv",
-      "quickPointsTimingBody": "عادةً تظهر النقاط خلال 24 ساعة بعد التحقق من الحضور. سأتابع إن بقيت ناقصة غدًا.",
-      "quickVerificationDocsBody": "ارفع السجل التجاري أو خطاب التفويض على ورق الشركة لتوثيق صفحتك.",
-      "quickResetPasswordBody": "أرسلت رابط إعادة تعيين جديد إلى بريدك. ينتهي خلال 30 دقيقة."
-    },
-    "quickReplies": {
-      "quickPointsTiming": "موعد النقاط",
-      "quickVerificationDocs": "مستندات التوثيق",
-      "quickResetPassword": "إعادة كلمة المرور"
-    },
-    "profileTypes": {
-      "individualJeddah": "فرد · جدة",
-      "companyRiyadh": "شركة · الرياض",
-      "individualUnknown": "فرد",
-      "individualRiyadh": "فرد · الرياض",
-      "companyDammam": "شركة · الدمام",
-      "individualDammam": "فرد · الدمام",
-      "companyAlUla": "شركة · العلا"
+      "minutes": "{{count}} د",
+      "hours": "{{count}} س",
+      "left": "متبقٍ {{span}}",
+      "overdueBy": "متأخرة {{span}}"
     },
     "sidebar": {
       "points": "النقاط",
@@ -2459,13 +2433,31 @@
       "related": "مرتبط"
     },
     "related": {
-      "riyadhTechSummit": "قمة الرياض التقنية",
-      "scanFoundPartial": "مسح موجود · نقاط جزئية",
-      "ticket4410": "التذكرة #4410",
-      "closedAug3": "أُغلقت 3 أغسطس"
+      "attended": "حضر · {{points}} نقطة",
+      "statuses": {
+        "REGISTERED": "مسجّل",
+        "CANCELLED": "ملغى",
+        "OPEN": "مفتوحة",
+        "WAITING_ON_MEMBER": "بانتظار العضو",
+        "SOLVED": "محلولة",
+        "CLOSED": "مغلقة"
+      }
     },
     "reply": {
-      "placeholder": "اكتب ردًا…"
+      "placeholder": "اكتب ردًا…",
+      "notePlaceholder": "اكتب ملاحظة داخلية (يراها الفريق فقط)…",
+      "internalToggle": "ملاحظة داخلية",
+      "internalLabel": "ملاحظة داخلية"
+    },
+    "statuses": {
+      "OPEN": "مفتوحة",
+      "WAITING_ON_MEMBER": "بانتظار العضو",
+      "SOLVED": "محلولة",
+      "CLOSED": "مغلقة"
+    },
+    "requesterTypes": {
+      "USER": "عضو",
+      "COMPANY": "حساب شركة"
     }
   },
   "moderation": {

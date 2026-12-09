@@ -1,25 +1,21 @@
-import { useQuery } from '@tanstack/react-query'
-import {
-  getAuditDashboard,
-  toAuditDateRangeKey,
-} from '@/features/audit/api/get-audit-dashboard'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { getAuditActors, getAuditLog } from '@/features/audit/api/get-audit-dashboard'
 import { auditKeys } from '@/features/audit/query-keys'
-import type { AuditDateRange } from '@/features/audit/types/audit.types'
+import type { AuditFilters } from '@/features/audit/types/audit.types'
 
-type UseAuditDashboardParams = {
-  range: AuditDateRange
-  enabled?: boolean
+export function useAuditLog(filters: AuditFilters) {
+  return useQuery({
+    queryKey: auditKeys.list(filters),
+    queryFn: () => getAuditLog(filters),
+    placeholderData: keepPreviousData,
+  })
 }
 
-export function useAuditDashboard({
-  range,
-  enabled = true,
-}: UseAuditDashboardParams) {
-  const rangeKey = toAuditDateRangeKey(range)
-
+export function useAuditActors(enabled: boolean) {
   return useQuery({
-    queryKey: auditKeys.dashboard(rangeKey),
-    queryFn: () => getAuditDashboard({ range }),
+    queryKey: [...auditKeys.all, 'actors'] as const,
+    queryFn: getAuditActors,
     enabled,
+    staleTime: 5 * 60_000,
   })
 }

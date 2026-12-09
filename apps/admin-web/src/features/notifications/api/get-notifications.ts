@@ -38,8 +38,21 @@ export function notificationLink(n: StaffNotification): string | null {
     case 'POINTS':
       return '/admin/rewards'
     default:
+      if (typeof data.ticket_id === 'string') {
+        return `/admin/support?ticket=${data.ticket_id}`
+      }
       return typeof data.user_id === 'string'
         ? `/admin/users/${data.user_id}`
         : null
   }
+}
+
+/** `POST /notifications/{id}/read`: one of the staff member's own items. */
+export async function markNotificationRead(id: string): Promise<void> {
+  await adminApi.post(`/notifications/${id}/read`)
+}
+
+/** `POST /notifications/read-all`. */
+export async function markAllNotificationsRead(): Promise<void> {
+  await adminApi.post('/notifications/read-all')
 }

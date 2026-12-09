@@ -3248,6 +3248,57 @@ paths:
           $ref: '#/components/responses/NotFound'
       security:
         - adminSession: []
+  /notifications/read-all:
+    post:
+      tags:
+        - Admin dashboards
+      summary: Mark every bell item read
+      operationId: postAdminNotificationsReadAll
+      description: The signed-in staff member's own items only.
+      x-phase: 3b
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /notifications/{id}/read:
+    post:
+      tags:
+        - Admin dashboards
+      summary: Mark one bell item read
+      operationId: postAdminNotificationsIdRead
+      description: 404 for an item that is not the signed-in staff member's.
+      x-phase: 3b
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
   /opportunities:
     get:
       tags:
@@ -4672,6 +4723,20 @@ paths:
                       $ref: '#/components/schemas/Ticket'
                   meta:
                     $ref: '#/components/schemas/PageMeta'
+                  counts:
+                    type: object
+                    description: Tickets per inbox view for the signed-in staff member (tab badges)
+                    properties:
+                      OPEN:
+                        type: integer
+                      MINE:
+                        type: integer
+                      SHARED:
+                        type: integer
+                      WAITING:
+                        type: integer
+                      CLOSED:
+                        type: integer
                 required:
                   - data
                   - meta

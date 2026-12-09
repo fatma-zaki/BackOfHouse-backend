@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { FormSkeleton } from '@/components/shared/form-skeleton'
 import { SkeletonRegion } from '@/components/shared/skeleton-region'
@@ -8,76 +8,81 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import type {
+  ApiTicketDetail,
+  ApiTicketMessage,
   SupportAssignee,
-  SupportMessage,
-  SupportQuickReply,
-  SupportTicket,
+  SupportMacro,
 } from '@/features/support/types/support.types'
+import { useDateFormat } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 type SupportConversationProps = {
-  ticket: SupportTicket | null
+  ticket: ApiTicketDetail | null
   isLoading?: boolean
+  /** support.reply: reply, note, assign and change status. */
+  canReply: boolean
+  busy: boolean
   assignees: readonly SupportAssignee[]
-  assigneeId: string | null
-  onAssigneeChange: (assigneeId: string | null) => void
-  quickReplies: readonly SupportQuickReply[]
+  macros: readonly SupportMacro[]
   reply: string
   onReplyChange: (value: string) => void
-  extraMessages: readonly SupportMessage[]
-  onQuickReply: (bodyKey: string) => void
+  internal: boolean
+  onInternalChange: (internal: boolean) => void
+  now: number
+  onAssigneeChange: (assigneeId: string | null) => void
   onSend: () => void
   onSendAndSolve: () => void
   onClose: () => void
 }
 
-function MessageBubble({
-  message,
-}: {
-  message: SupportMessage
-}) {
+function MessageBubble({ message, now }: { message: ApiTicketMessage; now: number }) {
   const { t } = useTranslation()
+  const format = useDateFormat()
 
-  if (message.kind === 'system') {
+  if (message.author.type === 'SYSTEM') {
     return (
       <div className="flex justify-center py-2">
         <p className="max-w-md rounded-full bg-primary/10 px-4 py-1.5 text-center text-[11px] font-medium text-primary">
-          {t(`support.messages.${message.bodyKey}`)}
+          {message.body}
         </p>
       </div>
     )
   }
 
-  const isAgent = message.kind === 'agent'
+  const isAgent = message.author.type === 'ADMIN'
+  const isNote = Boolean(message.internal)
 
   return (
-    <div
-      className={cn(
-        'flex max-w-[85%] flex-col gap-1',
-        isAgent ? 'ms-auto items-end' : 'items-start',
-      )}
-    >
+    <div className={cn('flex max-w-[85%] flex-col gap-1', isAgent ? 'ms-auto items-end' : 'items-start')}>
       <div
+        dir="auto"
         className={cn(
-          'rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm',
-          isAgent
-            ? 'rounded-ee-md bg-primary text-primary-foreground'
-            : 'rounded-es-md border border-border bg-card text-foreground',
+          'rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap shadow-sm',
+          isNote
+            ? 'rounded-ee-md border border-dashed border-warning/60 bg-warning/10 text-foreground'
+            : isAgent
+              ? 'rounded-ee-md bg-primary text-primary-foreground'
+              : 'rounded-es-md border border-border bg-card text-foreground',
         )}
       >
-        {message.bodyText ?? t(`support.messages.${message.bodyKey}`)}
+        {message.body}
       </div>
-      {message.authorKey && message.timeKey ? (
-        <span className="px-1 text-[10px] text-muted-foreground">
-          {t(`support.authors.${message.authorKey}`)} ·{' '}
-          {t(`support.times.${message.timeKey}`)}
-        </span>
-      ) : null}
+      <span className="flex items-center gap-1 px-1 text-[10px] text-muted-foreground">
+        {isNote ? (
+          <>
+            <Lock className="size-3" aria-hidden="true" />
+            {t('support.reply.internalLabel')} ·{' '}
+          </>
+        ) : null}
+        {message.author.name} · {format.relative(message.created_at, now)}
+      </span>
     </div>
   )
 }
@@ -85,46 +90,40 @@ function MessageBubble({
 export function SupportConversation({
   ticket,
   isLoading = false,
+  canReply,
+  busy,
   assignees,
-  assigneeId,
-  onAssigneeChange,
-  quickReplies,
+  macros,
   reply,
   onReplyChange,
-  extraMessages,
-  onQuickReply,
+  internal,
+  onInternalChange,
+  now,
+  onAssigneeChange,
   onSend,
   onSendAndSolve,
   onClose,
 }: SupportConversationProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = useDateFormat()
+  const arabic = i18n.resolvedLanguage?.startsWith('ar') ?? false
 
   if (isLoading) {
     return (
       <Card className="flex min-h-[32rem] min-w-0 flex-col overflow-hidden shadow-sm">
         <CardContent className="flex flex-col gap-3 border-b border-border p-4">
           <SkeletonRegion label={t('support.states.loading')}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-7 w-4/5 max-w-md" />
-                <Skeleton className="h-3 w-2/3 max-w-sm" />
-              </div>
-              <div className="flex gap-2">
-                <Skeleton className="h-8 w-28 rounded-full" />
-                <Skeleton className="h-8 w-20 rounded-full" />
-              </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-7 w-4/5 max-w-md" />
+              <Skeleton className="h-3 w-2/3 max-w-sm" />
             </div>
           </SkeletonRegion>
         </CardContent>
-
-        <CardContent className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-          <Skeleton className="h-16 w-[72%] max-w-md rounded-2xl rounded-es-md" />
-          <Skeleton className="ms-auto h-14 w-[58%] max-w-sm rounded-2xl rounded-ee-md" />
-          <Skeleton className="h-12 w-[65%] max-w-md rounded-2xl rounded-es-md" />
-          <Skeleton className="ms-auto h-16 w-[48%] max-w-xs rounded-2xl rounded-ee-md" />
+        <CardContent className="flex flex-1 flex-col gap-3 p-4">
+          <Skeleton className="h-16 w-[72%] max-w-md rounded-2xl" />
+          <Skeleton className="ms-auto h-14 w-[58%] max-w-sm rounded-2xl" />
         </CardContent>
-
-        <CardFooter className="flex flex-col gap-3 border-t border-border p-4">
+        <CardFooter className="border-t border-border p-4">
           <FormSkeleton fields={1} showActions lastFieldTall={false} />
         </CardFooter>
       </Card>
@@ -134,152 +133,153 @@ export function SupportConversation({
   if (!ticket) {
     return (
       <Card className="flex min-h-[32rem] min-w-0 items-center justify-center shadow-sm">
-        <p className="px-6 text-center text-sm text-muted-foreground">
-          {t('support.states.pickTicket')}
-        </p>
+        <p className="px-6 text-center text-sm text-muted-foreground">{t('support.states.pickTicket')}</p>
       </Card>
     )
   }
 
-  const assignee = assignees.find((a) => a.id === assigneeId)
-  const assignLabel = assignee
-    ? t('support.actions.assignTo', {
-        name: t(`support.assignees.${assignee.nameKey}`),
-      })
+  const isClosed = ticket.status === 'CLOSED'
+  const assignLabel = ticket.assignee
+    ? t('support.actions.assignTo', { name: ticket.assignee.name })
     : t('support.actions.assign')
-
-  const allMessages = [...ticket.messages, ...extraMessages]
-  const isClosed = ticket.status === 'closed'
+  const messages = ticket.messages ?? []
 
   return (
     <Card className="flex min-h-[32rem] min-w-0 flex-col overflow-hidden shadow-sm ring-1 ring-primary/10">
       <CardContent className="flex flex-col gap-3 border-b border-border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <h2 className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              {t(`support.subjects.${ticket.subjectKey}`)}
+            <h2 className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl" dir="auto">
+              {ticket.subject}
             </h2>
             <p className="text-xs text-muted-foreground">
               {t('support.meta.opened', {
-                sender: t(`support.senders.${ticket.senderNameKey}`),
-                when: t(`support.age.${ticket.openedAgoKey}`),
+                sender: ticket.requester?.name ?? '—',
+                when: ticket.created_at ? format.relative(ticket.created_at, now) : '',
                 number: ticket.number,
-              })}
+              })}{' '}
+              · {t(`support.statuses.${ticket.status}`)}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 rounded-full px-3 text-xs font-bold"
-                  disabled={isClosed}
-                >
-                  {assignLabel}
-                  <ChevronDown
-                    data-icon="inline-end"
-                    className="size-3"
-                    aria-hidden="true"
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[10rem]">
-                {assignees.map((option) => (
-                  <DropdownMenuItem
-                    key={option.id}
-                    className="text-[13px] font-bold"
-                    onClick={() =>
-                      onAssigneeChange(
-                        option.id === 'unassigned' ? null : option.id,
-                      )
-                    }
+          {canReply ? (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 rounded-full px-3 text-xs font-bold"
+                    disabled={isClosed || busy}
                   >
-                    {t(`support.assignees.${option.nameKey}`)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-full px-4 text-xs font-bold"
-              disabled={isClosed}
-              onClick={onClose}
-            >
-              {t('support.actions.close')}
-            </Button>
-          </div>
+                    {assignLabel}
+                    <ChevronDown data-icon="inline-end" className="size-3" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-[10rem]">
+                  {assignees.map((option) => (
+                    <DropdownMenuItem
+                      key={option.id}
+                      className="text-[13px] font-bold"
+                      onClick={() => onAssigneeChange(option.id)}
+                    >
+                      {option.name}
+                    </DropdownMenuItem>
+                  ))}
+                  {ticket.assignee ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-[13px]" onClick={() => onAssigneeChange(null)}>
+                        {t('support.actions.unassign')}
+                      </DropdownMenuItem>
+                    </>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 rounded-full px-4 text-xs font-bold"
+                disabled={isClosed || busy}
+                onClick={onClose}
+              >
+                {t('support.actions.close')}
+              </Button>
+            </div>
+          ) : null}
         </div>
       </CardContent>
 
       <CardContent className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {allMessages.length === 0 ? (
-          <p className="text-center text-sm text-muted-foreground">
-            {t('support.states.noMessages')}
-          </p>
+        {messages.length === 0 ? (
+          <p className="text-center text-sm text-muted-foreground">{t('support.states.noMessages')}</p>
         ) : (
-          allMessages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
-          ))
+          messages.map((message) => <MessageBubble key={message.id} message={message} now={now} />)
         )}
       </CardContent>
 
-      {!isClosed ? (
+      {isClosed ? (
+        <CardFooter className="border-t border-border p-4">
+          <p className="w-full text-center text-sm text-muted-foreground">{t('support.states.closedTicket')}</p>
+        </CardFooter>
+      ) : canReply ? (
         <CardFooter className="flex flex-col gap-3 border-t border-border p-4">
-          <div className="flex flex-wrap gap-1.5">
-            {quickReplies.map((chip) => (
-              <Button
-                key={chip.id}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-7 rounded-full px-2.5 text-[11px] font-bold"
-                onClick={() => onQuickReply(chip.bodyKey)}
-              >
-                {t(`support.quickReplies.${chip.labelKey}`)}
-              </Button>
-            ))}
-          </div>
-          <Input
+          {macros.length > 0 ? (
+            <div className="flex w-full flex-wrap gap-1.5">
+              {macros.map((macro) => (
+                <Button
+                  key={macro.id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 rounded-full px-2.5 text-[11px] font-bold"
+                  onClick={() => onReplyChange((arabic && macro.body.ar) || macro.body.en)}
+                >
+                  {macro.title}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <Textarea
             value={reply}
             onChange={(event) => onReplyChange(event.target.value)}
-            placeholder={t('support.reply.placeholder')}
-            className="h-10 rounded-xl"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault()
-                onSend()
-              }
-            }}
+            placeholder={t(internal ? 'support.reply.notePlaceholder' : 'support.reply.placeholder')}
+            aria-label={t('support.reply.placeholder')}
+            rows={3}
+            maxLength={5000}
+            dir="auto"
+            className={cn('w-full rounded-xl', internal && 'border-warning/60 bg-warning/5')}
           />
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-9 rounded-full px-4"
-              onClick={onSend}
-            >
-              {t('support.actions.send')}
-            </Button>
-            <Button
-              type="button"
-              className="h-9 rounded-full px-4"
-              onClick={onSendAndSolve}
-            >
-              {t('support.actions.sendAndSolve')}
-            </Button>
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+              <Switch checked={internal} onCheckedChange={onInternalChange} />
+              {t('support.reply.internalToggle')}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 rounded-full px-4"
+                disabled={busy || !reply.trim()}
+                onClick={onSend}
+              >
+                {t(internal ? 'support.actions.addNote' : 'support.actions.send')}
+              </Button>
+              {!internal ? (
+                <Button
+                  type="button"
+                  className="h-9 rounded-full px-4"
+                  disabled={busy || !reply.trim()}
+                  onClick={onSendAndSolve}
+                >
+                  {t('support.actions.sendAndSolve')}
+                </Button>
+              ) : null}
+            </div>
           </div>
         </CardFooter>
-      ) : (
-        <CardFooter className="border-t border-border p-4">
-          <p className="w-full text-center text-sm text-muted-foreground">
-            {t('support.states.closedTicket')}
-          </p>
-        </CardFooter>
-      )}
+      ) : null}
     </Card>
   )
 }

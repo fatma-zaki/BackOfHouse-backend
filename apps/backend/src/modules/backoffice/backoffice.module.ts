@@ -5,6 +5,8 @@ import { ContentModule } from '../content';
 import { IdentityModule } from '../identity';
 import { VerificationModule } from '../verification';
 import { BulkUserActionsHandler } from './handlers/bulk-user-actions.handler';
+import { AuditLogService } from './services/audit-log.service';
+import { SupportContextService } from './services/support-context.service';
 import { ArticleChecksService } from './services/article-checks.service';
 import { NotesService } from './services/notes.service';
 import { UsersAdminService } from './services/users-admin.service';
@@ -16,7 +18,14 @@ import { UsersAdminService } from './services/users-admin.service';
  */
 @Module({
   imports: [AccessModule, IdentityModule, CompaniesModule, VerificationModule, ContentModule],
-  providers: [UsersAdminService, NotesService, ArticleChecksService, BulkUserActionsHandler],
-  exports: [UsersAdminService, NotesService, ArticleChecksService],
+  providers: [
+    UsersAdminService,
+    NotesService,
+    ArticleChecksService,
+    AuditLogService,
+    SupportContextService,
+    BulkUserActionsHandler,
+  ],
+  exports: [UsersAdminService, NotesService, ArticleChecksService, AuditLogService, SupportContextService],
 })
 export class BackofficeModule {}

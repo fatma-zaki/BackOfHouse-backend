@@ -2,22 +2,42 @@ import { useTranslation } from 'react-i18next'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { SupportCategoryBadge } from '@/features/support/components/support-category-badge'
-import { cn } from '@/lib/utils'
-import type {
-  SupportTicket,
-  SupportTicketTab,
+import {
+  SUPPORT_TABS,
+  type ApiTicket,
+  type SupportTabCounts,
+  type SupportTicketTab,
 } from '@/features/support/types/support.types'
-
-const TABS: readonly SupportTicketTab[] = ['open', 'mine', 'closed']
+import { useDateFormat } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 type SupportTicketListProps = {
   tab: SupportTicketTab
   onTabChange: (tab: SupportTicketTab) => void
-  tabCounts: Record<SupportTicketTab, number>
-  tickets: readonly SupportTicket[]
+  tabCounts: SupportTabCounts
+  tickets: readonly ApiTicket[]
   selectedId: string | null
   isLoading?: boolean
+  now: number
   onSelect: (id: string) => void
+}
+
+/** Time left before the first-reply deadline, or how late it is. */
+function useSlaLabel() {
+  const { t } = useTranslation()
+  return (ticket: ApiTicket, now: number): string | null => {
+    if (!ticket.first_reply_due_at || ticket.sla_state === 'OK') return null
+    const minutes = Math.round(
+      Math.abs(new Date(ticket.first_reply_due_at).getTime() - now) / 60_000,
+    )
+    const span =
+      minutes < 60
+        ? t('support.sla.minutes', { count: minutes })
+        : t('support.sla.hours', { count: Math.round(minutes / 60) })
+    return ticket.sla_state === 'OVERDUE'
+      ? t('support.sla.overdueBy', { span })
+      : t('support.sla.left', { span })
+  }
 }
 
 export function SupportTicketList({
@@ -27,9 +47,12 @@ export function SupportTicketList({
   tickets,
   selectedId,
   isLoading = false,
+  now,
   onSelect,
 }: SupportTicketListProps) {
   const { t } = useTranslation()
+  const format = useDateFormat()
+  const slaLabel = useSlaLabel()
 
   return (
     <Card className="flex min-h-[32rem] min-w-0 flex-col gap-0 overflow-hidden py-0 shadow-sm">
@@ -37,9 +60,9 @@ export function SupportTicketList({
         <div
           role="tablist"
           aria-label={t('support.tabs.label')}
-          className="flex max-w-full items-center gap-1 overflow-x-auto rounded-[22px] bg-primary/10 p-1"
+          className="flex max-w-full flex-wrap items-center gap-1 rounded-[22px] bg-primary/10 p-1"
         >
-          {TABS.map((tabId) => {
+          {SUPPORT_TABS.map((tabId) => {
             const selected = tab === tabId
             return (
               <button
@@ -49,7 +72,7 @@ export function SupportTicketList({
                 aria-selected={selected}
                 onClick={() => onTabChange(tabId)}
                 className={cn(
-                  'h-8 shrink-0 rounded-2xl px-3 text-xs font-bold whitespace-nowrap transition-colors',
+                  'h-8 shrink-0 rounded-2xl px-2.5 text-xs font-bold whitespace-nowrap transition-colors',
                   selected
                     ? 'bg-card text-primary shadow-sm'
                     : 'bg-transparent text-muted-foreground hover:text-foreground',
@@ -64,11 +87,7 @@ export function SupportTicketList({
 
       <CardContent className="flex-1 overflow-y-auto px-0 py-0">
         {isLoading ? (
-          <ListSkeleton
-            rows={8}
-            showAvatar={false}
-            label={t('support.states.loading')}
-          />
+          <ListSkeleton rows={8} showAvatar={false} label={t('support.states.loading')} />
         ) : tickets.length === 0 ? (
           <p className="px-4 py-12 text-center text-sm text-muted-foreground">
             {t('support.states.emptyList')}
@@ -77,6 +96,7 @@ export function SupportTicketList({
           <ul className="divide-y divide-border">
             {tickets.map((ticket) => {
               const active = ticket.id === selectedId
+              const sla = slaLabel(ticket, now)
               return (
                 <li key={ticket.id}>
                   <button
@@ -89,31 +109,35 @@ export function SupportTicketList({
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="truncate text-[13px] font-bold text-foreground">
-                        {t(`support.senders.${ticket.senderNameKey}`)}
+                        {ticket.requester?.name ?? '—'}
                       </p>
-                      <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
-                        {t(`support.subjects.${ticket.subjectKey}`)}
+                      <p className="line-clamp-2 text-xs leading-snug text-muted-foreground" dir="auto">
+                        {ticket.subject}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <SupportCategoryBadge
-                          category={ticket.category}
-                          label={t(`support.categories.${ticket.category}`)}
-                        />
-                        {ticket.slaLabelKey ? (
+                        {ticket.category ? (
+                          <SupportCategoryBadge
+                            category={ticket.category}
+                            label={t(`support.categories.${ticket.category}`)}
+                          />
+                        ) : null}
+                        {sla ? (
                           <span
                             className={cn(
                               'text-[11px] font-bold',
-                              ticket.slaTone === 'danger' && 'text-destructive',
-                              ticket.slaTone === 'warning' && 'text-warning',
+                              ticket.sla_state === 'OVERDUE' ? 'text-destructive' : 'text-warning',
                             )}
                           >
-                            {t(`support.sla.${ticket.slaLabelKey}`)}
+                            {sla}
                           </span>
                         ) : null}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
-                      {t(`support.age.${ticket.ageKey}`)}
+                    <span className="shrink-0 text-end text-[11px] font-medium text-muted-foreground">
+                      #{ticket.number}
+                      <span className="block">
+                        {ticket.last_message_at ? format.relative(ticket.last_message_at, now) : ''}
+                      </span>
                     </span>
                   </button>
                 </li>

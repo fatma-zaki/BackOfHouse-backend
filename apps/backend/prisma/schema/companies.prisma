@@ -73,6 +73,8 @@ model Company {
   supplierResponses SupplierResponse[]
   organizedEvents   Event[]
 
+  supportTickets SupportTicket[]
+
   @@unique([accountUserId], map: "uq_companies__account_user_id")
   @@unique([slug], map: "uq_companies__slug")
   @@index([nameNormalized(ops: raw("gin_trgm_ops"))], type: Gin, map: "ix_companies__name_normalized_trgm")

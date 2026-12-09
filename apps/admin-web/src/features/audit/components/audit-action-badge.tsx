@@ -5,32 +5,34 @@ import {
 } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import type { AuditActionId } from '@/features/audit/types/audit.types'
+
+/** A tone from the action's verb: approvals green, removals red, requests amber. */
+function toneOfAction(action: string): StatusBadgeStatus | 'points' {
+  if (/^(points|reward|redemption)\.|award_points/.test(action)) return 'points'
+  if (/(approve|publish|unsuspend|fulfil|solve|sign_in$)/.test(action))
+    return 'success'
+  if (/(reject|suspend|remove|denied|cancel|close|unpublish)/.test(action))
+    return 'destructive'
+  if (/(request_changes|request_info|return_to_draft|reply)/.test(action))
+    return 'warning'
+  if (/^(export|scheduled_export)\.|view_document|contact\.view/.test(action))
+    return 'info'
+  return 'neutral'
+}
 
 type AuditActionBadgeProps = {
-  actionId: AuditActionId
+  action: string
   children: ReactNode
   className?: string
 }
 
-const statusBadgeMap: Partial<
-  Record<AuditActionId, StatusBadgeStatus>
-> = {
-  exportedData: 'info',
-  requestedChanges: 'warning',
-  approvedVerification: 'success',
-  suspendedAccount: 'destructive',
-  publishedStory: 'success',
-  changedRole: 'info',
-  signedIn: 'neutral',
-}
-
 export function AuditActionBadge({
-  actionId,
+  action,
   children,
   className,
 }: AuditActionBadgeProps) {
-  if (actionId === 'adjustedPoints') {
+  const tone = toneOfAction(action)
+  if (tone === 'points') {
     return (
       <Badge
         variant="outline"
@@ -43,16 +45,10 @@ export function AuditActionBadge({
       </Badge>
     )
   }
-
-  const status = statusBadgeMap[actionId] ?? 'neutral'
-
   return (
     <StatusBadge
-      status={status}
-      className={cn(
-        'rounded-full px-2.5 py-0.5 text-[11px] font-bold',
-        className,
-      )}
+      status={tone}
+      className={cn('rounded-full px-2.5 py-0.5 text-[11px] font-bold', className)}
     >
       {children}
     </StatusBadge>

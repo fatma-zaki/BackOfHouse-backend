@@ -852,6 +852,14 @@ All inputs decided (BQ-76, BQ-77, D9). Nothing blocks this phase.
 > - **Not built (see BQ-91):** cover images (no upload pipeline yet, TQ-10; `cover_upload_id` is refused with 422), the article push and the share to company followers (stored and emitted on `article.published`; delivered by the broadcasts lane), `directives` and `keywords` (empty).
 > - **Exit tests built:** `article-state.spec.ts`, `article-html.spec.ts` (XSS cases, idempotence, blocks), `article-checks.spec.ts`; `test/e2e/admin/articles-admin.e2e-spec.ts` (publishing without Arabic → 422 `TRANSLATION_MISSING`; schedule → job → live; checklist) and `test/e2e/app/news.e2e-spec.ts`, both checking bodies against the contracts; `admin-matrix` covers all 49 admin operations so far; `actor-bypass` refuses a Reviewer writing news.
 
+> **Progress (2026-12-09): support lane built on branch `backend-audit-support-bell`.** The 5 admin `/support/*` operations and 4 new app operations (`POST /support/tickets`, `GET /me/support/tickets`, `GET /me/support/tickets/{id}`, `POST /me/support/tickets/{id}/messages`, added to `contracts/app` from the hand-off).
+> - **Support** (new module): `support_tickets` (number from #1001, requester user, plus the company for company accounts, whose tickets the whole team sees), `support_messages` (append-only; MEMBER / ADMIN / SYSTEM authors; internal notes never reach the requester), `support_macros` (seeded saved replies in both languages, every environment, create-only).
+> - **Rules:** first public reply due 4 working hours after opening (`support/domain/working-hours.ts`, D9 hours, no public holidays yet); `sla_state` OK / DUE_SOON (last hour) / OVERDUE, computed on read. A public reply waits on the member (or solves with `solve`), sets the first reply and assigns an unassigned ticket to the replier; a member reply reopens a waiting or solved ticket; CLOSED is final (409 `INVALID_TRANSITION`). Assignees must be active staff with `support.view`. Inbox views OPEN / MINE / SHARED (unassigned) / WAITING / CLOSED, with `counts` per view; the open queue sorts by deadline.
+> - **Ticket context** (`backoffice/services/support-context.service.ts`): points balance, events attended, past tickets, and the latest events and tickets as `related`.
+> - **Bell:** `support.ticket_opened` → staff with `support.reply`; `support.ticket_assigned` → the assignee only. Both use category SYSTEM (the contract has no SUPPORT category) with `data.ticket_id`.
+> - **Not built:** attachments (upload pipeline, TQ-10; a non-empty list is refused), the satisfaction survey after solve, member notifications of replies (the app's notification categories have no support value yet), the overdue job and macro editing.
+> - **Exit tests built:** `support/domain/working-hours.spec.ts` (Thursday 16:00 Riyadh → Sunday 12:00), `test/e2e/support.e2e-spec.ts` (both contracts, privacy between requesters and companies, statuses, audit rows, bell), `admin-matrix` covers the 5 operations.
+
 **Domain**
 - `content`:
   - bilingual articles (`TRANSLATION_MISSING`);
@@ -888,6 +896,8 @@ All inputs decided (BQ-76, BQ-77, D9). Nothing blocks this phase.
 - Publishing an article without Arabic returns 422 `TRANSLATION_MISSING`.
 
 ### Phase 8 · Dashboards, analytics, exports, data requests
+
+> **Progress (2026-12-09): `GET /audit-log` built** ahead of the rest of Phase 8 (`backoffice/services/audit-log.service.ts`). Lists STAFF and SYSTEM rows (members' own actions stay in `audit_logs` but are not shown), newest first, with staff names and roles, target labels and a short change summary (`reason`, or `field: before → after`). Filters: Riyadh date range, `actor_id`, `action` (exact or family prefix), `category` (`backoffice/domain/audit-categories.ts`). Tests: `audit-categories.spec.ts`, `test/e2e/admin/audit-log.e2e-spec.ts`. Also new: `POST /notifications/{id}/read` and `POST /notifications/read-all` for the admin bell (not audited: personal read state).
 
 **Domain**
 - `analytics`:

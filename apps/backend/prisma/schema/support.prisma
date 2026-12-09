@@ -1,0 +1,99 @@
+// Module: support (execution-plan Phase 7). Member and company tickets answered by the Back
+// of House team: a first-reply deadline of 4 working hours (D9: Sun–Thu 09:00–17:00 Riyadh),
+// public replies and internal notes, saved replies (macros).
+
+enum SupportTicketStatus {
+  OPEN
+  WAITING_ON_MEMBER
+  SOLVED
+  CLOSED
+
+  @@map("support_ticket_status")
+  @@schema("app")
+}
+
+enum SupportTicketCategory {
+  POINTS
+  ACCOUNT
+  VERIFICATION
+  COMPANY
+  OTHER
+
+  @@map("support_ticket_category")
+  @@schema("app")
+}
+
+enum SupportAuthorType {
+  MEMBER
+  ADMIN
+  SYSTEM
+
+  @@map("support_author_type")
+  @@schema("app")
+}
+
+/// A support conversation opened by a member or a company account (contracts/admin `Ticket`).
+/// `number` is the human ticket number (#1001 onwards).
+model SupportTicket {
+  id                 String                @id @default(uuid(7)) @db.Uuid
+  number             Int                   @unique(map: "uq_support_tickets__number") @default(autoincrement())
+  requesterUserId    String                @map("requester_user_id") @db.Uuid
+  /// Set when a company account opened it: the ticket is the company's.
+  requesterCompanyId String?               @map("requester_company_id") @db.Uuid
+  subject            String
+  category           SupportTicketCategory @default(OTHER)
+  status             SupportTicketStatus   @default(OPEN)
+  assigneeStaffId    String?               @map("assignee_staff_id") @db.Uuid
+  firstReplyDueAt    DateTime              @map("first_reply_due_at") @db.Timestamptz(6)
+  firstRepliedAt     DateTime?             @map("first_replied_at") @db.Timestamptz(6)
+  lastMessageAt      DateTime              @map("last_message_at") @db.Timestamptz(6)
+  solvedAt           DateTime?             @map("solved_at") @db.Timestamptz(6)
+  closedAt           DateTime?             @map("closed_at") @db.Timestamptz(6)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  requester          User                  @relation(fields: [requesterUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__requester_user_id")
+  requesterCompany   Company?              @relation(fields: [requesterCompanyId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__requester_company_id")
+  assignee           StaffAccount?         @relation(fields: [assigneeStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_tickets__assignee_staff_id")
+  messages           SupportMessage[]
+
+  @@index([status, lastMessageAt(sort: Desc)], map: "ix_support_tickets__status_last_message")
+  @@index([assigneeStaffId, status], map: "ix_support_tickets__assignee_status")
+  @@index([requesterUserId, createdAt(sort: Desc)], map: "ix_support_tickets__requester_created")
+  @@map("support_tickets")
+  @@schema("app")
+}
+
+/// A message on a ticket (contracts/admin `TicketMessage`). Append-only. Internal notes are
+/// staff-only and never shown to the requester.
+model SupportMessage {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  ticketId      String            @map("ticket_id") @db.Uuid
+  authorType    SupportAuthorType @map("author_type")
+  authorUserId  String?           @map("author_user_id") @db.Uuid
+  authorStaffId String?           @map("author_staff_id") @db.Uuid
+  body          String
+  internal      Boolean           @default(false)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket        SupportTicket     @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__ticket_id")
+  authorUser    User?             @relation(fields: [authorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_user_id")
+  authorStaff   StaffAccount?     @relation(fields: [authorStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_support_messages__author_staff_id")
+
+  @@index([ticketId, createdAt], map: "ix_support_messages__ticket_created")
+  @@map("support_messages")
+  @@schema("app")
+}
+
+/// A saved reply (contracts/admin GET /support/macros), in both languages.
+model SupportMacro {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  title     String
+  bodyEn    String   @map("body_en")
+  bodyAr    String   @default("") @map("body_ar")
+  sortOrder Int      @default(0) @map("sort_order")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("support_macros")
+  @@schema("app")
+}
