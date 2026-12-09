@@ -30,7 +30,7 @@ const presentTranslation = (t: ArticleTranslationView | null) =>
   t ? { headline: t.headline, excerpt: t.excerpt ?? '', body: t.body, cta_label: t.ctaLabel } : null;
 
 /** contracts/admin `ArticleAdmin`. `category` is the news topic code. */
-function presentArticle(a: ArticleAdminView) {
+export function presentArticle(a: ArticleAdminView) {
   return {
     id: a.id,
     slug: a.slug,

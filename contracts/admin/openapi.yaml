@@ -8732,6 +8732,16 @@ components:
     Overview:
       type: object
       properties:
+        range:
+          type: object
+          description: The Riyadh days used (inclusive); the last 30 days by default
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
         kpis:
           type: array
           items:
@@ -8753,6 +8763,9 @@ components:
                   - CLAIMS_OPEN
               count:
                 type: integer
+              overdue:
+                type: integer
+                description: Past their deadline (0 where the queue has none)
               subtitle:
                 type: string
               route:
@@ -8771,6 +8784,35 @@ components:
                 format: date-time
               tone:
                 type: string
+                enum:
+                  - OK
+                  - WARN
+                  - BAD
+                  - NEUTRAL
+              action:
+                type: string
+                description: The audit action, e.g. company.verify
+              actor:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - STAFF
+                      - SYSTEM
+                  name:
+                    type: string
+              target:
+                oneOf:
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                      id:
+                        type: string
+                      label:
+                        type: string
+                  - type: 'null'
     QueueItem:
       type: object
       properties:
@@ -8834,6 +8876,13 @@ components:
           items:
             type: object
             properties:
+              kind:
+                type: string
+                enum:
+                  - OPPORTUNITY
+                  - VERIFICATION
+                  - REPORT
+                  - CLAIM
               title:
                 type: string
               subtitle:
@@ -8892,6 +8941,16 @@ components:
     AnalystHome:
       type: object
       properties:
+        range:
+          type: object
+          description: The Riyadh days used (inclusive); the last 30 days by default
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
         kpis:
           type: array
           items:

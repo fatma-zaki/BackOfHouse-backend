@@ -162,6 +162,11 @@ describe('admin permission matrix (e2e)', () => {
         'PATCH /support/macros/{id}',
         'DELETE /support/macros/{id}',
         'POST /support/attachments',
+        'GET /overview',
+        'GET /my-work/reviewer',
+        'GET /my-work/editor',
+        'GET /my-work/support',
+        'GET /my-work/analyst',
       ].sort(),
     );
   });

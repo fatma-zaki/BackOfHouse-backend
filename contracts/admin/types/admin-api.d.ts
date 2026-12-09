@@ -3208,12 +3208,21 @@ export interface components {
             summary?: string;
         };
         Overview: {
+            /** @description The Riyadh days used (inclusive); the last 30 days by default */
+            range?: {
+                /** Format: date */
+                from?: string;
+                /** Format: date */
+                to?: string;
+            };
             kpis?: components["schemas"]["Kpi"][];
             daily_signups?: components["schemas"]["Series"];
             attention?: {
                 /** @enum {string} */
                 key?: "OPPORTUNITIES_PENDING" | "VERIFICATION_PENDING" | "REPORTS_OPEN" | "SUPPORT_OPEN" | "CLAIMS_OPEN";
                 count?: number;
+                /** @description Past their deadline (0 where the queue has none) */
+                overdue?: number;
                 subtitle?: string;
                 route?: string;
             }[];
@@ -3222,7 +3231,20 @@ export interface components {
                 text?: string;
                 /** Format: date-time */
                 at?: string;
-                tone?: string;
+                /** @enum {string} */
+                tone?: "OK" | "WARN" | "BAD" | "NEUTRAL";
+                /** @description The audit action, e.g. company.verify */
+                action?: string;
+                actor?: {
+                    /** @enum {string} */
+                    type?: "STAFF" | "SYSTEM";
+                    name?: string;
+                };
+                target?: {
+                    type?: string;
+                    id?: string;
+                    label?: string;
+                } | null;
             }[];
         };
         QueueItem: {
@@ -3249,6 +3271,8 @@ export interface components {
                 claim?: number;
             };
             recent_decisions?: {
+                /** @enum {string} */
+                kind?: "OPPORTUNITY" | "VERIFICATION" | "REPORT" | "CLAIM";
                 title?: string;
                 subtitle?: string;
                 decision?: string;
@@ -3277,6 +3301,13 @@ export interface components {
             by_topic?: components["schemas"]["Breakdown"];
         };
         AnalystHome: {
+            /** @description The Riyadh days used (inclusive); the last 30 days by default */
+            range?: {
+                /** Format: date */
+                from?: string;
+                /** Format: date */
+                to?: string;
+            };
             kpis?: components["schemas"]["Kpi"][];
             saved_reports?: components["schemas"]["SavedReport"][];
             applications_per_week?: components["schemas"]["Series"];
