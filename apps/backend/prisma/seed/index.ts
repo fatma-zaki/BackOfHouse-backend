@@ -10,6 +10,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { toDriverConnectionString } from '../../src/platform/database/connection-string';
 import { seedSampleRewards } from './seeders/rewards.seeder';
+import { seedSupportMacros } from './seeders/support-macros.seeder';
 import { seedSuperAdmin } from './seeders/super-admin.seeder';
 import { seedLocations, seedSampleTaxonomy } from './seeders/taxonomy.seeder';
 
@@ -41,6 +42,14 @@ export const SEEDERS: readonly Seeder[] = [
     environments: ['local', 'test', 'staging'],
     run: async (prisma) => {
       process.stdout.write(`  sample rewards created: ${await seedSampleRewards(prisma)}
+`);
+    },
+  },
+  {
+    name: 'support: saved replies',
+    environments: ['local', 'test', 'staging', 'production'],
+    run: async (prisma) => {
+      process.stdout.write(`  saved replies created: ${await seedSupportMacros(prisma)}
 `);
     },
   },

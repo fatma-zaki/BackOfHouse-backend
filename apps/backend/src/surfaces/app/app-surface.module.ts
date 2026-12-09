@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { SupportModule } from '../../modules/support';
+import { AppSupportController } from './support/app-support.controller';
 import { CompaniesModule } from '../../modules/companies';
 import { ContentModule } from '../../modules/content';
 import { IdentityModule } from '../../modules/identity';
@@ -49,6 +51,7 @@ import { AppEventsController } from './events/app-events.controller';
     OpportunitiesModule,
     EngagementModule,
     EventsModule,
+    SupportModule,
   ],
   controllers: [
     AppMetaController,
@@ -56,6 +59,7 @@ import { AppEventsController } from './events/app-events.controller';
     AppDiscoverController,
     AppCompanyController,
     AppMeController,
+    AppSupportController,
     AppNewsController,
     AppOpportunitiesController,
     AppCompanyOpportunitiesController,

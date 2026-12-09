@@ -61,6 +61,29 @@ export class StaffBellService {
     return count;
   }
 
+  /** Stores the item for one staff member, if they are active and may act on it. */
+  async notifyStaffMember(
+    event: DomainEvent,
+    staffId: string,
+    spec: { type: string; payload?: Record<string, string> },
+  ): Promise<number> {
+    const entry = staffCatalogEntry(spec.type);
+    const allowed = await this.team.activeStaffIdsWith(entry.permission as PermissionKey);
+    if (!allowed.includes(staffId)) return 0;
+    const { count } = await this.prisma.staffNotification.createMany({
+      data: [
+        {
+          recipientStaffId: staffId,
+          type: entry.type,
+          sourceEventId: event.event_id,
+          payload: (spec.payload ?? {}) as Prisma.InputJsonObject,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    return count;
+  }
+
   async list(
     actor: Actor | undefined,
     input: { cursor?: string; limit?: number },

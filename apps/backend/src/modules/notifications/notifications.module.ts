@@ -12,6 +12,7 @@ import { ApplicationEventsHandler } from './handlers/application-events.handler'
 import { OpportunityEventsHandler } from './handlers/opportunity-events.handler';
 import { EventEventsHandler } from './handlers/event-events.handler';
 import { PointsEventsHandler } from './handlers/points-events.handler';
+import { SupportEventsHandler } from './handlers/support-events.handler';
 import { SupplierEventsHandler } from './handlers/supplier-events.handler';
 import { VerificationEventsHandler } from './handlers/verification-events.handler';
 import { DevEmailSender, EMAIL_SENDER, EmailSender, NotConfiguredEmailSender } from './infrastructure/email-sender';
@@ -53,6 +54,7 @@ const isLocalOrTest = (config: AppConfig) => config.app.appEnv === 'local' || co
     SupplierEventsHandler,
     PointsEventsHandler,
     EventEventsHandler,
+    SupportEventsHandler,
     {
       provide: PUSH_SENDER,
       inject: [AppConfig, CLOCK],

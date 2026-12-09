@@ -47,6 +47,27 @@ export const STAFF_NOTIFICATION_CATALOG: readonly StaffCatalogEntry[] = [
       ar: { title: 'تأخرت مراجعة إعلان', body: 'انتظر أحد الإعلانات أكثر من المهلة المحددة للمراجعة.' },
     },
   },
+  {
+    // Fed by `support.ticket_opened` (a member or company contacted support). The contract's
+    // categories have no SUPPORT yet, so it groups under SYSTEM; `data.ticket_id` links it.
+    type: 'staff.ticket_opened',
+    category: 'SYSTEM',
+    permission: 'support.reply',
+    templates: {
+      en: { title: 'New support ticket #{{number}}', body: 'A member contacted support.' },
+      ar: { title: 'تذكرة دعم جديدة #{{number}}', body: 'تواصل أحد الأعضاء مع الدعم.' },
+    },
+  },
+  {
+    // Fed by `support.ticket_assigned`: only the new assignee gets it.
+    type: 'staff.ticket_assigned',
+    category: 'SYSTEM',
+    permission: 'support.view',
+    templates: {
+      en: { title: 'Ticket #{{number}} assigned to you', body: 'A teammate assigned you a support ticket.' },
+      ar: { title: 'أُسندت إليك التذكرة #{{number}}', body: 'أسند إليك أحد الزملاء تذكرة دعم.' },
+    },
+  },
 ];
 
 const BY_TYPE = new Map(STAFF_NOTIFICATION_CATALOG.map((entry) => [entry.type, entry]));

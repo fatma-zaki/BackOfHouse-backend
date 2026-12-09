@@ -11,3 +11,4 @@ export { NotesService, type NoteView } from './services/notes.service';
 export { ArticleChecksService } from './services/article-checks.service';
 export { AuditLogService, type AuditEntryView } from './services/audit-log.service';
 export { AUDIT_CATEGORIES, auditCategoryOf, type AuditCategory } from './domain/audit-categories';
+export { SupportContextService, type SupportContextView } from './services/support-context.service';

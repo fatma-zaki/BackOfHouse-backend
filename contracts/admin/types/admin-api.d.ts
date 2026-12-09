@@ -6436,6 +6436,14 @@ export interface operations {
                     "application/json": {
                         data: components["schemas"]["Ticket"][];
                         meta: components["schemas"]["PageMeta"];
+                        /** @description Tickets per inbox view for the signed-in staff member (tab badges) */
+                        counts?: {
+                            OPEN?: number;
+                            MINE?: number;
+                            SHARED?: number;
+                            WAITING?: number;
+                            CLOSED?: number;
+                        };
                     };
                 };
             };
