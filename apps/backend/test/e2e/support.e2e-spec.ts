@@ -2,9 +2,10 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Client } from 'pg';
 import request from 'supertest';
 import { PrismaClient } from '../../src/generated/prisma/client';
-import { addWorkingHours } from '../../src/modules/support';
+import { addWorkingHours, SupportAttachmentsService, SupportService } from '../../src/modules/support';
 import { PrismaService } from '../../src/platform/database';
 import { OutboxDispatcher } from '../../src/platform/outbox';
+import { EICAR_TEST_STRING } from '../../src/platform/scanning';
 import { seedSupportMacros, SUPPORT_MACROS } from '../../prisma/seed/seeders/support-macros.seeder';
 import { appRequest, bootApp, RegisteredAccount, registerAccount } from '../support/app-harness';
 import { contractErrors } from '../support/contract';
@@ -15,6 +16,8 @@ import { TEST_STAFF_ID } from '../support/test-actors';
 const ADMIN = '/api/admin/v1';
 const NORA = '0191f0a0-0000-7000-8000-00000000c0a1';
 const HOUR = 3600_000;
+const PDF = Buffer.from('%PDF-1.7\n1 0 obj << >> endobj\n%%EOF\n');
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
 
 /** Phase 7 support: members and companies open tickets (contracts/app), staff answer (contracts/admin). */
 describe('Support (e2e)', () => {
@@ -25,7 +28,7 @@ describe('Support (e2e)', () => {
   let member: RegisteredAccount;
   let other: RegisteredAccount;
 
-  const staff = (method: 'get' | 'post' | 'patch', path: string, role = 'SUPER_ADMIN') =>
+  const staff = (method: 'get' | 'post' | 'patch' | 'delete', path: string, role = 'SUPER_ADMIN') =>
     request(app.getHttpServer())[method](`${ADMIN}${path}`).set('x-test-actor', `staff:${role}`);
 
   const open = async (account: RegisteredAccount, body: object = {}) => {
@@ -38,6 +41,9 @@ describe('Support (e2e)', () => {
     expect(res.status).toBe(201);
     return res.body.data as { id: string; number: number };
   };
+
+  const memberUpload = async (account: RegisteredAccount, file: Buffer, name = 'receipt.pdf') =>
+    appRequest(app, 'post', '/support/attachments', account).attach('file', file, name);
 
   beforeAll(async () => {
     ({ app, clock } = await bootApp({ testStaff: true }));
@@ -260,5 +266,169 @@ describe('Support (e2e)', () => {
       body: { en: expect.any(String), ar: expect.any(String) },
     });
     expect((await staff('get', '/support/macros', 'REVIEWER')).status).toBe(403);
+  });
+
+  it('carries files on messages: uploaded first, sent by their uploader, never to strangers', async () => {
+    const up = await memberUpload(member, PDF, 'gate-3-scan.pdf');
+    expect(up.status).toBe(201);
+    expect(contractErrors('app', 'post', '/support/attachments', 201, up.body)).toEqual([]);
+    expect(up.body.data).toMatchObject({ name: 'gate-3-scan.pdf', mime: 'application/pdf', size: PDF.length });
+
+    // Someone else's upload cannot be sent; one's own can, once.
+    const theirs = await memberUpload(other, PNG, 'x.png');
+    const stolen = await appRequest(app, 'post', '/support/tickets', member).send({
+      subject: 'x',
+      message: 'y',
+      attachment_upload_ids: [theirs.body.data.id],
+    });
+    expect({ status: stolen.status, code: stolen.body.code }).toEqual({ status: 422, code: 'VALIDATION_FAILED' });
+    const ticket = await open(member, { attachment_upload_ids: [up.body.data.id] });
+    const again = await appRequest(app, 'post', '/support/tickets', member).send({
+      subject: 'x',
+      message: 'y',
+      attachment_upload_ids: [up.body.data.id],
+    });
+    expect(again.status).toBe(422);
+
+    // Only real PDF, JPEG or PNG files that pass the scan.
+    expect((await memberUpload(member, Buffer.from('hello'), 'a.txt')).status).toBe(422);
+    expect((await memberUpload(member, Buffer.concat([PDF, Buffer.from(EICAR_TEST_STRING)]))).status).toBe(422);
+    expect((await appRequest(app, 'post', '/support/attachments', member)).status).toBe(422);
+
+    // Staff upload a file and send it with a reply; the requester sees both files.
+    const staffUp = await staff('post', '/support/attachments', 'SUPPORT').attach('file', PNG, 'points.png');
+    expect(staffUp.status).toBe(201);
+    expect(contractErrors('admin', 'post', '/support/attachments', 201, staffUp.body)).toEqual([]);
+    expect(staffUp.body.data).toMatchObject({ purpose: 'TICKET_ATTACHMENT', mime: 'image/png', name: 'points.png' });
+    const reply = await staff('post', `/support/tickets/${ticket.id}/messages`, 'SUPPORT').send({
+      body: 'Here is your points history.',
+      attachment_upload_ids: [staffUp.body.data.id],
+    });
+    expect(reply.status).toBe(201);
+    expect(reply.body.data.attachments).toMatchObject([{ id: staffUp.body.data.id }]);
+    expect((await staff('post', '/support/attachments', 'REVIEWER').attach('file', PNG, 'x.png')).status).toBe(403);
+
+    const detail = await staff('get', `/support/tickets/${ticket.id}`);
+    expect(contractErrors('admin', 'get', '/support/tickets/{id}', 200, detail.body)).toEqual([]);
+    expect(detail.body.data.messages.map((m: { attachments: unknown[] }) => m.attachments.length)).toEqual([1, 1]);
+    const mine = await appRequest(app, 'get', `/me/support/tickets/${ticket.id}`, member);
+    expect(contractErrors('app', 'get', '/me/support/tickets/{id}', 200, mine.body)).toEqual([]);
+    expect(mine.body.data.messages[0].attachments[0]).toMatchObject({
+      name: 'gate-3-scan.pdf',
+      url: expect.any(String),
+    });
+    expect(mine.body.data.messages[1].attachments[0]).toMatchObject({ name: 'points.png' });
+
+    // Files never sent are removed after a day.
+    const stale = await memberUpload(member, PNG, 'never-sent.png');
+    clock.advance(25 * HOUR);
+    expect(await app.get(SupportAttachmentsService).purgePending()).toBe(2);
+    const left = await admin.query(`SELECT id FROM app.support_attachments ORDER BY id`);
+    expect(left.rows.map((r) => r.id)).not.toContain(stale.body.data.id);
+    expect(left.rows).toHaveLength(2);
+  });
+
+  it('tells the requester about replies, and takes one rating once solved', async () => {
+    const ticket = await open(member);
+    const early = await appRequest(app, 'post', `/me/support/tickets/${ticket.id}/rating`, member).send({
+      rating: 'GOOD',
+    });
+    expect({ status: early.status, code: early.body.code }).toEqual({ status: 409, code: 'INVALID_TRANSITION' });
+
+    await staff('post', `/support/tickets/${ticket.id}/messages`, 'SUPPORT').send({ body: 'Checking now.' });
+    await staff('post', `/support/tickets/${ticket.id}/messages`, 'SUPPORT').send({ body: 'Internal', internal: true });
+    await dispatcher.dispatchOnce();
+    const feed = await appRequest(app, 'get', '/me/notifications', member);
+    expect(contractErrors('app', 'get', '/me/notifications', 200, feed.body)).toEqual([]);
+    expect(feed.body.data).toMatchObject([
+      {
+        category: 'SUPPORT',
+        title: `Support replied to ticket #${ticket.number}`,
+        target_type: 'SUPPORT_TICKET',
+        target_id: ticket.id,
+      },
+    ]);
+
+    await staff('post', `/support/tickets/${ticket.id}/messages`, 'SUPPORT').send({ body: 'Done.', solve: true });
+    await dispatcher.dispatchOnce();
+    const types = await admin.query(
+      `SELECT type FROM app.notifications WHERE recipient_user_id = $1 ORDER BY created_at, type`,
+      [member.userId],
+    );
+    expect(types.rows.map((r) => r.type).sort()).toEqual(['support.replied', 'support.solved']);
+    expect((await appRequest(app, 'get', `/me/support/tickets/${ticket.id}`, member)).body.data.can_rate).toBe(true);
+
+    const rated = await appRequest(app, 'post', `/me/support/tickets/${ticket.id}/rating`, member).send({
+      rating: 'BAD',
+      comment: 'Took two days.',
+    });
+    expect(rated.status).toBe(200);
+    expect(contractErrors('app', 'post', '/me/support/tickets/{id}/rating', 200, rated.body)).toEqual([]);
+    expect(rated.body.data).toMatchObject({ rating: 'BAD', can_rate: false });
+    const twice = await appRequest(app, 'post', `/me/support/tickets/${ticket.id}/rating`, member).send({
+      rating: 'GOOD',
+    });
+    expect(twice.status).toBe(409);
+    expect(
+      (await appRequest(app, 'post', `/me/support/tickets/${ticket.id}/rating`, other).send({ rating: 'GOOD' })).status,
+    ).toBe(404);
+
+    const seen = (await staff('get', `/support/tickets/${ticket.id}`)).body.data;
+    expect(seen.satisfaction).toMatchObject({ rating: 'BAD', comment: 'Took two days.' });
+    // The replier owns the ticket and hears about the bad rating.
+    await dispatcher.dispatchOnce();
+    const bell = await admin.query(`SELECT recipient_staff_id FROM app.staff_notifications WHERE type = $1`, [
+      'staff.ticket_rated_bad',
+    ]);
+    expect(bell.rows).toEqual([{ recipient_staff_id: TEST_STAFF_ID }]);
+  });
+
+  it('announces a missed first-reply deadline once, to the team while nobody owns the ticket', async () => {
+    const ticket = await open(member);
+    const support = app.get(SupportService);
+    expect(await support.alertOverdue()).toBe(0);
+    clock.advance(5 * 24 * HOUR);
+    expect(await support.alertOverdue()).toBe(1);
+    expect(await support.alertOverdue()).toBe(0);
+    await dispatcher.dispatchOnce();
+    const bell = await admin.query(
+      `SELECT recipient_staff_id, payload FROM app.staff_notifications WHERE type = 'staff.ticket_overdue'`,
+    );
+    expect(bell.rows.map((r) => r.recipient_staff_id).sort()).toEqual([TEST_STAFF_ID, NORA].sort());
+    expect(bell.rows[0].payload).toEqual({ ticket_id: ticket.id, number: String(ticket.number) });
+  });
+
+  it('lets the support team add, edit and remove saved replies', async () => {
+    const created = await staff('post', '/support/macros', 'SUPPORT').send({
+      title: 'Refund timeline',
+      body: { en: 'Refunds take 5 working days.', ar: 'يستغرق الاسترداد 5 أيام عمل.' },
+    });
+    expect(created.status).toBe(201);
+    expect(contractErrors('admin', 'post', '/support/macros', 201, created.body)).toEqual([]);
+    const id = created.body.data.id as string;
+
+    const edited = await staff('patch', `/support/macros/${id}`, 'SUPPORT').send({ title: 'Refunds' });
+    expect(edited.status).toBe(200);
+    expect(contractErrors('admin', 'patch', '/support/macros/{id}', 200, edited.body)).toEqual([]);
+    expect(edited.body.data).toMatchObject({ title: 'Refunds', body: { en: 'Refunds take 5 working days.' } });
+    expect((await staff('patch', `/support/macros/${id}`).send({})).status).toBe(422);
+    expect((await staff('post', '/support/macros').send({ title: 'x', body: { en: ' ' } })).status).toBe(422);
+    expect((await staff('post', '/support/macros', 'REVIEWER').send({ title: 'x', body: { en: 'y' } })).status).toBe(
+      403,
+    );
+
+    expect((await staff('get', '/support/macros')).body.data.map((m: { id: string }) => m.id)).toEqual([id]);
+    expect((await staff('delete', `/support/macros/${id}`, 'SUPPORT')).status).toBe(204);
+    expect((await staff('get', '/support/macros')).body.data).toEqual([]);
+    expect((await staff('delete', `/support/macros/${id}`)).status).toBe(404);
+
+    const audit = await admin.query(
+      `SELECT action FROM app.audit_logs WHERE entity_type = 'support_macro' ORDER BY occurred_at, id`,
+    );
+    expect(audit.rows.map((r) => r.action)).toEqual([
+      'support.macro.create',
+      'support.macro.update',
+      'support.macro.delete',
+    ]);
   });
 });

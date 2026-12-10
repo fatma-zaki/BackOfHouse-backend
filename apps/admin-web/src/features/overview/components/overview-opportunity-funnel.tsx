@@ -18,19 +18,19 @@ import { cn } from '@/lib/utils'
 
 const STAGE_LABEL_KEYS: Record<OverviewFunnelStageId, string> = {
   listingViews: 'overview.funnel.stages.listingViews',
-  applicationsStarted: 'overview.funnel.stages.applicationsStarted',
   submitted: 'overview.funnel.stages.submitted',
+  reviewed: 'overview.funnel.stages.reviewed',
   shortlisted: 'overview.funnel.stages.shortlisted',
-  selected: 'overview.funnel.stages.selected',
+  accepted: 'overview.funnel.stages.accepted',
 }
 
 /** Stable business order — do not reverse for RTL. */
 const STAGE_ORDER: readonly OverviewFunnelStageId[] = [
   'listingViews',
-  'applicationsStarted',
   'submitted',
+  'reviewed',
   'shortlisted',
-  'selected',
+  'accepted',
 ] as const
 
 type OverviewOpportunityFunnelProps = {

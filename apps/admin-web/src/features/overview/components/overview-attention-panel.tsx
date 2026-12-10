@@ -20,14 +20,7 @@ const TITLE_KEYS: Record<OverviewAttentionId, string> = {
   verificationRequests: 'overview.attention.items.verificationRequests.title',
   reportedContent: 'overview.attention.items.reportedContent.title',
   openSupportTickets: 'overview.attention.items.openSupportTickets.title',
-}
-
-const DETAIL_KEYS: Record<OverviewAttentionId, string> = {
-  listingsAwaitingReview:
-    'overview.attention.items.listingsAwaitingReview.detail',
-  verificationRequests: 'overview.attention.items.verificationRequests.detail',
-  reportedContent: 'overview.attention.items.reportedContent.detail',
-  openSupportTickets: 'overview.attention.items.openSupportTickets.detail',
+  pageClaims: 'overview.attention.items.pageClaims.title',
 }
 
 const TONE_BADGE_CLASS: Record<OverviewAttentionTone, string> = {
@@ -47,26 +40,8 @@ function formatAttentionDetail(
   item: OverviewAttentionItem,
   t: (key: string, options?: Record<string, string | number>) => string,
 ): string {
-  switch (item.id) {
-    case 'listingsAwaitingReview':
-      return t(DETAIL_KEYS[item.id], {
-        oldestWaitingHours: Number(item.detail.oldestWaitingHours ?? 0),
-        slaHours: Number(item.detail.slaHours ?? 0),
-      })
-    case 'verificationRequests':
-      return t(DETAIL_KEYS[item.id], {
-        individuals: Number(item.detail.individuals ?? 0),
-        companies: Number(item.detail.companies ?? 0),
-      })
-    case 'reportedContent':
-      return t(DETAIL_KEYS[item.id], {
-        highPriority: Number(item.detail.highPriority ?? 0),
-      })
-    case 'openSupportTickets':
-      return t(DETAIL_KEYS[item.id], {
-        unassigned: Number(item.detail.unassigned ?? 0),
-      })
-  }
+  if (item.overdue > 0) return t('overview.attention.detail.overdue', { count: item.overdue })
+  return t(item.count > 0 ? 'overview.attention.detail.onTime' : 'overview.attention.detail.nothing')
 }
 
 export function OverviewAttentionPanel({
@@ -104,10 +79,6 @@ export function OverviewAttentionPanel({
 
               return (
                 <li key={item.id}>
-                  {/*
-                    Destinations are existing admin route placeholders
-                    (listings, verification, moderation, support).
-                  */}
                   <Link
                     to={item.href}
                     className={cn(

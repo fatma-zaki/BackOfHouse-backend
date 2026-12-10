@@ -5,8 +5,8 @@ export const NOTIFICATION_CHANNELS = ['PUSH', 'EMAIL'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 /** contracts/app `NotificationCategory` and `NotificationTargetType`. */
-export type NotificationCategory = 'OPPORTUNITIES' | 'EVENTS' | 'CREDENTIALS' | 'NEWS';
-export type NotificationTargetType = 'OPPORTUNITY' | 'EVENT' | 'REWARD' | 'ARTICLE' | 'PROFILE';
+export type NotificationCategory = 'OPPORTUNITIES' | 'EVENTS' | 'CREDENTIALS' | 'NEWS' | 'SUPPORT';
+export type NotificationTargetType = 'OPPORTUNITY' | 'EVENT' | 'REWARD' | 'ARTICLE' | 'PROFILE' | 'SUPPORT_TICKET';
 
 export interface NotificationTemplates {
   title: string;
@@ -458,6 +458,49 @@ export const NOTIFICATION_CATALOG: readonly CatalogEntry[] = [
         title: 'تحديث على طلبك',
         body: 'يوجد تحديث على طلبك للتقديم على {{opportunity_title}}.',
       },
+    },
+  },
+  {
+    // Fed by `support.ticket_replied`: a public reply from the support team. The requester
+    // asked for it, so it cannot be turned off.
+    type: 'support.replied',
+    category: 'SUPPORT',
+    channels: ['PUSH', 'EMAIL'],
+    mandatory: true,
+    respectsQuietHours: true,
+    variables: ['number'],
+    templates: {
+      en: {
+        title: 'Support replied to ticket #{{number}}',
+        body: 'Open the ticket to read the reply.',
+        emailSubject: 'Back of House support replied to ticket #{{number}}',
+        emailText:
+          'Hello {{full_name}},\n\n' +
+          'Our support team replied to your ticket #{{number}}. Open it in the app to read the reply and answer.\n\n' +
+          'The Back of House team',
+      },
+      ar: {
+        title: 'رد الدعم على التذكرة #{{number}}',
+        body: 'افتح التذكرة لقراءة الرد.',
+        emailSubject: 'رد دعم Back of House على التذكرة #{{number}}',
+        emailText:
+          'مرحبًا {{full_name}}،\n\n' +
+          'رد فريق الدعم على تذكرتك رقم #{{number}}. افتحها في التطبيق لقراءة الرد والإجابة.\n\n' +
+          'فريق Back of House',
+      },
+    },
+  },
+  {
+    // Fed by `support.ticket_solved`: the team marked the ticket solved; the app asks for a rating.
+    type: 'support.solved',
+    category: 'SUPPORT',
+    channels: ['PUSH'],
+    mandatory: true,
+    respectsQuietHours: true,
+    variables: ['number'],
+    templates: {
+      en: { title: 'Ticket #{{number}} was solved', body: 'Was this helpful? Tell us how we did.' },
+      ar: { title: 'تم حل التذكرة #{{number}}', body: 'هل كان الرد مفيدًا؟ أخبرنا برأيك.' },
     },
   },
 ];

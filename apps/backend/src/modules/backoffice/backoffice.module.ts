@@ -6,6 +6,7 @@ import { IdentityModule } from '../identity';
 import { VerificationModule } from '../verification';
 import { BulkUserActionsHandler } from './handlers/bulk-user-actions.handler';
 import { AuditLogService } from './services/audit-log.service';
+import { DashboardsService } from './services/dashboards.service';
 import { SupportContextService } from './services/support-context.service';
 import { ArticleChecksService } from './services/article-checks.service';
 import { NotesService } from './services/notes.service';
@@ -24,8 +25,16 @@ import { UsersAdminService } from './services/users-admin.service';
     ArticleChecksService,
     AuditLogService,
     SupportContextService,
+    DashboardsService,
     BulkUserActionsHandler,
   ],
-  exports: [UsersAdminService, NotesService, ArticleChecksService, AuditLogService, SupportContextService],
+  exports: [
+    UsersAdminService,
+    NotesService,
+    ArticleChecksService,
+    AuditLogService,
+    SupportContextService,
+    DashboardsService,
+  ],
 })
 export class BackofficeModule {}

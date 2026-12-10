@@ -8,7 +8,8 @@ import { OverviewOpportunityFunnel } from '@/features/overview/components/overvi
 import { OverviewRecentActivity } from '@/features/overview/components/overview-recent-activity'
 import { OverviewSignupsChart } from '@/features/overview/components/overview-signups-chart'
 import { useOverviewDashboard } from '@/features/overview/hooks/use-overview-dashboard'
-import { OVERVIEW_DEFAULT_RANGE } from '@/features/overview/constants'
+import { overviewDefaultRange } from '@/features/overview/constants'
+import { useSession } from '@/app/providers/session'
 import type { OverviewDateRange } from '@/features/overview/types/overview.types'
 
 /**
@@ -17,13 +18,11 @@ import type { OverviewDateRange } from '@/features/overview/types/overview.types
  */
 export function OverviewDashboard() {
   const { t } = useTranslation()
+  const { hasPermission } = useSession()
 
-  const [range, setRange] = useState<OverviewDateRange>(() => ({
-    from: OVERVIEW_DEFAULT_RANGE.from,
-    to: OVERVIEW_DEFAULT_RANGE.to,
-  }))
+  const [range, setRange] = useState<OverviewDateRange>(() => overviewDefaultRange())
 
-  const { data, isPending, isError, refetch } = useOverviewDashboard({
+  const { data, isPending, isError, refetch, dataUpdatedAt } = useOverviewDashboard({
     range,
   })
 
@@ -43,7 +42,6 @@ export function OverviewDashboard() {
         <>
           <OverviewKpiGrid
             kpis={data?.kpis}
-            range={range}
             isLoading={isPending}
           />
 
@@ -65,7 +63,8 @@ export function OverviewDashboard() {
             />
             <OverviewRecentActivity
               items={data?.activity}
-              activityAsOf={data?.activityAsOf}
+              activityAsOf={dataUpdatedAt ? new Date(dataUpdatedAt).toISOString() : undefined}
+              canViewAll={hasPermission('audit.view')}
               isLoading={isPending}
             />
           </div>

@@ -123,9 +123,10 @@
       "applications": "Applications",
       "supplierRequests": "Supplier requests",
       "secondary": {
-        "percentVsPreviousMonth": "+{{value}}% vs {{month}}",
+        "percentVsPrevious": "{{value}}% vs previous period",
+        "newVsPrevious": "New this period",
         "verifiedCount": "{{count}} verified",
-        "deltaThisMonth": "+{{value}} this month"
+        "newInRange": "+{{value}} in this period"
       }
     },
     "signups": {
@@ -143,40 +144,43 @@
       "empty": "Nothing needs attention right now.",
       "items": {
         "listingsAwaitingReview": {
-          "title": "Listings awaiting review",
-          "detail": "Oldest waiting {{oldestWaitingHours}}h · SLA {{slaHours}}h"
+          "title": "Listings awaiting review"
         },
         "verificationRequests": {
-          "title": "Verification requests",
-          "detail": "{{individuals}} individuals · {{companies}} companies"
+          "title": "Verification requests"
         },
         "reportedContent": {
-          "title": "Reported content",
-          "detail": "{{highPriority}} high priority"
+          "title": "Reported content"
         },
         "openSupportTickets": {
-          "title": "Open support tickets",
-          "detail": "{{unassigned}} unassigned"
+          "title": "Open support tickets"
+        },
+        "pageClaims": {
+          "title": "Page claims"
         }
+      },
+      "detail": {
+        "overdue": "{{count}} overdue",
+        "onTime": "All on time",
+        "nothing": "Nothing waiting"
       }
     },
     "funnel": {
-      "title": "Opportunity funnel · last 28 days",
-      "conversion": "{{rate}}% of listing views became a submitted application.",
+      "title": "Applications funnel · selected range",
+      "conversion": "{{rate}}% of submitted applications were accepted.",
       "emptyTitle": "No funnel data",
       "emptyDescription": "Funnel stages will appear here when data is available.",
       "stages": {
         "listingViews": "Listing views",
-        "applicationsStarted": "Applications started",
         "submitted": "Submitted",
+        "reviewed": "Reviewed",
         "shortlisted": "Shortlisted",
-        "selected": "Selected"
+        "accepted": "Accepted"
       }
     },
     "activity": {
       "title": "Recent activity",
       "viewAll": "View all",
-      "viewAllDisabledHint": "The full activity view is not available yet.",
       "emptyTitle": "No recent activity",
       "emptyDescription": "Activity in the selected range will show up here.",
       "toneLabel": "Category: {{tone}}",
@@ -192,23 +196,6 @@
         "hours": "{{count}}h",
         "days": "{{count}}d",
         "unknown": "—"
-      },
-      "entities": {
-        "saudiEventsGroup": "Saudi Events Group",
-        "fatmaZaki": "Fatma Zaki",
-        "riyadhFrontEvents": "Riyadh Front Events",
-        "listing": "Listing",
-        "stageManager": "Stage Manager",
-        "eventProducer": "Event Producer",
-        "stageAndLighting": "Stage & lighting",
-        "quickCashPromoters": "Quick cash promoters"
-      },
-      "items": {
-        "act1": "{{actor}} submitted “{{target}}” for review",
-        "act2": "{{actor}} applied to {{target}}",
-        "act3": "{{actor}} opened a supplier request: {{target}}",
-        "act4": "{{actor}} “{{target}}” reported as spam",
-        "fallback": "{{actor}}"
       }
     },
     "states": {
@@ -2430,6 +2417,40 @@
     "requesterTypes": {
       "USER": "Member",
       "COMPANY": "Company account"
+    },
+    "rating": {
+      "GOOD": "Rated helpful",
+      "BAD": "Rated not helpful"
+    },
+    "attachments": {
+      "add": "Attach file",
+      "uploading": "Uploading…",
+      "pending": "Files to send",
+      "remove": "Remove {{name}}",
+      "tooLarge": "Files are limited to 10 MB.",
+      "tooMany": "Up to {{count}} files per message.",
+      "wrongType": "{{name}} is not a PDF, JPEG or PNG file.",
+      "unavailable": "File uploads are not available yet.",
+      "failed": "The file could not be uploaded."
+    },
+    "macros": {
+      "manage": "Saved replies",
+      "title": "Saved replies",
+      "description": "Shared by the support team. Changes are recorded in the audit log.",
+      "empty": "No saved replies yet.",
+      "add": "Add saved reply",
+      "save": "Save reply",
+      "edit": "Edit {{title}}",
+      "remove": "Remove {{title}}",
+      "confirmRemove": "Remove the saved reply \"{{title}}\"?",
+      "saved": "Saved reply updated.",
+      "removed": "Saved reply removed.",
+      "failed": "Could not save the change.",
+      "fields": {
+        "title": "Title",
+        "bodyEn": "Reply in English",
+        "bodyAr": "Reply in Arabic (optional)"
+      }
     }
   },
   "moderation": {
@@ -2551,10 +2572,11 @@
         "review": "Review"
       },
       "tabs": {
-        "all": "All · 17",
-        "listings": "Listings · 7",
-        "verification": "Verification · 5",
-        "reports": "Reports · 3"
+        "ALL": "All",
+        "OPPORTUNITY": "Listings",
+        "VERIFICATION": "Verification",
+        "REPORT": "Reports",
+        "CLAIM": "Claims"
       },
       "columns": {
         "item": "Item",
@@ -2563,21 +2585,10 @@
         "open": "Open"
       },
       "kpis": {
-        "waiting": "Waiting for review",
-        "dueToday": "Due today",
-        "reviewedWeek": "You reviewed this week",
-        "medianTime": "Your median time",
-        "values": {
-          "waiting": "17",
-          "dueToday": "4",
-          "reviewedWeek": "38",
-          "medianTime": "6.2 h"
-        },
-        "secondary": {
-          "oneOverdue": "1 overdue",
-          "plusSixVsLastWeek": "+6 vs last week",
-          "targetUnder24h": "Target under 24 h"
-        }
+        "in_queue": "In your queues",
+        "overdue": "Overdue",
+        "due_soon": "Due soon",
+        "decided_7d": "You decided this week"
       },
       "upNext": {
         "title": "Up next",
@@ -2585,33 +2596,15 @@
         "empty": "Nothing waiting in this queue."
       },
       "queues": {
-        "listing": "Listing",
-        "report": "Report",
-        "verification": "Verification",
-        "claim": "Claim",
-        "supplierReq": "Supplier req."
+        "OPPORTUNITY": "Listing",
+        "SUPPLIER_REQUEST": "Supplier request",
+        "VERIFICATION": "Verification",
+        "REPORT": "Report",
+        "CLAIM": "Page claim"
       },
       "sla": {
-        "twoHOverdue": "2h overdue",
-        "oneHLeft": "1h left",
-        "oneDayLeft": "1 day left",
-        "fourHLeft": "4h left",
-        "twoDaysLeft": "2 days left",
-        "tenHLeft": "10h left"
-      },
-      "items": {
-        "stageManager": "Stage Manager",
-        "stageManagerMeta": "Saudi Events Group · resubmitted",
-        "quickCash": "Quick cash promoters",
-        "quickCashMeta": "5 reports · asks for a fee",
-        "creativeExpo": "Creative Expo Co.",
-        "creativeExpoMeta": "Company · 3 documents",
-        "summerCoop": "Summer Co-op Program",
-        "summerCoopMeta": "Saudi Events Group",
-        "arabianVenues": "Arabian Venues",
-        "arabianVenuesMeta": "Page claim · domain matches",
-        "stageLighting": "Stage & lighting, 3-day summit",
-        "stageLightingMeta": "Riyadh Front Events"
+        "due": "Due {{when}}",
+        "overdue": "Overdue · was due {{when}}"
       },
       "guidelines": {
         "title": "Review guidelines",
@@ -2627,21 +2620,19 @@
       "decisions": {
         "title": "Your recent decisions",
         "outcomes": {
-          "approved": "Approved",
-          "verified": "Verified",
-          "changesRequested": "Changes requested",
-          "rejected": "Rejected"
+          "APPROVED": "Approved",
+          "APPROVE": "Approved",
+          "CHANGES_REQUESTED": "Changes requested",
+          "REJECTED": "Rejected",
+          "REJECT": "Rejected",
+          "REQUEST_INFO": "More info asked",
+          "REMOVE": "Removed",
+          "WARNED": "Warned",
+          "CONTENT_REMOVED": "Content removed",
+          "ACCOUNT_SUSPENDED": "Account suspended",
+          "DISMISSED": "Dismissed"
         },
-        "items": {
-          "avTechnician": "AV Technician",
-          "avTechnicianMeta": "LiveTech Solutions · 25 min ago",
-          "riyadhFront": "Riyadh Front Events",
-          "riyadhFrontMeta": "Verification · 1 h ago",
-          "weekendStage": "Weekend stage hand",
-          "weekendStageMeta": "Desert Stage · 2 h ago",
-          "promotersWanted": "Promoters wanted",
-          "promotersWantedMeta": "Unverified account · yesterday"
-        }
+        "empty": "Your decisions will show here."
       }
     },
     "desk": {
@@ -2660,73 +2651,21 @@
       "kpis": {
         "drafts": "Drafts",
         "scheduled": "Scheduled",
-        "publishedSep": "Published · Sep",
-        "avgReads": "Average reads",
-        "values": {
-          "drafts": "3",
-          "scheduled": "2",
-          "publishedSep": "14",
-          "avgReads": "3,210"
-        },
-        "secondary": {
-          "plusFourVsAug": "+4 vs Aug",
-          "plusEighteenVsAug": "+18% vs Aug"
-        }
+        "published_30d": "Published in 30 days",
+        "reads_30d": "Reads in 30 days"
       },
       "week": {
         "title": "This week",
-        "note": "Stories publish at 10:00 Riyadh time unless you pick another time.",
-        "days": {
-          "sun28": "Sun 28",
-          "mon29": "Mon 29",
-          "tue30": "Tue 30",
-          "wed1": "Wed 1",
-          "thu2": "Thu 2",
-          "fri3": "Fri 3",
-          "sat4": "Sat 4"
-        },
-        "items": {
-          "riyadhSeasonDraft": "Riyadh Season crew roles · draft",
-          "safetyOfficers": "Safety officers · 9:00",
-          "crewOfMonth": "Crew of the month · 10:00"
-        }
+        "note": "Stories publish at 10:00 Riyadh time unless you pick another time."
       },
       "drafts": {
         "title": "Continue writing",
-        "items": {
-          "riyadhSeason": "Riyadh Season 2026 opens 1,200 crew roles",
-          "riggingCrew": "A day with the rigging crew",
-          "womenLeading": "Women leading event production"
-        },
-        "categories": {
-          "opportunities": "Opportunities",
-          "crewStories": "Crew stories",
-          "features": "Features"
-        },
-        "languages": {
-          "enArReady": "English ✓ · Arabic ✓",
-          "enReadyArMissing": "English ✓ · Arabic missing",
-          "arReadyEnMissing": "Arabic ✓ · English missing"
-        },
-        "readiness": {
-          "readyToSchedule": "Ready to schedule",
-          "bothLanguagesNeeded": "Both languages are needed"
-        },
-        "edited": {
-          "twoMinAgo": "2 min ago",
-          "yesterday": "Yesterday",
-          "sep24": "Sep 24"
-        }
+        "empty": "No drafts. Start a new story."
       },
       "mostRead": {
         "title": "Most read this month",
         "description": "Reads in the app, English and Arabic together.",
-        "items": {
-          "alula": "AlUla night concerts",
-          "jeddah": "Jeddah Design Week build",
-          "fiveRigging": "Five rigging skills",
-          "crewMeetup": "Crew Meetup recap"
-        }
+        "empty": "Nothing published yet."
       }
     },
     "tickets": {
@@ -2737,9 +2676,9 @@
         "open": "Open"
       },
       "tabs": {
-        "mine": "Mine · 4",
-        "shared": "Shared · 7",
-        "waiting": "Waiting on member"
+        "MINE": "Mine",
+        "SHARED": "Shared",
+        "WAITING": "Waiting on member"
       },
       "columns": {
         "from": "From",
@@ -2753,43 +2692,11 @@
         "empty": "No tickets here."
       },
       "kpis": {
-        "assigned": "Assigned to me",
+        "mine": "Assigned to you",
         "shared": "Shared queue",
-        "closeDeadline": "Close to deadline",
-        "firstReply": "Your first reply",
-        "values": {
-          "assigned": "4",
-          "shared": "7",
-          "closeDeadline": "2",
-          "firstReply": "2.1 h"
-        },
-        "secondary": {
-          "oneOverdue": "1 overdue",
-          "targetFourH": "Target 4 h"
-        }
-      },
-      "topics": {
-        "company": "Company",
-        "points": "Points",
-        "verification": "Verification"
-      },
-      "sla": {
-        "overdue20": "Overdue 20 min",
-        "oneHLeft": "1 h left",
-        "threeHLeft": "3 h left",
-        "waitingMember": "Waiting on member"
-      },
-      "from": {
-        "saudiEvents": "Saudi Events Group",
-        "faisal": "Faisal Alotaibi",
-        "noura": "Noura Alshehri",
-        "lama": "Lama Albaqami"
-      },
-      "items": {
-        "secondRecruiter": "How do we add a second recruiter?",
-        "pointsMissing": "Points missing for Riyadh Tech Summit",
-        "studentId": "My student ID was rejected",
-        "redeemedCode": "Redeemed code not working"
+        "overdue": "Past first-reply deadline",
+        "solved_7d": "You solved this week",
+        "satisfaction_30d": "Satisfaction, 30 days"
       },
       "capabilities": {
         "title": "What Support can do",
@@ -2804,13 +2711,7 @@
       "byTopic": {
         "title": "This week by topic",
         "description": "Points questions are up after the Riyadh Tech Summit.",
-        "items": {
-          "points": "Points",
-          "account": "Account",
-          "verification": "Verification",
-          "company": "Company",
-          "other": "Other"
-        }
+        "empty": "No open tickets."
       }
     },
     "analyst": {
@@ -2826,50 +2727,15 @@
         "formats": "Formats"
       },
       "kpis": {
-        "activeUsers": "Active users · 30 days",
-        "applicationsSep": "Applications · Sep",
-        "attendance": "Attendance verified",
-        "pointsRedeemed": "Points redeemed",
-        "values": {
-          "activeUsers": "9,812",
-          "applicationsSep": "4,870",
-          "attendance": "71%",
-          "pointsRedeemed": "41,200"
-        },
-        "secondary": {
-          "plusTwelve": "+12%",
-          "plusEighteen": "+18%",
-          "minusThreePts": "−3 pts"
-        }
+        "new_users": "New users",
+        "applications": "Applications",
+        "events_attended": "Event check-ins",
+        "support_tickets": "Support tickets"
       },
       "reports": {
         "title": "Saved reports",
         "all": "All reports",
-        "items": {
-          "monthlyOverview": "Monthly overview",
-          "leadership": "For the leadership team",
-          "applicationsFunnel": "Applications funnel",
-          "byTypeCity": "By listing type and city",
-          "eventAttendance": "Event attendance",
-          "registeredVsVerified": "Registered vs verified",
-          "pointsEconomy": "Points economy",
-          "earnedRedeemed": "Earned, redeemed, balance",
-          "companyResponse": "Company response times",
-          "timeToFirstReply": "Time to first reply to applicants"
-        },
-        "schedules": {
-          "firstOfMonth": "1st of the month",
-          "weeklySun": "Weekly · Sun",
-          "afterEachEvent": "After each event",
-          "monthly": "Monthly",
-          "notScheduled": "Not scheduled"
-        },
-        "lastRuns": {
-          "sep1": "Sep 1",
-          "today": "Today",
-          "sep27": "Sep 27",
-          "sep14": "Sep 14"
-        }
+        "empty": "Saved reports will appear here once reports are available."
       },
       "chart": {
         "title": "Applications per week",
@@ -2884,6 +2750,11 @@
           "piiWithSuperAdmin": "Email and phone numbers stay with Super admins"
         }
       }
+    },
+    "kpiDelta": {
+      "percent": "{{value}}% vs previous 30 days",
+      "new": "New in the last 30 days",
+      "rated": "{{count}} ratings"
     }
   },
   "auth": {

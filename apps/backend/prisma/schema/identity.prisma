@@ -72,8 +72,9 @@ model User {
   redemptions             Redemption[]
   eventRegistrations      EventRegistration[]
 
-  supportTickets  SupportTicket[]
-  supportMessages SupportMessage[]
+  supportTickets     SupportTicket[]
+  supportMessages    SupportMessage[]
+  supportAttachments SupportAttachment[]
 
   @@unique([email], map: "uq_users__email")
   @@unique([phone], map: "uq_users__phone")

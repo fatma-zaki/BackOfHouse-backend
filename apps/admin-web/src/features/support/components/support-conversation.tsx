@@ -1,4 +1,5 @@
-import { ChevronDown, Lock } from 'lucide-react'
+import { ChevronDown, Lock, Paperclip, Settings2, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormSkeleton } from '@/components/shared/form-skeleton'
 import { SkeletonRegion } from '@/components/shared/skeleton-region'
@@ -19,6 +20,11 @@ import type {
   ApiTicketMessage,
   SupportAssignee,
   SupportMacro,
+  SupportUpload,
+} from '@/features/support/types/support.types'
+import {
+  SUPPORT_ATTACHMENT_TYPES,
+  SUPPORT_ATTACHMENTS_PER_MESSAGE,
 } from '@/features/support/types/support.types'
 import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -40,6 +46,44 @@ type SupportConversationProps = {
   onSend: () => void
   onSendAndSolve: () => void
   onClose: () => void
+  /** Files uploaded for the reply being written. */
+  attachments: readonly SupportUpload[]
+  uploading: boolean
+  onAttach: (files: File[]) => void
+  onRemoveAttachment: (id: string) => void
+  onManageMacros: () => void
+}
+
+function formatSize(bytes: number | undefined): string {
+  if (!bytes) return ''
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+function AttachmentLinks({ files, inverted }: { files: readonly SupportUpload[]; inverted: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {files.map((file) => (
+        <a
+          key={file.id}
+          href={file.url}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={cn(
+            'inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold hover:underline',
+            inverted ? 'border-primary-foreground/30 text-primary-foreground' : 'border-border text-foreground',
+          )}
+        >
+          <Paperclip className="size-3 shrink-0" aria-hidden="true" />
+          <span className="truncate" dir="auto">
+            {file.name ?? file.mime}
+          </span>
+          <span className="shrink-0 opacity-70">{formatSize(file.size)}</span>
+        </a>
+      ))}
+    </div>
+  )
 }
 
 function MessageBubble({ message, now }: { message: ApiTicketMessage; now: number }) {
@@ -73,6 +117,11 @@ function MessageBubble({ message, now }: { message: ApiTicketMessage; now: numbe
         )}
       >
         {message.body}
+        {message.attachments?.length ? (
+          <div className="mt-2">
+            <AttachmentLinks files={message.attachments} inverted={isAgent && !isNote} />
+          </div>
+        ) : null}
       </div>
       <span className="flex items-center gap-1 px-1 text-[10px] text-muted-foreground">
         {isNote ? (
@@ -103,8 +152,14 @@ export function SupportConversation({
   onSend,
   onSendAndSolve,
   onClose,
+  attachments,
+  uploading,
+  onAttach,
+  onRemoveAttachment,
+  onManageMacros,
 }: SupportConversationProps) {
   const { t, i18n } = useTranslation()
+  const fileInput = useRef<HTMLInputElement>(null)
   const format = useDateFormat()
   const arabic = i18n.resolvedLanguage?.startsWith('ar') ?? false
 
@@ -160,6 +215,28 @@ export function SupportConversation({
               })}{' '}
               · {t(`support.statuses.${ticket.status}`)}
             </p>
+            {ticket.satisfaction ? (
+              <p
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold',
+                  ticket.satisfaction.rating === 'GOOD'
+                    ? 'bg-success/10 text-success'
+                    : 'bg-destructive/10 text-destructive',
+                )}
+              >
+                {ticket.satisfaction.rating === 'GOOD' ? (
+                  <ThumbsUp className="size-3" aria-hidden="true" />
+                ) : (
+                  <ThumbsDown className="size-3" aria-hidden="true" />
+                )}
+                {t(`support.rating.${ticket.satisfaction.rating}`)}
+                {ticket.satisfaction.comment ? (
+                  <span className="font-normal" dir="auto">
+                    · {ticket.satisfaction.comment}
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
           </div>
           {canReply ? (
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -225,8 +302,7 @@ export function SupportConversation({
         </CardFooter>
       ) : canReply ? (
         <CardFooter className="flex flex-col gap-3 border-t border-border p-4">
-          {macros.length > 0 ? (
-            <div className="flex w-full flex-wrap gap-1.5">
+          <div className="flex w-full flex-wrap items-center gap-1.5">
               {macros.map((macro) => (
                 <Button
                   key={macro.id}
@@ -234,13 +310,22 @@ export function SupportConversation({
                   variant="outline"
                   size="sm"
                   className="h-7 rounded-full px-2.5 text-[11px] font-bold"
-                  onClick={() => onReplyChange((arabic && macro.body.ar) || macro.body.en)}
+                  onClick={() => onReplyChange((arabic && macro.body.ar) || macro.body.en || '')}
                 >
                   {macro.title}
                 </Button>
               ))}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 rounded-full px-2.5 text-[11px] font-bold text-muted-foreground"
+                onClick={onManageMacros}
+              >
+                <Settings2 data-icon="inline-start" className="size-3" aria-hidden="true" />
+                {t('support.macros.manage')}
+              </Button>
             </div>
-          ) : null}
           <Textarea
             value={reply}
             onChange={(event) => onReplyChange(event.target.value)}
@@ -251,17 +336,65 @@ export function SupportConversation({
             dir="auto"
             className={cn('w-full rounded-xl', internal && 'border-warning/60 bg-warning/5')}
           />
+          {attachments.length > 0 ? (
+            <ul className="flex w-full flex-wrap gap-1.5" aria-label={t('support.attachments.pending')}>
+              {attachments.map((file) => (
+                <li
+                  key={file.id}
+                  className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2 py-1 text-[11px] font-bold"
+                >
+                  <Paperclip className="size-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate" dir="auto">
+                    {file.name ?? file.mime}
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                    aria-label={t('support.attachments.remove', { name: file.name ?? '' })}
+                    onClick={() => onRemoveAttachment(file.id)}
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-              <Switch checked={internal} onCheckedChange={onInternalChange} />
-              {t('support.reply.internalToggle')}
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                <Switch checked={internal} onCheckedChange={onInternalChange} />
+                {t('support.reply.internalToggle')}
+              </label>
+              <input
+                ref={fileInput}
+                type="file"
+                className="hidden"
+                multiple
+                accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? [])
+                  event.target.value = ''
+                  if (files.length) onAttach(files)
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 rounded-full px-3 text-xs font-bold text-muted-foreground"
+                disabled={busy || uploading || attachments.length >= SUPPORT_ATTACHMENTS_PER_MESSAGE}
+                onClick={() => fileInput.current?.click()}
+              >
+                <Paperclip data-icon="inline-start" className="size-3.5" aria-hidden="true" />
+                {uploading ? t('support.attachments.uploading') : t('support.attachments.add')}
+              </Button>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 variant="outline"
                 className="h-9 rounded-full px-4"
-                disabled={busy || !reply.trim()}
+                disabled={busy || uploading || !reply.trim()}
                 onClick={onSend}
               >
                 {t(internal ? 'support.actions.addNote' : 'support.actions.send')}
@@ -270,7 +403,7 @@ export function SupportConversation({
                 <Button
                   type="button"
                   className="h-9 rounded-full px-4"
-                  disabled={busy || !reply.trim()}
+                  disabled={busy || uploading || !reply.trim()}
                   onClick={onSendAndSolve}
                 >
                   {t('support.actions.sendAndSolve')}

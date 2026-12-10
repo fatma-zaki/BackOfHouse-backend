@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { SupportCategoryBadge } from '@/features/support/components/support-category-badge'
+import { useSlaLabel } from '@/features/support/lib/use-sla-label'
 import {
   SUPPORT_TABS,
   type ApiTicket,
@@ -20,24 +21,6 @@ type SupportTicketListProps = {
   isLoading?: boolean
   now: number
   onSelect: (id: string) => void
-}
-
-/** Time left before the first-reply deadline, or how late it is. */
-function useSlaLabel() {
-  const { t } = useTranslation()
-  return (ticket: ApiTicket, now: number): string | null => {
-    if (!ticket.first_reply_due_at || ticket.sla_state === 'OK') return null
-    const minutes = Math.round(
-      Math.abs(new Date(ticket.first_reply_due_at).getTime() - now) / 60_000,
-    )
-    const span =
-      minutes < 60
-        ? t('support.sla.minutes', { count: minutes })
-        : t('support.sla.hours', { count: Math.round(minutes / 60) })
-    return ticket.sla_state === 'OVERDUE'
-      ? t('support.sla.overdueBy', { span })
-      : t('support.sla.left', { span })
-  }
 }
 
 export function SupportTicketList({

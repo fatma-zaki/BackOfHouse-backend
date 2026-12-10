@@ -56,8 +56,10 @@ model StaffAccount {
   rewardsUpdated        Reward[]               @relation("RewardUpdatedBy")
   redemptionsFulfilled  Redemption[]
 
-  supportTickets  SupportTicket[]
-  supportMessages SupportMessage[]
+  supportTickets       SupportTicket[]
+  supportMessages      SupportMessage[]
+  supportAttachments   SupportAttachment[]
+  supportMacrosUpdated SupportMacro[]      @relation("SupportMacroUpdatedBy")
 
   @@unique([email], map: "uq_staff_accounts__email")
   @@index([role, status], map: "ix_staff_accounts__role_status")

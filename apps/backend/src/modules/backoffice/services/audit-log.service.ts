@@ -88,15 +88,30 @@ export class AuditLogService {
     const where: Prisma.AuditLogWhereInput = { AND: and };
     const direction = query.sort && !query.sort.startsWith('-') ? 'asc' : 'desc';
 
-    const [rows, total] = await Promise.all([
-      this.prisma.auditLog.findMany({
-        where,
-        orderBy: [{ occurredAt: direction }, { id: direction }],
-        skip: (query.page - 1) * query.page_size,
-        take: query.page_size,
-      }),
+    const [items, total] = await Promise.all([
+      this.find(where, direction, (query.page - 1) * query.page_size, query.page_size),
       this.prisma.auditLog.count({ where }),
     ]);
+    return { items, total };
+  }
+
+  /** The latest staff and system entries (Overview activity). The caller checks permissions. */
+  async recent(limit: number): Promise<AuditEntryView[]> {
+    return this.find({ actorType: { in: ['STAFF', 'SYSTEM'] } }, 'desc', 0, limit);
+  }
+
+  private async find(
+    where: Prisma.AuditLogWhereInput,
+    direction: 'asc' | 'desc',
+    skip: number,
+    take: number,
+  ): Promise<AuditEntryView[]> {
+    const rows = await this.prisma.auditLog.findMany({
+      where,
+      orderBy: [{ occurredAt: direction }, { id: direction }],
+      skip,
+      take,
+    });
 
     const staffIds = rows.filter((r) => r.actorType === 'STAFF' && r.actorUserId).map((r) => r.actorUserId!);
     const [staff, labels] = await Promise.all([
@@ -108,36 +123,33 @@ export class AuditLogService {
     ]);
     const staffById = new Map(staff.map((s) => [s.id, s]));
 
-    return {
-      total,
-      items: rows.map((r) => {
-        const member = r.actorUserId ? staffById.get(r.actorUserId) : undefined;
-        return {
-          id: r.id,
-          at: r.occurredAt,
-          actor:
-            r.actorType === 'STAFF'
-              ? {
-                  type: 'STAFF',
-                  id: r.actorUserId ?? undefined,
-                  name: member?.name ?? 'Former team member',
-                  role: member?.role ?? r.actorPlatformRoles[0],
-                }
-              : { type: 'SYSTEM', name: 'System' },
-          action: r.action,
-          target: {
-            type: r.entityType,
-            id: r.entityId,
-            ...(labels.has(`${r.entityType}:${r.entityId}`)
-              ? { label: labels.get(`${r.entityType}:${r.entityId}`) }
-              : {}),
-          },
-          details: r.reason ?? summarizeChanges(r.changes),
-          ip: r.ipAddress ?? null,
-          userAgent: r.userAgent ?? null,
-        };
-      }),
-    };
+    return rows.map((r) => {
+      const member = r.actorUserId ? staffById.get(r.actorUserId) : undefined;
+      return {
+        id: r.id,
+        at: r.occurredAt,
+        actor:
+          r.actorType === 'STAFF'
+            ? {
+                type: 'STAFF',
+                id: r.actorUserId ?? undefined,
+                name: member?.name ?? 'Former team member',
+                role: member?.role ?? r.actorPlatformRoles[0],
+              }
+            : { type: 'SYSTEM', name: 'System' },
+        action: r.action,
+        target: {
+          type: r.entityType,
+          id: r.entityId,
+          ...(labels.has(`${r.entityType}:${r.entityId}`)
+            ? { label: labels.get(`${r.entityType}:${r.entityId}`) }
+            : {}),
+        },
+        details: r.reason ?? summarizeChanges(r.changes),
+        ip: r.ipAddress ?? null,
+        userAgent: r.userAgent ?? null,
+      };
+    });
   }
 
   /** Display names for the targets on the page, keyed `entity_type:id`; unknown types get none. */

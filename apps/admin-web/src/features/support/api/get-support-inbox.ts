@@ -7,6 +7,7 @@ import type {
   SupportTabCounts,
   SupportTicketStatus,
   SupportTicketTab,
+  SupportUpload,
 } from '@/features/support/types/support.types'
 import type { AdminSchema } from '@/lib/admin-api'
 import { adminApi } from '@/lib/api-client'
@@ -44,7 +45,12 @@ export async function getTicket(id: string): Promise<ApiTicketDetail> {
 /** `POST /support/tickets/{id}/messages` (support.reply). */
 export async function sendMessage(
   id: string,
-  body: { body: string; internal?: boolean; solve?: boolean },
+  body: {
+    body: string
+    internal?: boolean
+    solve?: boolean
+    attachment_upload_ids?: string[]
+  },
 ): Promise<ApiTicketMessage> {
   const { data } = await adminApi.post<{ data: ApiTicketMessage }>(
     `/support/tickets/${id}/messages`,
@@ -69,6 +75,48 @@ export async function updateTicket(
 export async function getMacros(): Promise<SupportMacro[]> {
   const { data } = await adminApi.get<{ data: SupportMacro[] }>('/support/macros')
   return data.data
+}
+
+/** `POST /support/attachments` (multipart): stored until it is sent with a reply. */
+export async function uploadAttachment(file: File): Promise<SupportUpload> {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await adminApi.post<{ data: SupportUpload }>(
+    '/support/attachments',
+    form,
+  )
+  return data.data
+}
+
+export type MacroInput = {
+  title: string
+  body: { en: string; ar: string }
+}
+
+/** `POST /support/macros`. */
+export async function createMacro(input: MacroInput): Promise<SupportMacro> {
+  const { data } = await adminApi.post<{ data: SupportMacro }>(
+    '/support/macros',
+    input,
+  )
+  return data.data
+}
+
+/** `PATCH /support/macros/{id}`. */
+export async function updateMacro(
+  id: string,
+  input: Partial<MacroInput>,
+): Promise<SupportMacro> {
+  const { data } = await adminApi.patch<{ data: SupportMacro }>(
+    `/support/macros/${id}`,
+    input,
+  )
+  return data.data
+}
+
+/** `DELETE /support/macros/{id}`. */
+export async function deleteMacro(id: string): Promise<void> {
+  await adminApi.delete(`/support/macros/${id}`)
 }
 
 /** Who a ticket can go to: active staff who can read the inbox (`GET /team`, team.view). */

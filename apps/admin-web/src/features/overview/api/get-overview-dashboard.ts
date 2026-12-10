@@ -1,128 +1,138 @@
-/**
- * Local async adapter over Overview mock data.
- * No REST endpoints and no Axios — swap this function body when a real API exists.
- */
-
-import { format, isWithinInterval, parseISO, startOfDay } from 'date-fns'
-import { computeFunnelConversionRate } from '@/features/overview/lib/compute-funnel-conversion'
-import {
-  OVERVIEW_MOCK_ACTIVITY,
-  OVERVIEW_MOCK_ACTIVITY_NOW,
-  OVERVIEW_MOCK_ATTENTION,
-  OVERVIEW_MOCK_FUNNEL_STAGES,
-  OVERVIEW_MOCK_KPIS,
-  OVERVIEW_MOCK_SIGNUP_POINTS,
-} from '@/features/overview/mocks/overview-dashboard.mock'
+import { format } from 'date-fns'
 import type {
+  ApiOverview,
+  DeltaTone,
   GetOverviewDashboardParams,
+  OverviewActivityTone,
+  OverviewAttentionId,
+  OverviewAttentionItem,
   OverviewDashboardData,
   OverviewDateRangeKey,
+  OverviewFunnelStageId,
+  OverviewKpiId,
+  OverviewKpiMetric,
   OverviewSignupPoint,
 } from '@/features/overview/types/overview.types'
+import { adminApi } from '@/lib/api-client'
 
-const MOCK_LATENCY_MS = 180
-
-export function toOverviewDateRangeKey(range: {
-  from: Date
-  to: Date
-}): OverviewDateRangeKey {
+export function toOverviewDateRangeKey(range: { from: Date; to: Date }): OverviewDateRangeKey {
   return {
     from: format(range.from, 'yyyy-MM-dd'),
     to: format(range.to, 'yyyy-MM-dd'),
   }
 }
 
-function filterSignupPoints(
-  points: readonly OverviewSignupPoint[],
-  rangeKey: OverviewDateRangeKey,
-): OverviewSignupPoint[] {
-  return points.filter(
-    (point) => point.date >= rangeKey.from && point.date <= rangeKey.to,
-  )
+const KPI_IDS: Record<string, OverviewKpiId> = {
+  total_users: 'totalUsers',
+  companies: 'companies',
+  live_listings: 'liveListings',
+  applications: 'applications',
+  supplier_requests: 'supplierRequests',
+}
+
+const ATTENTION_IDS: Record<string, OverviewAttentionId> = {
+  OPPORTUNITIES_PENDING: 'listingsAwaitingReview',
+  VERIFICATION_PENDING: 'verificationRequests',
+  REPORTS_OPEN: 'reportedContent',
+  SUPPORT_OPEN: 'openSupportTickets',
+  CLAIMS_OPEN: 'pageClaims',
+}
+
+const FUNNEL_IDS: Record<string, OverviewFunnelStageId> = {
+  LISTING_VIEWS: 'listingViews',
+  SUBMITTED: 'submitted',
+  REVIEWED: 'reviewed',
+  SHORTLISTED: 'shortlisted',
+  ACCEPTED: 'accepted',
+}
+
+const ACTIVITY_TONES: Record<string, OverviewActivityTone> = {
+  OK: 'success',
+  WARN: 'warning',
+  BAD: 'destructive',
+  NEUTRAL: 'primary',
+}
+
+function toKpi(kpi: NonNullable<ApiOverview['kpis']>[number]): OverviewKpiMetric | null {
+  const id = KPI_IDS[kpi.key]
+  if (!id) return null
+  const delta = kpi.delta ?? null
+  let secondary: OverviewKpiMetric['secondary'] = null
+  if (delta) {
+    if (id === 'companies') secondary = { kind: 'verifiedCount', value: delta.value ?? 0 }
+    else if (id === 'liveListings') secondary = { kind: 'newInRange', value: delta.value ?? 0 }
+    else
+      secondary = {
+        kind: 'percentVsPrevious',
+        value: delta.value ?? 0,
+        display: delta.display ?? '',
+        tone: (delta.tone ?? 'NEUTRAL') as DeltaTone,
+      }
+  }
+  return { id, value: kpi.value, secondary }
+}
+
+function toAttention(item: NonNullable<ApiOverview['attention']>[number]): OverviewAttentionItem | null {
+  const id = item.key ? ATTENTION_IDS[item.key] : undefined
+  if (!id) return null
+  const count = item.count ?? 0
+  const overdue = item.overdue ?? 0
+  return {
+    id,
+    count,
+    overdue,
+    tone: overdue > 0 ? 'destructive' : count > 0 ? 'warning' : 'neutral',
+    href: item.route ?? '/admin',
+  }
 }
 
 function peakOf(points: OverviewSignupPoint[]): OverviewSignupPoint | null {
-  if (points.length === 0) return null
-  return points.reduce((best, point) =>
-    point.count > best.count ? point : best,
+  return points.reduce<OverviewSignupPoint | null>(
+    (best, point) => (point.count > 0 && (!best || point.count > best.count) ? point : best),
+    null,
   )
 }
 
-/**
- * Activity rows are filtered by `occurredAt` when the selected range is complete.
- * KPI / attention / funnel snapshots are NOT recalculated for the range — the
- * mock does not contain enough history to do so without fabricating values.
- */
-function filterActivity(
-  range: GetOverviewDashboardParams['range'],
-): OverviewDashboardData['activity'] {
-  const interval = {
-    start: startOfDay(range.from),
-    end: startOfDay(range.to),
-  }
-
-  return OVERVIEW_MOCK_ACTIVITY.filter((item) => {
-    const occurred = parseISO(item.occurredAt)
-    if (Number.isNaN(occurred.getTime())) return false
-    return isWithinInterval(occurred, {
-      start: interval.start,
-      // Include the full end calendar day.
-      end: new Date(
-        interval.end.getFullYear(),
-        interval.end.getMonth(),
-        interval.end.getDate(),
-        23,
-        59,
-        59,
-        999,
-      ),
-    })
-  }).map((item) => ({ ...item, message: { ...item.message } }))
-}
-
+/** `GET /overview?from&to`: Riyadh days, inclusive. */
 export async function getOverviewDashboard(
   params: GetOverviewDashboardParams,
 ): Promise<OverviewDashboardData> {
-  const { range } = params
-  const rangeKey = toOverviewDateRangeKey(range)
+  const rangeKey = toOverviewDateRangeKey(params.range)
+  const { data } = await adminApi.get<{ data: ApiOverview }>('/overview', { params: rangeKey })
+  const o = data.data
 
-  await new Promise((resolve) => {
-    setTimeout(resolve, MOCK_LATENCY_MS)
+  const points = (o.daily_signups?.points ?? []).map((p) => ({ date: p.t ?? '', count: p.v ?? 0 }))
+  const stages = (o.funnel?.items ?? []).flatMap((item) => {
+    const id = item.label ? FUNNEL_IDS[item.label] : undefined
+    return id ? [{ id, value: item.value ?? 0 }] : []
   })
-
-  const signupPoints = filterSignupPoints(
-    OVERVIEW_MOCK_SIGNUP_POINTS,
-    rangeKey,
-  )
-  const totalInRange = signupPoints.reduce((sum, point) => sum + point.count, 0)
-
-  const funnelStages = OVERVIEW_MOCK_FUNNEL_STAGES.map((stage) => ({
-    ...stage,
-  }))
+  const submitted = stages.find((s) => s.id === 'submitted')?.value ?? 0
+  const accepted = stages.find((s) => s.id === 'accepted')?.value ?? 0
 
   return {
-    range: rangeKey,
-    // Limitation: KPI values are a static reference snapshot and are not
-    // recomputed for `range`. See mock module header.
-    kpis: OVERVIEW_MOCK_KPIS.map((kpi) => ({ ...kpi })),
+    range: {
+      from: o.range?.from ?? rangeKey.from,
+      to: o.range?.to ?? rangeKey.to,
+    },
+    kpis: (o.kpis ?? []).flatMap((k) => toKpi(k) ?? []),
     signups: {
-      points: signupPoints,
-      totalInRange,
-      peak: peakOf(signupPoints),
+      points,
+      totalInRange: points.reduce((sum, p) => sum + p.count, 0),
+      peak: peakOf(points),
     },
-    // Limitation: attention counts are a static queue snapshot.
-    attention: OVERVIEW_MOCK_ATTENTION.map((item) => ({
-      ...item,
-      detail: { ...item.detail },
-    })),
-    // Limitation: funnel stages are a fixed “last 28 days” snapshot.
-    // conversionRatePercent is derived here (single source of truth).
+    attention: (o.attention ?? []).flatMap((a) => toAttention(a) ?? []),
     funnel: {
-      conversionRatePercent: computeFunnelConversionRate(funnelStages),
-      stages: funnelStages,
+      conversionRatePercent: submitted > 0 ? Math.round((accepted / submitted) * 1000) / 10 : null,
+      stages,
     },
-    activity: filterActivity(range),
-    // Demo clock from the mock layer — UI must not import the mock module.
-    activityAsOf: OVERVIEW_MOCK_ACTIVITY_NOW.toISOString(),
+    activity: (o.activity ?? []).map((a, index) => ({
+      id: `${a.at ?? ''}-${index}`,
+      tone: ACTIVITY_TONES[a.tone ?? 'NEUTRAL'] ?? 'primary',
+      occurredAt: a.at ?? '',
+      action: a.action ?? '',
+      actorName: a.actor?.name ?? '',
+      targetType: a.target?.type ?? null,
+      targetLabel: a.target?.label ?? null,
+    })),
   }
 }

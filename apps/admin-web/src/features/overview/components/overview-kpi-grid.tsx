@@ -1,10 +1,6 @@
-import { format, subMonths } from 'date-fns'
-import { ar as dateFnsAr } from 'date-fns/locale/ar'
-import { enUS as dateFnsEnUS } from 'date-fns/locale/en-US'
 import { useTranslation } from 'react-i18next'
 import { OverviewKpiCard } from '@/features/overview/components/overview-kpi-card'
 import type {
-  OverviewDateRange,
   OverviewKpiId,
   OverviewKpiMetric,
   OverviewKpiSecondary,
@@ -20,7 +16,6 @@ const KPI_LABEL_KEYS: Record<OverviewKpiId, string> = {
 
 type OverviewKpiGridProps = {
   kpis: readonly OverviewKpiMetric[] | undefined
-  range: OverviewDateRange
   isLoading?: boolean
 }
 
@@ -29,22 +24,23 @@ function formatKpiValue(value: number, locale: string): string {
 }
 
 function formatSecondaryLabel(
-  secondary: OverviewKpiSecondary,
-  previousMonthLabel: string,
+  secondary: OverviewKpiSecondary | null,
   t: (key: string, options?: Record<string, string | number>) => string,
 ): string {
+  if (!secondary) return ''
   switch (secondary.kind) {
-    case 'percentVsPreviousMonth':
-      return t('overview.kpis.secondary.percentVsPreviousMonth', {
-        value: secondary.value,
-        month: previousMonthLabel,
-      })
+    case 'percentVsPrevious':
+      return secondary.display === 'new'
+        ? t('overview.kpis.secondary.newVsPrevious')
+        : t('overview.kpis.secondary.percentVsPrevious', {
+            value: secondary.value > 0 ? `+${secondary.value}` : String(secondary.value),
+          })
     case 'verifiedCount':
       return t('overview.kpis.secondary.verifiedCount', {
         count: secondary.value,
       })
-    case 'deltaThisMonth':
-      return t('overview.kpis.secondary.deltaThisMonth', {
+    case 'newInRange':
+      return t('overview.kpis.secondary.newInRange', {
         value: secondary.value,
       })
   }
@@ -60,16 +56,11 @@ const KPI_SKELETON_IDS: OverviewKpiId[] = [
 
 export function OverviewKpiGrid({
   kpis,
-  range,
   isLoading = false,
 }: OverviewKpiGridProps) {
   const { t, i18n } = useTranslation()
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? false
   const numberLocale = isArabic ? 'ar' : 'en'
-  const dateLocale = isArabic ? dateFnsAr : dateFnsEnUS
-  const previousMonthLabel = format(subMonths(range.to, 1), 'MMM', {
-    locale: dateLocale,
-  })
 
   const items = isLoading
     ? KPI_SKELETON_IDS.map((id) => ({
@@ -83,11 +74,7 @@ export function OverviewKpiGrid({
         id: kpi.id,
         title: t(KPI_LABEL_KEYS[kpi.id]),
         value: formatKpiValue(kpi.value, numberLocale),
-        secondaryLabel: formatSecondaryLabel(
-          kpi.secondary,
-          previousMonthLabel,
-          t,
-        ),
+        secondaryLabel: formatSecondaryLabel(kpi.secondary, t),
         isLoading: false,
       }))
 

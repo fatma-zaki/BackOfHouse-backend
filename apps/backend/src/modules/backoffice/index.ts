@@ -12,3 +12,11 @@ export { ArticleChecksService } from './services/article-checks.service';
 export { AuditLogService, type AuditEntryView } from './services/audit-log.service';
 export { AUDIT_CATEGORIES, auditCategoryOf, type AuditCategory } from './domain/audit-categories';
 export { SupportContextService, type SupportContextView } from './services/support-context.service';
+export {
+  DashboardsService,
+  QUEUE_KINDS,
+  type BreakdownView,
+  type KpiView,
+  type QueueItemView,
+  type SeriesView,
+} from './services/dashboards.service';

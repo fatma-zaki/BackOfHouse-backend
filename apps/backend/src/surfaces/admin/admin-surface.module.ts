@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AdminAuditController } from './audit/admin-audit.controller';
+import { AdminDashboardsController } from './dashboards/admin-dashboards.controller';
 import { AdminSupportController } from './support/admin-support.controller';
 import { SupportModule } from '../../modules/support';
 import { AccessModule } from '../../modules/access';
@@ -76,6 +77,7 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminTaxonomyController,
     AdminNotificationsController,
     AdminAuditController,
+    AdminDashboardsController,
     AdminSupportController,
     AdminVerificationController,
     AdminUsersController,

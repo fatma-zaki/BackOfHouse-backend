@@ -7,7 +7,7 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
-import { DomainError, ErrorCode } from '../../../common/errors';
+import { DomainError, ErrorCode } from '../errors';
 
 /**
  * Put before FileInterceptor: an upload over the multer size limit answers 413

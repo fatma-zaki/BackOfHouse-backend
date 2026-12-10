@@ -2,7 +2,7 @@ import { differenceInHours, differenceInMinutes, parseISO } from 'date-fns'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ListSkeleton } from '@/components/shared/list-skeleton'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router-dom'
 import {
   Card,
   CardAction,
@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import type {
-  OverviewActivityEntityKey,
   OverviewActivityItem,
   OverviewActivityTone,
 } from '@/features/overview/types/overview.types'
@@ -27,18 +26,12 @@ const TONE_DOT_CLASS: Record<OverviewActivityTone, string> = {
 
 type OverviewRecentActivityProps = {
   items: readonly OverviewActivityItem[] | undefined
-  /** ISO-8601 reference instant from the Overview adapter. */
+  /** When the data was fetched (relative times are measured from it). */
   activityAsOf: string | undefined
+  /** audit.view: the "View all" link goes to the audit log. */
+  canViewAll: boolean
   isLoading?: boolean
   className?: string
-}
-
-function resolveEntityLabel(
-  key: OverviewActivityEntityKey | undefined,
-  t: (key: string) => string,
-): string {
-  if (!key) return ''
-  return t(`overview.activity.entities.${key}`)
 }
 
 function formatCompactRelative(
@@ -68,47 +61,31 @@ function formatCompactRelative(
   return t('overview.activity.relative.days', { count: days })
 }
 
-function resolveActivityTemplateKey(item: OverviewActivityItem): string {
-  const extended = item as OverviewActivityItem & {
-    messageKey?: string
-    bodyKey?: string
-  }
-  if (extended.messageKey) {
-    return extended.messageKey.startsWith('overview.')
-      ? extended.messageKey
-      : `overview.activity.items.${extended.messageKey}`
-  }
-  if (extended.bodyKey) {
-    return extended.bodyKey.startsWith('overview.')
-      ? extended.bodyKey
-      : `overview.activity.items.${extended.bodyKey}`
-  }
-  // Derive locale item key from id (e.g. act-1 → act1) when message entities exist.
-  if (item.message?.actorKey) {
-    const derived = item.id.replace(/-/g, '')
-    return `overview.activity.items.${derived}`
-  }
-  return 'overview.activity.items.fallback'
+function humanize(text: string): string {
+  const words = text.replace(/[._]/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+/** "Sami Admin · Verified company · Saudi Events Group", with the audit log's labels. */
 function formatActivityMessage(
   item: OverviewActivityItem,
   t: (key: string, options?: Record<string, string | number>) => string,
 ): string {
-  return t(resolveActivityTemplateKey(item), {
-    actor: resolveEntityLabel(item.message.actorKey, t),
-    target: resolveEntityLabel(item.message.targetKey, t),
+  const action = t(`audit.actionLabels.${item.action.replace(/\./g, '_')}`, {
+    defaultValue: humanize(item.action),
   })
+  const actor = item.actorName === 'System' ? t('audit.system') : item.actorName
+  return [actor, action, item.targetLabel].filter(Boolean).join(' · ')
 }
 
 export function OverviewRecentActivity({
   items,
   activityAsOf,
+  canViewAll,
   isLoading = false,
   className,
 }: OverviewRecentActivityProps) {
   const { t } = useTranslation()
-  const viewAllDisabledHint = t('overview.activity.viewAllDisabledHint')
 
   return (
     <Card className={cn('min-w-0 overflow-visible shadow-sm', className)}>
@@ -118,17 +95,14 @@ export function OverviewRecentActivity({
         </CardTitle>
 
         <CardAction className="max-w-none justify-self-end">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled
-            aria-disabled="true"
-            title={viewAllDisabledHint}
-            aria-label={`${t('overview.activity.viewAll')}. ${viewAllDisabledHint}`}
-            className="h-auto px-0 py-0.5 text-sm leading-5 font-medium text-primary opacity-60 hover:bg-transparent hover:text-primary disabled:pointer-events-none disabled:opacity-60"
-          >
-            {t('overview.activity.viewAll')}
-          </Button>
+          {canViewAll ? (
+            <Link
+              to="/admin/audit"
+              className="text-sm leading-5 font-medium text-primary hover:underline"
+            >
+              {t('overview.activity.viewAll')}
+            </Link>
+          ) : null}
         </CardAction>
       </CardHeader>
 

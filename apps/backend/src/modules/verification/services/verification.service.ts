@@ -12,7 +12,7 @@ import { MALWARE_SCANNER, MalwareScanner } from '../../../platform/scanning';
 import { STORAGE_PORT, StoragePort } from '../../../platform/storage';
 import { AuditActorType, AuditLogger, auditActorOf } from '../../audit';
 import { addWorkingDays } from '../../../common/time/working-days';
-import { displayFileName, MAX_DOCUMENT_BYTES, sniffDocument } from '../domain/document-file';
+import { displayFileName, MAX_DOCUMENT_BYTES, sniffDocument } from '../../../platform/storage';
 import { appStatusOf, canEditDocuments, nextState, VerificationState } from '../domain/verification-state';
 
 /** Review deadline (execution-plan.md Phase 4): 3 working days after submission. */

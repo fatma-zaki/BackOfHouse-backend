@@ -123,9 +123,10 @@
       "applications": "الطلبات",
       "supplierRequests": "طلبات التوريد",
       "secondary": {
-        "percentVsPreviousMonth": "+{{value}}٪ مقابل {{month}}",
-        "verifiedCount": "{{count}} موثّق",
-        "deltaThisMonth": "+{{value}} هذا الشهر"
+        "percentVsPrevious": "{{value}}% مقارنة بالفترة السابقة",
+        "newVsPrevious": "جديد في هذه الفترة",
+        "verifiedCount": "{{count}} موثّقة",
+        "newInRange": "+{{value}} في هذه الفترة"
       }
     },
     "signups": {
@@ -143,40 +144,43 @@
       "empty": "لا يوجد ما يحتاج إلى انتباه الآن.",
       "items": {
         "listingsAwaitingReview": {
-          "title": "فرص بانتظار المراجعة",
-          "detail": "أقدم انتظار {{oldestWaitingHours}}س · اتفاقية مستوى الخدمة {{slaHours}}س"
+          "title": "فرص بانتظار المراجعة"
         },
         "verificationRequests": {
-          "title": "طلبات التوثيق",
-          "detail": "{{individuals}} أفراد · {{companies}} شركات"
+          "title": "طلبات التوثيق"
         },
         "reportedContent": {
-          "title": "المحتوى",
-          "detail": "{{highPriority}} أولوية عالية"
+          "title": "المحتوى"
         },
         "openSupportTickets": {
-          "title": "تذاكر دعم مفتوحة",
-          "detail": "{{unassigned}} غير معيّنة"
+          "title": "تذاكر دعم مفتوحة"
+        },
+        "pageClaims": {
+          "title": "طلبات المطالبة بالصفحات"
         }
+      },
+      "detail": {
+        "overdue": "{{count}} متأخرة",
+        "onTime": "كلها في الموعد",
+        "nothing": "لا شيء بالانتظار"
       }
     },
     "funnel": {
-      "title": "مسار الفرص · آخر 28 يومًا",
-      "conversion": "{{rate}}٪ من مشاهدات القوائم أصبحت طلبًا مُقدَّمًا.",
+      "title": "مسار الطلبات · الفترة المحددة",
+      "conversion": "تم قبول {{rate}}% من الطلبات المقدّمة.",
       "emptyTitle": "لا توجد بيانات للقمع",
       "emptyDescription": "ستظهر مراحل القمع هنا عند توفر البيانات.",
       "stages": {
-        "listingViews": "مشاهدات الفرص",
-        "applicationsStarted": "طلبات بدأت",
-        "submitted": "أُرسلت",
-        "shortlisted": "مختصر",
-        "selected": "تم الاختيار"
+        "listingViews": "مشاهدات الإعلانات",
+        "submitted": "مقدّمة",
+        "reviewed": "تمت مراجعتها",
+        "shortlisted": "في القائمة المختصرة",
+        "accepted": "مقبولة"
       }
     },
     "activity": {
       "title": "آخر النشاطات",
       "viewAll": "عرض الكل",
-      "viewAllDisabledHint": "عرض النشاط الكامل غير متاح بعد.",
       "emptyTitle": "لا يوجد نشاط حديث",
       "emptyDescription": "سيظهر النشاط ضمن النطاق المحدد هنا.",
       "toneLabel": "التصنيف: {{tone}}",
@@ -192,23 +196,6 @@
         "hours": "{{count}}س",
         "days": "{{count}}ي",
         "unknown": "—"
-      },
-      "entities": {
-        "saudiEventsGroup": "مجموعة الفعاليات السعودية",
-        "fatmaZaki": "فاطمة زكي",
-        "riyadhFrontEvents": "فعاليات واجهة الرياض",
-        "listing": "الفرصة",
-        "stageManager": "مدير المسرح",
-        "eventProducer": "منتج فعاليات",
-        "stageAndLighting": "مسرح وإضاءة",
-        "quickCashPromoters": "مروجون بدخل سريع"
-      },
-      "items": {
-        "act1": "{{actor}} قدّم “{{target}}” للمراجعة",
-        "act2": "{{actor}} تقدّم إلى {{target}}",
-        "act3": "{{actor}} فتح طلب مورد: {{target}}",
-        "act4": "{{actor}} “{{target}}” أُبلِغ عنها كرسائل مزعجة",
-        "fallback": "{{actor}}"
       }
     },
     "states": {
@@ -2458,6 +2445,40 @@
     "requesterTypes": {
       "USER": "عضو",
       "COMPANY": "حساب شركة"
+    },
+    "rating": {
+      "GOOD": "قيّمها مفيدة",
+      "BAD": "قيّمها غير مفيدة"
+    },
+    "attachments": {
+      "add": "إرفاق ملف",
+      "uploading": "جارٍ الرفع…",
+      "pending": "ملفات للإرسال",
+      "remove": "إزالة {{name}}",
+      "tooLarge": "الحد الأقصى لحجم الملف 10 ميجابايت.",
+      "tooMany": "حتى {{count}} ملفات في كل رسالة.",
+      "wrongType": "الملف {{name}} ليس PDF أو JPEG أو PNG.",
+      "unavailable": "رفع الملفات غير متاح بعد.",
+      "failed": "تعذّر رفع الملف."
+    },
+    "macros": {
+      "manage": "الردود الجاهزة",
+      "title": "الردود الجاهزة",
+      "description": "مشتركة بين فريق الدعم، وكل تعديل يُسجَّل في سجل العمليات.",
+      "empty": "لا توجد ردود جاهزة بعد.",
+      "add": "إضافة رد جاهز",
+      "save": "حفظ الرد",
+      "edit": "تعديل {{title}}",
+      "remove": "حذف {{title}}",
+      "confirmRemove": "حذف الرد الجاهز \"{{title}}\"؟",
+      "saved": "تم حفظ الرد الجاهز.",
+      "removed": "تم حذف الرد الجاهز.",
+      "failed": "تعذّر حفظ التعديل.",
+      "fields": {
+        "title": "العنوان",
+        "bodyEn": "الرد بالإنجليزية",
+        "bodyAr": "الرد بالعربية (اختياري)"
+      }
     }
   },
   "moderation": {
@@ -2583,10 +2604,11 @@
         "review": "مراجعة"
       },
       "tabs": {
-        "all": "الكل · 17",
-        "listings": "الفرص · 7",
-        "verification": "التوثيق · 5",
-        "reports": "البلاغات · 3"
+        "ALL": "الكل",
+        "OPPORTUNITY": "الإعلانات",
+        "VERIFICATION": "التوثيق",
+        "REPORT": "البلاغات",
+        "CLAIM": "المطالبات"
       },
       "columns": {
         "item": "العنصر",
@@ -2595,21 +2617,10 @@
         "open": "فتح"
       },
       "kpis": {
-        "waiting": "بانتظار المراجعة",
-        "dueToday": "مستحقة اليوم",
-        "reviewedWeek": "راجعت هذا الأسبوع",
-        "medianTime": "متوسط وقتك",
-        "values": {
-          "waiting": "17",
-          "dueToday": "4",
-          "reviewedWeek": "38",
-          "medianTime": "6.2 س"
-        },
-        "secondary": {
-          "oneOverdue": "1 متأخر",
-          "plusSixVsLastWeek": "+6 عن الأسبوع الماضي",
-          "targetUnder24h": "الهدف أقل من 24 س"
-        }
+        "in_queue": "في قوائمك",
+        "overdue": "متأخرة",
+        "due_soon": "يحين موعدها قريبًا",
+        "decided_7d": "قراراتك هذا الأسبوع"
       },
       "upNext": {
         "title": "التالي",
@@ -2617,33 +2628,15 @@
         "empty": "لا يوجد شيء في هذا الطابور."
       },
       "queues": {
-        "listing": "فرصة",
-        "report": "بلاغ",
-        "verification": "توثيق",
-        "claim": "مطالبة",
-        "supplierReq": "طلب مورد"
+        "OPPORTUNITY": "إعلان",
+        "SUPPLIER_REQUEST": "طلب مورّدين",
+        "VERIFICATION": "توثيق",
+        "REPORT": "بلاغ",
+        "CLAIM": "مطالبة بصفحة"
       },
       "sla": {
-        "twoHOverdue": "متأخرة ساعتان",
-        "oneHLeft": "ساعة متبقية",
-        "oneDayLeft": "يوم متبقٍ",
-        "fourHLeft": "4 س متبقية",
-        "twoDaysLeft": "يومان متبقيان",
-        "tenHLeft": "10 س متبقية"
-      },
-      "items": {
-        "stageManager": "مدير المسرح",
-        "stageManagerMeta": "مجموعة الفعاليات السعودية · أُعيد الإرسال",
-        "quickCash": "مروجون بدخل سريع",
-        "quickCashMeta": "5 بلاغات · يطلب رسومًا",
-        "creativeExpo": "Creative Expo Co.",
-        "creativeExpoMeta": "شركة · 3 مستندات",
-        "summerCoop": "برنامج التعاون الصيفي",
-        "summerCoopMeta": "مجموعة الفعاليات السعودية",
-        "arabianVenues": "Arabian Venues",
-        "arabianVenuesMeta": "مطالبة صفحة · النطاق متطابق",
-        "stageLighting": "إضاءة ومسرح، قمة لثلاثة أيام",
-        "stageLightingMeta": "Riyadh Front Events"
+        "due": "الموعد {{when}}",
+        "overdue": "متأخر · كان الموعد {{when}}"
       },
       "guidelines": {
         "title": "إرشادات المراجعة",
@@ -2659,21 +2652,19 @@
       "decisions": {
         "title": "قراراتك الأخيرة",
         "outcomes": {
-          "approved": "موافقة",
-          "verified": "موثّق",
-          "changesRequested": "طُلبت تعديلات",
-          "rejected": "مرفوض"
+          "APPROVED": "تمت الموافقة",
+          "APPROVE": "تمت الموافقة",
+          "CHANGES_REQUESTED": "طُلبت تعديلات",
+          "REJECTED": "مرفوض",
+          "REJECT": "مرفوض",
+          "REQUEST_INFO": "طُلبت معلومات",
+          "REMOVE": "أُزيل",
+          "WARNED": "تم التنبيه",
+          "CONTENT_REMOVED": "أُزيل المحتوى",
+          "ACCOUNT_SUSPENDED": "أُوقف الحساب",
+          "DISMISSED": "تم الرفض دون إجراء"
         },
-        "items": {
-          "avTechnician": "فني صوت وصورة",
-          "avTechnicianMeta": "LiveTech Solutions · قبل 25 د",
-          "riyadhFront": "Riyadh Front Events",
-          "riyadhFrontMeta": "توثيق · قبل ساعة",
-          "weekendStage": "مساعد مسرح لعطلة نهاية الأسبوع",
-          "weekendStageMeta": "Desert Stage · قبل ساعتين",
-          "promotersWanted": "مطلوب مروجون",
-          "promotersWantedMeta": "حساب غير موثّق · أمس"
-        }
+        "empty": "ستظهر قراراتك هنا."
       }
     },
     "desk": {
@@ -2690,75 +2681,23 @@
         "open": "فتح"
       },
       "kpis": {
-        "drafts": "مسودات",
-        "scheduled": "مجدولة",
-        "publishedSep": "نُشرت · سبتمبر",
-        "avgReads": "متوسط القراءات",
-        "values": {
-          "drafts": "3",
-          "scheduled": "2",
-          "publishedSep": "14",
-          "avgReads": "3,210"
-        },
-        "secondary": {
-          "plusFourVsAug": "+4 عن أغسطس",
-          "plusEighteenVsAug": "+18% عن أغسطس"
-        }
+        "drafts": "المسودات",
+        "scheduled": "المجدولة",
+        "published_30d": "المنشورة خلال 30 يومًا",
+        "reads_30d": "القراءات خلال 30 يومًا"
       },
       "week": {
         "title": "هذا الأسبوع",
-        "note": "تُنشر القصص الساعة 10:00 بتوقيت الرياض ما لم تختر وقتًا آخر.",
-        "days": {
-          "sun28": "أحد 28",
-          "mon29": "إثن 29",
-          "tue30": "ثلث 30",
-          "wed1": "أرب 1",
-          "thu2": "خمي 2",
-          "fri3": "جمع 3",
-          "sat4": "سبت 4"
-        },
-        "items": {
-          "riyadhSeasonDraft": "أدوار طاقم موسم الرياض · مسودة",
-          "safetyOfficers": "ضباط السلامة · 9:00",
-          "crewOfMonth": "طاقم الشهر · 10:00"
-        }
+        "note": "تُنشر القصص الساعة 10:00 بتوقيت الرياض ما لم تختر وقتًا آخر."
       },
       "drafts": {
         "title": "تابع الكتابة",
-        "items": {
-          "riyadhSeason": "موسم الرياض 2026 يفتح 1,200 دور للطاقم",
-          "riggingCrew": "يوم مع طاقم التعليق",
-          "womenLeading": "نساء يقُدن إنتاج الفعاليات"
-        },
-        "categories": {
-          "opportunities": "فرص",
-          "crewStories": "قصص الطاقم",
-          "features": "تحقيقات"
-        },
-        "languages": {
-          "enArReady": "إنجليزي ✓ · عربي ✓",
-          "enReadyArMissing": "إنجليزي ✓ · عربي ناقص",
-          "arReadyEnMissing": "عربي ✓ · إنجليزي ناقص"
-        },
-        "readiness": {
-          "readyToSchedule": "جاهزة للجدولة",
-          "bothLanguagesNeeded": "يلزم اللغتان"
-        },
-        "edited": {
-          "twoMinAgo": "قبل دقيقتين",
-          "yesterday": "أمس",
-          "sep24": "24 سبتمبر"
-        }
+        "empty": "لا توجد مسودات. ابدأ خبرًا جديدًا."
       },
       "mostRead": {
         "title": "الأكثر قراءة هذا الشهر",
         "description": "قراءات التطبيق، الإنجليزية والعربية معًا.",
-        "items": {
-          "alula": "حفلات العلا الليلية",
-          "jeddah": "بناء أسبوع جدة للتصميم",
-          "fiveRigging": "خمس مهارات تعليق",
-          "crewMeetup": "ملخص لقاء الطاقم"
-        }
+        "empty": "لم يُنشر شيء بعد."
       }
     },
     "tickets": {
@@ -2769,9 +2708,9 @@
         "open": "فتح"
       },
       "tabs": {
-        "mine": "لي · 4",
-        "shared": "مشترك · 7",
-        "waiting": "بانتظار العضو"
+        "MINE": "تذاكري",
+        "SHARED": "المشتركة",
+        "WAITING": "بانتظار العضو"
       },
       "columns": {
         "from": "من",
@@ -2785,43 +2724,11 @@
         "empty": "لا تذاكر هنا."
       },
       "kpis": {
-        "assigned": "معيّنة لي",
-        "shared": "الطابور المشترك",
-        "closeDeadline": "قريبة من الموعد",
-        "firstReply": "أول رد لك",
-        "values": {
-          "assigned": "4",
-          "shared": "7",
-          "closeDeadline": "2",
-          "firstReply": "2.1 س"
-        },
-        "secondary": {
-          "oneOverdue": "1 متأخر",
-          "targetFourH": "الهدف 4 س"
-        }
-      },
-      "topics": {
-        "company": "شركة",
-        "points": "نقاط",
-        "verification": "توثيق"
-      },
-      "sla": {
-        "overdue20": "متأخرة 20 د",
-        "oneHLeft": "ساعة متبقية",
-        "threeHLeft": "3 س متبقية",
-        "waitingMember": "بانتظار العضو"
-      },
-      "from": {
-        "saudiEvents": "مجموعة الفعاليات السعودية",
-        "faisal": "فيصل العتيبي",
-        "noura": "نورة الشهري",
-        "lama": "لمى البقمي"
-      },
-      "items": {
-        "secondRecruiter": "كيف نضيف مسؤول توظيف ثاني؟",
-        "pointsMissing": "نقاط قمة الرياض التقنية لم تصل",
-        "studentId": "رُفضت بطاقتي الجامعية",
-        "redeemedCode": "رمز الاستبدال لا يعمل"
+        "mine": "المسندة إليك",
+        "shared": "القائمة المشتركة",
+        "overdue": "تجاوزت موعد أول رد",
+        "solved_7d": "حللتها هذا الأسبوع",
+        "satisfaction_30d": "الرضا خلال 30 يومًا"
       },
       "capabilities": {
         "title": "ما يمكن للدعم فعله",
@@ -2836,13 +2743,7 @@
       "byTopic": {
         "title": "هذا الأسبوع حسب الموضوع",
         "description": "أسئلة النقاط ارتفعت بعد قمة الرياض التقنية.",
-        "items": {
-          "points": "نقاط",
-          "account": "حساب",
-          "verification": "توثيق",
-          "company": "شركة",
-          "other": "أخرى"
-        }
+        "empty": "لا توجد تذاكر مفتوحة."
       }
     },
     "analyst": {
@@ -2858,50 +2759,15 @@
         "formats": "الصيغ"
       },
       "kpis": {
-        "activeUsers": "مستخدمون نشطون · 30 يومًا",
-        "applicationsSep": "طلبات · سبتمبر",
-        "attendance": "حضور موثّق",
-        "pointsRedeemed": "نقاط مستبدلة",
-        "values": {
-          "activeUsers": "9,812",
-          "applicationsSep": "4,870",
-          "attendance": "71%",
-          "pointsRedeemed": "41,200"
-        },
-        "secondary": {
-          "plusTwelve": "+12%",
-          "plusEighteen": "+18%",
-          "minusThreePts": "−3 نقاط"
-        }
+        "new_users": "مستخدمون جدد",
+        "applications": "الطلبات",
+        "events_attended": "حضور الفعاليات",
+        "support_tickets": "تذاكر الدعم"
       },
       "reports": {
         "title": "التقارير المحفوظة",
         "all": "كل التقارير",
-        "items": {
-          "monthlyOverview": "النظرة الشهرية",
-          "leadership": "لفريق القيادة",
-          "applicationsFunnel": "قمع الطلبات",
-          "byTypeCity": "حسب نوع الفرصة والمدينة",
-          "eventAttendance": "حضور الفعاليات",
-          "registeredVsVerified": "مسجّل مقابل موثّق",
-          "pointsEconomy": "اقتصاد النقاط",
-          "earnedRedeemed": "مكتسبة، مستبدلة، الرصيد",
-          "companyResponse": "أوقات رد الشركات",
-          "timeToFirstReply": "وقت أول رد على المتقدمين"
-        },
-        "schedules": {
-          "firstOfMonth": "أول الشهر",
-          "weeklySun": "أسبوعي · أحد",
-          "afterEachEvent": "بعد كل فعالية",
-          "monthly": "شهري",
-          "notScheduled": "غير مجدول"
-        },
-        "lastRuns": {
-          "sep1": "1 سبتمبر",
-          "today": "اليوم",
-          "sep27": "27 سبتمبر",
-          "sep14": "14 سبتمبر"
-        }
+        "empty": "ستظهر التقارير المحفوظة هنا عند توفّر التقارير."
       },
       "chart": {
         "title": "الطلبات أسبوعيًا",
@@ -2916,6 +2782,11 @@
           "piiWithSuperAdmin": "البريد وأرقام الهاتف تبقى لدى المشرف العام"
         }
       }
+    },
+    "kpiDelta": {
+      "percent": "{{value}}% مقارنة بالـ 30 يومًا السابقة",
+      "new": "جديد خلال آخر 30 يومًا",
+      "rated": "{{count}} تقييم"
     }
   },
   "auth": {

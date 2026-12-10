@@ -1,4 +1,4 @@
-import { displayFileName, sniffDocument } from './document-file';
+import { displayFileName, sniffDocument } from './file-kind';
 
 const bytes = (...values: number[]) => Buffer.from([...values, 0x00, 0x01]);
 

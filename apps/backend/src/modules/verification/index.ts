@@ -7,7 +7,7 @@ export {
   type VerificationDocumentType,
   type VerificationRequestView,
 } from './services/verification.service';
-export { MAX_DOCUMENT_BYTES } from './domain/document-file';
+export { MAX_DOCUMENT_BYTES } from '../../platform/storage';
 export {
   VerificationReviewService,
   type ReviewRequestView,
