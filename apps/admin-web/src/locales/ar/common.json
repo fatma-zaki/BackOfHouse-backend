@@ -308,190 +308,251 @@
   },
   "reports": {
     "title": "التقارير والتصدير",
-    "description": "نزّل أي جزء من المنصة بصيغة CSV أو Excel أو PDF، أو جدوله ليصلك بالبريد.",
-    "actions": {
-      "scheduledExports": "التصديرات المجدولة · {{count}}"
-    },
-    "scheduled": {
-      "empty": "لا توجد تصديرات مجدولة بعد."
+    "description": "نزّل البيانات بصيغة CSV أو Excel، وأنشئ تصديرًا مخصصًا وجدوِله.",
+    "catalog": {
+      "title": "التقارير",
+      "subtitle": "الصفوف المنشأة في الفترة المحددة. يجهز الملف خلال دقيقة أو اثنتين ويبقى 24 ساعة.",
+      "moduleFilter": "تصفية حسب القسم",
+      "moduleActive": "القسم: {{value}}",
+      "empty": "لا توجد تقارير في هذا القسم.",
+      "columns": {
+        "report": "التقرير",
+        "rows": "الصفوف",
+        "download": "إنشاء ملف"
+      }
     },
     "modules": {
-      "all": "الكل",
+      "all": "كل الأقسام",
       "allTrigger": "كل الأقسام",
       "people": "الأشخاص",
       "marketplace": "السوق",
-      "content": "المحتوى",
+      "content": "الفعاليات والنقاط",
       "trustSupport": "الثقة والدعم",
       "system": "النظام"
     },
+    "datasets": {
+      "USERS": {
+        "title": "المستخدمون",
+        "description": "التسجيلات مع نوع الحساب والمدينة وحالة الطالب والتوثيق والنقاط والنشاط."
+      },
+      "COMPANIES": {
+        "title": "الشركات",
+        "description": "صفحات الشركات مع الفئة والمدينة والتوثيق والمطالبات والإعلانات ونسبة الرد."
+      },
+      "OPPORTUNITIES": {
+        "title": "الإعلانات",
+        "description": "كل إعلان بنوعه وشركته وحالته ونتيجة مراجعته وأوقاته."
+      },
+      "APPLICATIONS": {
+        "title": "الطلبات",
+        "description": "المتقدمون والإعلان والشركة والحالة والتاريخ والمدينة."
+      },
+      "SUPPLIER_REQUESTS": {
+        "title": "طلبات الموردين",
+        "description": "الطلبات والعروض والمورد المختار."
+      },
+      "EVENTS_ATTENDANCE": {
+        "title": "حضور الفعاليات",
+        "description": "صف لكل تسجيل: الفعالية والعضو والحضور والنقاط."
+      },
+      "POINTS_LEDGER": {
+        "title": "سجل النقاط",
+        "description": "كل حركة نقاط، مع المسؤول في حالات التعديل."
+      },
+      "VERIFICATION_DECISIONS": {
+        "title": "قرارات التوثيق",
+        "description": "القرارات والمراجع ومدة اتخاذ القرار."
+      },
+      "MODERATION": {
+        "title": "الإشراف",
+        "description": "الحالات وأسبابها ونتائجها."
+      },
+      "SUPPORT_TICKETS": {
+        "title": "تذاكر الدعم",
+        "description": "التذاكر والفئة ووقت أول رد والتقييم."
+      },
+      "AUDIT_LOG": {
+        "title": "سجل العمليات",
+        "description": "كل إجراء إداري ومن قام به ومتى."
+      },
+      "OVERVIEW": {
+        "title": "النظرة العامة",
+        "description": "أرقام النظرة العامة للفترة مع تغيرها."
+      }
+    },
     "formatLabels": {
       "CSV": "CSV",
-      "Excel": "Excel",
+      "XLSX": "Excel",
       "PDF": "PDF"
-    },
-    "formats": {
-      "csv": "CSV",
-      "xlsx": "Excel (.xlsx)",
-      "pdf": "PDF"
-    },
-    "catalog": {
-      "title": "دليل التقارير",
-      "subtitle": "يستخدم كل تقرير الفترة والمرشحات التي تختارها.",
-      "moduleFilter": "تصفية حسب الوحدة",
-      "moduleActive": "الوحدة: {{value}}",
-      "empty": "لا توجد تقارير تطابق هذه الوحدة.",
-      "columns": {
-        "report": "التقرير",
-        "rows": "السجلات",
-        "download": "تنزيل"
-      },
-      "items": {
-        "usersMembers": {
-          "title": "المستخدمون والأعضاء",
-          "description": "التسجيلات ونوع الحساب والمدينة والتوثيق والنقاط"
-        },
-        "companies": {
-          "title": "الشركات",
-          "description": "الملفات والتوثيق والفرص ونسب الاستجابة"
-        },
-        "listings": {
-          "title": "الفرص",
-          "description": "الوظائف والتدريب والمشاريع والتطوع؛ نتائج المراجعة"
-        },
-        "applications": {
-          "title": "الطلبات",
-          "description": "كل طلب وسجل حالاته"
-        },
-        "supplierRequests": {
-          "title": "طلبات التوريد",
-          "description": "الطلبات والعروض والموردون المختارون"
-        },
-        "eventsAttendance": {
-          "title": "الفعاليات والحضور",
-          "description": "التسجيلات والحضور المؤكد والغياب"
-        },
-        "pointsLedger": {
-          "title": "سجل النقاط",
-          "description": "النقاط المكتسبة والمستبدلة والمعدلة مع الأسباب"
-        },
-        "verificationDecisions": {
-          "title": "قرارات التوثيق",
-          "description": "الطلبات والمراجع والقرار ومدة البت"
-        },
-        "moderationReports": {
-          "title": "البلاغات والإشراف",
-          "description": "المحتوى المبلّغ عنه والإجراءات والنتائج"
-        },
-        "supportTickets": {
-          "title": "تذاكر الدعم",
-          "description": "التذاكر وتصنيفاتها ووقت الرد الأول"
-        },
-        "auditLog": {
-          "title": "سجل التدقيق",
-          "description": "كل إجراءات المشرفين بما فيها التصدير"
-        }
-      }
     },
     "builder": {
       "title": "تصدير مخصص",
+      "fields": {
+        "dataSet": "البيانات",
+        "city": "المدينة"
+      },
+      "allCities": "كل المدن",
       "columnsLabel": "الأعمدة",
       "formatLabel": "الصيغة",
-      "locked": "مقفل",
-      "generate": "إنشاء الملف",
-      "schedule": "جدولة",
-      "fields": {
-        "dataSet": "مجموعة البيانات",
-        "dateRange": "الفترة",
-        "city": "المدينة",
-        "listingType": "نوع الفرصة"
-      },
-      "options": {
-        "dataSet": {
-          "applications": "الطلبات",
-          "usersMembers": "المستخدمون والأعضاء",
-          "companies": "الشركات",
-          "listings": "الفرص"
-        },
-        "dateRange": {
-          "sep2026": "1 – 28 سبتمبر 2026"
-        },
-        "city": {
-          "all": "كل المدن",
-          "riyadh": "الرياض",
-          "jeddah": "جدة",
-          "dammam": "الدمام",
-          "alula": "العلا"
-        },
-        "listingType": {
-          "jobsCoop": "وظائف، تدريب"
-        }
-      },
-      "columns": {
-        "applicant": "المتقدم",
-        "listing": "الفرصة",
-        "company": "الشركة",
-        "status": "الحالة",
-        "appliedOn": "تاريخ التقديم",
-        "city": "المدينة",
-        "email": "البريد",
-        "phone": "الهاتف"
-      },
+      "locked": "للمشرف العام فقط",
       "callout": {
-        "superAdmin": "أعمدة البريد والهاتف متاحة للمشرف العام فقط، وكل عملية تصدير تُسجَّل في سجل التدقيق.",
-        "restricted": "لا يتيح دورك تصدير البريد أو أرقام الهواتف، اطلبها من المشرف العام عند الحاجة. تُسجَّل كل عملية تصدير في سجل التدقيق."
-      }
-    },
-    "schedules": {
-      "everyDay": "يوميًا الساعة 8:00",
-      "sundays": "الأحد 8:00",
-      "firstOfMonth": "أول كل شهر"
+        "superAdmin": "يمكنك تضمين البريد والجوال. كل تصدير وتنزيل يُسجَّل في سجل العمليات.",
+        "restricted": "البريد والجوال للمشرف العام فقط. كل تصدير وتنزيل يُسجَّل في سجل العمليات."
+      },
+      "generate": "إنشاء الملف",
+      "schedule": "جدولة…"
     },
     "recent": {
-      "title": "الأخيرة والمجدولة",
+      "title": "آخر التصديرات",
+      "building": "قيد التجهيز…",
+      "ready": "{{rows}} صف · {{size}} · حتى {{until}}",
+      "failed": "فشل: حاول مرة أخرى",
+      "expired": "انتهت صلاحيته",
+      "lockedHint": "هذا الملف يتضمن بيانات شخصية.",
       "actions": {
-        "download": "تنزيل",
-        "edit": "تعديل",
-        "stop": "إيقاف الجدولة"
-      },
-      "titles": {
-        "applicationsSep": "الطلبات · 1–28 سبتمبر",
-        "monthlyOverview": "النظرة الشهرية · أغسطس",
-        "pointsWeekly": "سجل النقاط · أسبوعي",
-        "usersDaily": "المستخدمون والأعضاء · يومي",
-        "dynamicScheduled": "{{dataset}} · {{schedule}}",
-        "dynamicDownloaded": "{{dataset}}"
-      },
-      "meta": {
-        "youJustNow": "أنت · منذ دقيقتين · {{rows}} صف",
-        "everyFirst": "أول كل شهر · إلى 3 أشخاص",
-        "sundaysFinance": "الأحد 8:00 · إلى المالية",
-        "everyDayNora": "كل يوم 8:00 · إلى nora@",
-        "dynamicScheduleMeta": "{{schedule}}"
+        "download": "تنزيل"
       }
     },
-    "exportReady": {
-      "title": "ملفك جاهز",
-      "subtitle": "{{title}} · {{range}} · {{format}}",
-      "rows": "السجلات",
-      "columns": "الأعمدة",
-      "filters": "المرشحات",
-      "allColumns": "كل الأعمدة",
-      "close": "إغلاق",
-      "download": "تنزيل",
-      "contactsOmitted": "استُبعد عمودا البريد والهاتف لدورك. يُسجَّل هذا التنزيل في سجل التدقيق وتنتهي صلاحية الرابط خلال 24 ساعة.",
-      "sampleCsvNote": "الملف التجريبي بصيغة CSV. ملفات Excel وPDF يولّدها الخادم."
+    "scheduled": {
+      "title": "التصدير المجدول",
+      "empty": "لا يوجد شيء مجدول بعد.",
+      "next": "القادم {{when}}",
+      "paused": "متوقف",
+      "enabled": "يعمل",
+      "remove": "حذف الجدولة"
     },
-    "toasts": {
-      "pickColumn": "اختر عمودًا واحدًا على الأقل.",
-      "scheduled": "تمت الجدولة: {{title}}",
-      "scheduleUpdated": "تم تحديث الجدولة",
-      "scheduleRemoved": "أُزيل التصدير المجدول"
+    "frequencies": {
+      "DAILY": "كل يوم",
+      "WEEKLY": "كل أسبوع",
+      "MONTHLY": "كل شهر",
+      "AFTER_EACH_EVENT": "بعد كل فعالية"
+    },
+    "cadence": {
+      "DAILY": "كل يوم الساعة {{time}}",
+      "WEEKLY": "كل {{day}} الساعة {{time}}",
+      "MONTHLY": "يوم {{day}} من كل شهر الساعة {{time}}",
+      "AFTER_EACH_EVENT": "بعد كل فعالية"
+    },
+    "scheduleDialog": {
+      "title": "جدولة هذا التصدير",
+      "description": "يُنشأ الملف تلقائيًا. يصل المستلمين بريد فيه رابط لهذه الصفحة، وليس الملف نفسه.",
+      "name": "الاسم",
+      "frequency": "التكرار",
+      "time": "الوقت (الرياض)",
+      "dayOfWeek": "اليوم",
+      "dayOfMonth": "يوم الشهر (1–28)",
+      "covers": {
+        "DAILY": "كل تشغيل يغطي اليوم السابق.",
+        "WEEKLY": "كل تشغيل يغطي الأيام السبعة السابقة.",
+        "MONTHLY": "كل تشغيل يغطي الشهر السابق.",
+        "AFTER_EACH_EVENT": "يعمل عند انتهاء فعالية؛ تصدير الحضور يغطي تلك الفعالية."
+      },
+      "recipients": "المستلمون بالبريد (اختياري)",
+      "recipientsHint": "حتى 10، مفصولة بفواصل.",
+      "badEmail": "«{{email}}» ليس بريدًا صحيحًا.",
+      "cancel": "إلغاء",
+      "save": "جدولة",
+      "close": "إغلاق"
+    },
+    "removeDialog": {
+      "title": "حذف هذه الجدولة؟",
+      "description": "سيتوقف «{{name}}». الملفات المنشأة تبقى حتى تنتهي صلاحيتها.",
+      "confirm": "حذف"
+    },
+    "columns": {
+      "id": "المعرّف",
+      "full_name": "الاسم",
+      "account_type": "نوع الحساب",
+      "city": "المدينة",
+      "student": "طالب",
+      "verified": "موثّق",
+      "points": "النقاط",
+      "status": "الحالة",
+      "joined_at": "تاريخ الانضمام",
+      "last_active_at": "آخر نشاط",
+      "email": "البريد",
+      "phone": "الجوال",
+      "name": "الاسم",
+      "category": "الفئة",
+      "claimed": "مُطالب بها",
+      "source": "المصدر",
+      "live_listings": "الإعلانات المنشورة",
+      "applications": "الطلبات",
+      "reply_rate": "نسبة الرد",
+      "created_at": "تاريخ الإنشاء",
+      "owner_email": "بريد المالك",
+      "title": "العنوان",
+      "type": "النوع",
+      "company": "الشركة",
+      "review_outcome": "نتيجة المراجعة",
+      "submitted_at": "تاريخ الإرسال",
+      "published_at": "تاريخ النشر",
+      "closed_at": "تاريخ الإغلاق",
+      "views": "المشاهدات",
+      "applicant": "المتقدم",
+      "listing": "الإعلان",
+      "applied_on": "تاريخ التقديم",
+      "applicant_email": "بريد المتقدم",
+      "applicant_phone": "جوال المتقدم",
+      "responses": "العروض",
+      "awarded_supplier": "المورد المختار",
+      "closes_at": "يغلق في",
+      "event": "الفعالية",
+      "starts_at": "يبدأ في",
+      "attendee": "الحاضر",
+      "verified_at": "تأكيد الحضور",
+      "points_awarded": "النقاط الممنوحة",
+      "attendee_email": "بريد الحاضر",
+      "member": "العضو",
+      "amount": "المقدار",
+      "reason": "السبب",
+      "admin": "المسؤول",
+      "request_id": "الطلب",
+      "decision": "القرار",
+      "reviewer": "المراجع",
+      "decided_at": "تاريخ القرار",
+      "hours_to_decide": "ساعات حتى القرار",
+      "target_type": "نوع الهدف",
+      "target": "الهدف",
+      "reasons": "الأسباب",
+      "opened_at": "تاريخ الفتح",
+      "resolved_at": "تاريخ الحل",
+      "number": "التذكرة",
+      "subject": "الموضوع",
+      "assignee": "المسؤول",
+      "first_reply_hours": "أول رد (ساعات)",
+      "rating": "التقييم",
+      "requester_email": "بريد صاحب الطلب",
+      "occurred_at": "الوقت",
+      "actor": "المنفّذ",
+      "role": "الدور",
+      "action": "الإجراء",
+      "summary": "التغيير",
+      "ip_address": "عنوان IP",
+      "metric": "المؤشر",
+      "value": "القيمة",
+      "change": "التغير"
     },
     "states": {
-      "loading": "جاري تحميل التقارير…",
-      "errorTitle": "تعذّر تحميل التقارير",
-      "errorDescription": "حدث خطأ أثناء تحميل التقارير. يُرجى المحاولة مرة أخرى.",
-      "emptyRecent": "لا توجد عمليات تصدير حديثة أو مجدولة بعد."
+      "loading": "جارٍ تحميل التقارير…",
+      "errorTitle": "تعذر تحميل التقارير",
+      "errorDescription": "حدث خطأ أثناء تحميل التقارير. حاول مرة أخرى.",
+      "emptyRecent": "لا توجد تصديرات بعد."
+    },
+    "toasts": {
+      "queued": "جارٍ تجهيز الملف. سيظهر أدناه عند جاهزيته.",
+      "scheduled": "تمت جدولة «{{title}}».",
+      "schedulePaused": "أُوقفت الجدولة.",
+      "scheduleResumed": "عادت الجدولة للعمل.",
+      "scheduleRemoved": "حُذفت الجدولة."
+    },
+    "errors": {
+      "personalData": "البريد والجوال للمشرف العام فقط.",
+      "expired": "انتهت صلاحية هذا الملف. أنشئه من جديد.",
+      "notReady": "الملف لم يجهز بعد.",
+      "invalid": "راجع إعدادات التصدير.",
+      "invalidWith": "راجع التصدير: {{detail}}",
+      "generic": "تعذر تنفيذ ذلك. حاول مرة أخرى."
     }
   },
   "listings": {

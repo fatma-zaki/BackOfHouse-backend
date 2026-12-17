@@ -44,3 +44,99 @@ model SavedReport {
   @@map("saved_reports")
   @@schema("app")
 }
+
+enum ExportStatus {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  EXPIRED
+
+  @@map("export_status")
+  @@schema("app")
+}
+
+enum ExportFileFormat {
+  CSV
+  XLSX
+  PDF
+
+  @@map("export_file_format")
+  @@schema("app")
+}
+
+enum ExportFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  AFTER_EACH_EVENT
+
+  @@map("export_frequency")
+  @@schema("app")
+}
+
+/// An export file (contracts/admin `Export`), built by the `exports.process` job in the
+/// private bucket. The download link works for 24 hours after it is ready; then the file is
+/// removed and the row is EXPIRED. Personal-data columns only for `exports.personal_data`.
+model DataExport {
+  id                   String           @id @default(uuid(7)) @db.Uuid
+  requestedByStaffId   String           @map("requested_by_staff_id") @db.Uuid
+  scheduledExportId    String?          @map("scheduled_export_id") @db.Uuid
+  dataset              String
+  format               ExportFileFormat
+  /// Riyadh days, inclusive; null = from the start / up to now.
+  fromDay              String?          @map("from_day")
+  toDay                String?          @map("to_day")
+  filters              Json             @default("{}") @db.JsonB
+  columns              String[]
+  personalDataIncluded Boolean          @default(false) @map("personal_data_included")
+  status               ExportStatus     @default(QUEUED)
+  attempts             Int              @default(0)
+  rowCount             Int?             @map("row_count")
+  sizeBytes            Int?             @map("size_bytes")
+  bucket               String?
+  path                 String?
+  fileName             String?          @map("file_name")
+  lastError            String?          @map("last_error")
+  readyAt              DateTime?        @map("ready_at") @db.Timestamptz(6)
+  expiresAt            DateTime?        @map("expires_at") @db.Timestamptz(6)
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  requestedBy          StaffAccount     @relation("ExportRequestedBy", fields: [requestedByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_data_exports__requested_by_staff_id")
+  scheduledExport      ScheduledExport? @relation(fields: [scheduledExportId], references: [id], onDelete: SetNull, onUpdate: Restrict, map: "fk_data_exports__scheduled_export_id")
+
+  @@index([status, createdAt], map: "ix_data_exports__status_created")
+  @@index([requestedByStaffId, createdAt(sort: Desc)], map: "ix_data_exports__requested_by_created")
+  @@index([expiresAt], map: "ix_data_exports__expires_at")
+  @@map("data_exports")
+  @@schema("app")
+}
+
+/// A recurring export (contracts/admin `ScheduledExport`). Times are Asia/Riyadh. The
+/// `exports.schedule` job queues an export at `next_run_at`; recipients get an email with a
+/// link to the admin page (never the file).
+model ScheduledExport {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  ownerStaffId String          @map("owner_staff_id") @db.Uuid
+  name         String
+  /// contracts/admin `ExportRequest`; `from`/`to` are replaced by the run's period.
+  export       Json            @db.JsonB
+  frequency    ExportFrequency
+  dayOfWeek    Int?            @map("day_of_week")
+  dayOfMonth   Int?            @map("day_of_month")
+  /// HH:mm, Asia/Riyadh.
+  time         String
+  recipients   String[]
+  enabled      Boolean         @default(true)
+  lastRunAt    DateTime?       @map("last_run_at") @db.Timestamptz(6)
+  /// Null for AFTER_EACH_EVENT (runs when an event completes) and while disabled.
+  nextRunAt    DateTime?       @map("next_run_at") @db.Timestamptz(6)
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner        StaffAccount    @relation("ScheduledExportOwner", fields: [ownerStaffId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_scheduled_exports__owner_staff_id")
+  exports      DataExport[]
+
+  @@index([enabled, nextRunAt], map: "ix_scheduled_exports__enabled_next_run")
+  @@map("scheduled_exports")
+  @@schema("app")
+}

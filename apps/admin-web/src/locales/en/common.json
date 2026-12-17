@@ -304,190 +304,178 @@
   },
   "reports": {
     "title": "Reports & exports",
-    "description": "Download any part of the platform as CSV, Excel or PDF, or schedule it to arrive by email.",
-    "actions": {
-      "scheduledExports": "Scheduled exports · {{count}}"
-    },
-    "scheduled": {
-      "empty": "No scheduled exports yet."
-    },
-    "modules": {
-      "all": "All",
-      "allTrigger": "All modules",
-      "people": "People",
-      "marketplace": "Marketplace",
-      "content": "Content",
-      "trustSupport": "Trust & support",
-      "system": "System"
-    },
-    "formatLabels": {
-      "CSV": "CSV",
-      "Excel": "Excel",
-      "PDF": "PDF"
-    },
-    "formats": {
-      "csv": "CSV",
-      "xlsx": "Excel (.xlsx)",
-      "pdf": "PDF"
-    },
+    "description": "Download data as CSV or Excel, build custom exports, and schedule them.",
     "catalog": {
-      "title": "Report catalog",
-      "subtitle": "Each report uses the date range and filters you choose.",
-      "moduleFilter": "Filter by module",
-      "moduleActive": "Module: {{value}}",
-      "empty": "No reports match this module.",
+      "title": "Reports",
+      "subtitle": "Rows created in the selected range. Files are ready within a minute or two and kept for 24 hours.",
+      "moduleFilter": "Filter by area",
+      "moduleActive": "Area: {{value}}",
+      "empty": "No reports in this area.",
       "columns": {
         "report": "Report",
         "rows": "Rows",
-        "download": "Download"
-      },
-      "items": {
-        "usersMembers": {
-          "title": "Users & members",
-          "description": "Sign-ups, profile type, city, verification, points"
-        },
-        "companies": {
-          "title": "Companies",
-          "description": "Profiles, verification, listings and response rates"
-        },
-        "listings": {
-          "title": "Listings",
-          "description": "Jobs, co-op, projects, volunteering; review outcomes"
-        },
-        "applications": {
-          "title": "Applications",
-          "description": "Every application and its status history"
-        },
-        "supplierRequests": {
-          "title": "Supplier requests",
-          "description": "Requests, responses and awarded suppliers"
-        },
-        "eventsAttendance": {
-          "title": "Events & attendance",
-          "description": "Registrations, verified attendance, no-shows"
-        },
-        "pointsLedger": {
-          "title": "Points ledger",
-          "description": "Points earned, redeemed and adjusted, with reasons"
-        },
-        "verificationDecisions": {
-          "title": "Verification decisions",
-          "description": "Requests, reviewer, decision and time to decide"
-        },
-        "moderationReports": {
-          "title": "Moderation & reports",
-          "description": "Reported content, actions taken and outcomes"
-        },
-        "supportTickets": {
-          "title": "Support tickets",
-          "description": "Tickets, categories and time to first reply"
-        },
-        "auditLog": {
-          "title": "Audit log",
-          "description": "Every admin action, including exports"
-        }
+        "download": "Make a file"
       }
+    },
+    "modules": {
+      "all": "All areas",
+      "allTrigger": "All areas",
+      "people": "People",
+      "marketplace": "Marketplace",
+      "content": "Events & points",
+      "trustSupport": "Trust & support",
+      "system": "System"
+    },
+    "datasets": {
+      "USERS": {
+        "title": "Users",
+        "description": "Sign-ups with account type, city, student status, verification, points and activity."
+      },
+      "COMPANIES": {
+        "title": "Companies",
+        "description": "Company pages with category, city, verification, claims, listings and reply rate."
+      },
+      "OPPORTUNITIES": {
+        "title": "Listings",
+        "description": "Every listing with its type, company, status, review outcome and times."
+      },
+      "APPLICATIONS": {
+        "title": "Applications",
+        "description": "Applicants, listing, company, status, date and city."
+      },
+      "SUPPLIER_REQUESTS": {
+        "title": "Supplier requests",
+        "description": "Requests, responses and the supplier awarded."
+      },
+      "EVENTS_ATTENDANCE": {
+        "title": "Events attendance",
+        "description": "One row per registration: event, member, attendance and points."
+      },
+      "POINTS_LEDGER": {
+        "title": "Points ledger",
+        "description": "Every points entry, with the admin for adjustments."
+      },
+      "VERIFICATION_DECISIONS": {
+        "title": "Verification decisions",
+        "description": "Decisions, reviewer and time to decide."
+      },
+      "MODERATION": {
+        "title": "Moderation",
+        "description": "Cases, reasons and outcomes."
+      },
+      "SUPPORT_TICKETS": {
+        "title": "Support tickets",
+        "description": "Tickets, category, first reply time and rating."
+      },
+      "AUDIT_LOG": {
+        "title": "Audit log",
+        "description": "Every admin action, with who and when."
+      },
+      "OVERVIEW": {
+        "title": "Overview",
+        "description": "The overview numbers for the period, with their change."
+      }
+    },
+    "formatLabels": {
+      "CSV": "CSV",
+      "XLSX": "Excel",
+      "PDF": "PDF"
     },
     "builder": {
       "title": "Custom export",
+      "fields": {
+        "dataSet": "Data",
+        "city": "City"
+      },
+      "allCities": "All cities",
       "columnsLabel": "Columns",
       "formatLabel": "Format",
-      "locked": "locked",
-      "generate": "Generate export",
-      "schedule": "Schedule",
-      "fields": {
-        "dataSet": "Data set",
-        "dateRange": "Date range",
-        "city": "City",
-        "listingType": "Listing type"
-      },
-      "options": {
-        "dataSet": {
-          "applications": "Applications",
-          "usersMembers": "Users & members",
-          "companies": "Companies",
-          "listings": "Listings"
-        },
-        "dateRange": {
-          "sep2026": "Sep 1 – 28, 2026"
-        },
-        "city": {
-          "all": "All cities",
-          "riyadh": "Riyadh",
-          "jeddah": "Jeddah",
-          "dammam": "Dammam",
-          "alula": "AlUla"
-        },
-        "listingType": {
-          "jobsCoop": "Jobs, Co-op"
-        }
-      },
-      "columns": {
-        "applicant": "Applicant",
-        "listing": "Listing",
-        "company": "Company",
-        "status": "Status",
-        "appliedOn": "Applied on",
-        "city": "City",
-        "email": "Email",
-        "phone": "Phone"
-      },
+      "locked": "Super admin only",
       "callout": {
-        "superAdmin": "Email and phone columns are only available to Super admins. Every export is recorded in the audit log.",
-        "restricted": "Your role can’t export email or phone numbers. Ask a Super admin if you need them. Every export is recorded in the audit log."
-      }
-    },
-    "schedules": {
-      "everyDay": "Every day at 8:00",
-      "sundays": "Sundays 8:00",
-      "firstOfMonth": "Every 1st of the month"
+        "superAdmin": "You can include email and phone. Every export and download is recorded in the audit log.",
+        "restricted": "Email and phone are for Super admins only. Every export and download is recorded in the audit log."
+      },
+      "generate": "Make the file",
+      "schedule": "Schedule…"
     },
     "recent": {
-      "title": "Recent & scheduled",
+      "title": "Recent exports",
+      "building": "Being prepared…",
+      "ready": "{{rows}} rows · {{size}} · until {{until}}",
+      "failed": "Failed: try again",
+      "expired": "Expired",
+      "lockedHint": "This file includes personal data.",
       "actions": {
-        "download": "Download",
-        "edit": "Edit",
-        "stop": "Stop schedule"
-      },
-      "titles": {
-        "applicationsSep": "Applications · Sep 1–28",
-        "monthlyOverview": "Monthly overview · August",
-        "pointsWeekly": "Points ledger · weekly",
-        "usersDaily": "Users & members · daily",
-        "dynamicScheduled": "{{dataset}} · {{schedule}}",
-        "dynamicDownloaded": "{{dataset}}"
-      },
-      "meta": {
-        "youJustNow": "You · 2 min ago · {{rows}} rows",
-        "everyFirst": "Every 1st of the month · to 3 people",
-        "sundaysFinance": "Sundays 8:00 · to finance@",
-        "everyDayNora": "Every day at 8:00 · to nora@",
-        "dynamicScheduleMeta": "{{schedule}}"
+        "download": "Download"
       }
     },
-    "exportReady": {
-      "title": "Your export is ready",
-      "subtitle": "{{title}} · {{range}} · {{format}}",
-      "rows": "Rows",
-      "columns": "Columns",
-      "filters": "Filters",
-      "allColumns": "All columns",
-      "close": "Close",
-      "download": "Download",
-      "contactsOmitted": "Email and phone columns were left out for your role. This download is recorded in the audit log and the link expires in 24 hours.",
-      "sampleCsvNote": "Sample download is a CSV file. Excel and PDF files are generated by the server."
+    "scheduled": {
+      "title": "Scheduled exports",
+      "empty": "Nothing scheduled yet.",
+      "next": "next {{when}}",
+      "paused": "paused",
+      "enabled": "Running",
+      "remove": "Remove schedule"
     },
-    "toasts": {
-      "pickColumn": "Pick at least one column.",
-      "scheduled": "Scheduled: {{title}}",
-      "scheduleUpdated": "Schedule updated",
-      "scheduleRemoved": "Scheduled export removed"
+    "frequencies": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month",
+      "AFTER_EACH_EVENT": "After each event"
     },
+    "cadence": {
+      "DAILY": "every day at {{time}}",
+      "WEEKLY": "every {{day}} at {{time}}",
+      "MONTHLY": "on day {{day}} of each month at {{time}}",
+      "AFTER_EACH_EVENT": "after each event"
+    },
+    "scheduleDialog": {
+      "title": "Schedule this export",
+      "description": "The file is made automatically. Recipients get an email with a link to this page, never the file.",
+      "name": "Name",
+      "frequency": "How often",
+      "time": "Time (Riyadh)",
+      "dayOfWeek": "Day",
+      "dayOfMonth": "Day of the month (1–28)",
+      "covers": {
+        "DAILY": "Each run covers the day before.",
+        "WEEKLY": "Each run covers the 7 days before.",
+        "MONTHLY": "Each run covers the previous month.",
+        "AFTER_EACH_EVENT": "Runs when an event ends; attendance exports cover that event."
+      },
+      "recipients": "Email recipients (optional)",
+      "recipientsHint": "Up to 10, separated by commas.",
+      "badEmail": "“{{email}}” is not an email address.",
+      "cancel": "Cancel",
+      "save": "Schedule",
+      "close": "Close"
+    },
+    "removeDialog": {
+      "title": "Remove this schedule?",
+      "description": "“{{name}}” will stop running. Files already made stay until they expire.",
+      "confirm": "Remove"
+    },
+    "columns": {},
     "states": {
       "loading": "Loading reports…",
       "errorTitle": "Couldn't load reports",
       "errorDescription": "Something went wrong while loading reports. Please try again.",
-      "emptyRecent": "No recent or scheduled exports yet."
+      "emptyRecent": "No exports yet."
+    },
+    "toasts": {
+      "queued": "Preparing your file. It appears below when ready.",
+      "scheduled": "“{{title}}” is scheduled.",
+      "schedulePaused": "Schedule paused.",
+      "scheduleResumed": "Schedule running again.",
+      "scheduleRemoved": "Schedule removed."
+    },
+    "errors": {
+      "personalData": "Email and phone are for Super admins only.",
+      "expired": "This file has expired. Make it again.",
+      "notReady": "This file is not ready yet.",
+      "invalid": "Check the export settings.",
+      "invalidWith": "Check the export: {{detail}}",
+      "generic": "Couldn't do that. Please try again."
     }
   },
   "listings": {

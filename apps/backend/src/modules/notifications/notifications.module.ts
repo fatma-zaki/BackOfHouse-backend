@@ -8,6 +8,7 @@ import { IdentityModule } from '../identity';
 import { SettingsModule } from '../settings';
 import { AccountEventsHandler } from './handlers/account-events.handler';
 import { BroadcastEventsHandler } from './handlers/broadcast-events.handler';
+import { ExportEventsHandler } from './handlers/export-events.handler';
 import { ModerationEventsHandler } from './handlers/moderation-events.handler';
 import { ApplicationEventsHandler } from './handlers/application-events.handler';
 import { OpportunityEventsHandler } from './handlers/opportunity-events.handler';
@@ -57,6 +58,7 @@ const isLocalOrTest = (config: AppConfig) => config.app.appEnv === 'local' || co
     EventEventsHandler,
     SupportEventsHandler,
     BroadcastEventsHandler,
+    ExportEventsHandler,
     {
       provide: PUSH_SENDER,
       inject: [AppConfig, CLOCK],

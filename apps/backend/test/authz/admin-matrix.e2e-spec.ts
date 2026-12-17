@@ -189,6 +189,14 @@ describe('admin permission matrix (e2e)', () => {
         'GET /saved-reports',
         'POST /saved-reports',
         'DELETE /saved-reports/{id}',
+        'GET /exports',
+        'POST /exports',
+        'GET /exports/{id}',
+        'GET /exports/{id}/download',
+        'GET /scheduled-exports',
+        'POST /scheduled-exports',
+        'PATCH /scheduled-exports/{id}',
+        'DELETE /scheduled-exports/{id}',
       ].sort(),
     );
   });

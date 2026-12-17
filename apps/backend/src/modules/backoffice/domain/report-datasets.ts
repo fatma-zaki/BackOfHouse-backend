@@ -229,9 +229,15 @@ export const REPORT_DEFINITIONS: readonly ReportDefinition[] = [
   {
     dataset: 'OVERVIEW',
     title: 'Overview',
-    description: 'The overview dashboard for a period, as a PDF in English or Arabic.',
-    formats: ['PDF'],
-    columns: [],
+    // The PDF of the dashboard (docs/admin 06) waits for a PDF engine with Arabic shaping;
+    // until then the overview exports its KPIs as a table.
+    description: 'The overview KPIs for a period, each with its change against the previous period.',
+    formats: TABLE,
+    columns: [
+      { key: 'metric', label: 'Metric' },
+      { key: 'value', label: 'Value' },
+      { key: 'change', label: 'Change' },
+    ],
   },
 ];
 
