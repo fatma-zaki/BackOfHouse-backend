@@ -16,22 +16,23 @@ import { downloadCsv } from '@/features/analytics/lib/download-csv'
 import type { AnalyticsWeeklyPoint } from '@/features/analytics/types/analytics.types'
 import { cn } from '@/lib/utils'
 
-const Y_MAX = 10000
-const Y_TICKS = [0, 2500, 5000, 7500, 10000] as const
 const BAR_MUTED = 'color-mix(in srgb, var(--chart-1) 42%, transparent)'
 const BAR_EMPHASIS = 'var(--chart-1)'
 
-/** Sparse x-axis tick weeks matching the reference labels. */
-const X_TICK_WEEKS = new Set([1, 4, 7, 10, 12])
+/** About this many labels on the x axis, however many weeks are shown. */
+const X_LABELS = 5
 
 type AnalyticsWeeklyActiveChartProps = {
   weeklyActive: readonly AnalyticsWeeklyPoint[] | undefined
+  /** The server's one-line summary (English); the static subtitle is shown otherwise. */
+  summary?: string
   isLoading?: boolean
   className?: string
 }
 
 type ChartRow = {
   week: number
+  t: string
   value: number
   label: string
   isLast: boolean
@@ -69,6 +70,7 @@ function WeeklyTooltip({
 
 export function AnalyticsWeeklyActiveChart({
   weeklyActive,
+  summary,
   isLoading = false,
   className,
 }: AnalyticsWeeklyActiveChartProps) {
@@ -85,18 +87,22 @@ export function AnalyticsWeeklyActiveChart({
   const chartData = useMemo<ChartRow[]>(() => {
     const points = weeklyActive ?? []
     return points.map((point, index) => ({
-      week: point.week,
+      week: index,
+      t: point.t,
       value: point.value,
-      label: t('analytics.weeklyActive.weekLabel', { week: point.week }),
+      label: t('analytics.weeklyActive.weekOf', {
+        date: new Date(`${point.t}T00:00:00`).toLocaleDateString(numberLocale, { day: 'numeric', month: 'short' }),
+      }),
       isLast: index === points.length - 1,
     }))
-  }, [weeklyActive, t])
+  }, [weeklyActive, t, numberLocale])
+  const labelEvery = Math.max(1, Math.ceil(chartData.length / X_LABELS))
 
   const handleDownload = () => {
     downloadCsv(
       'weekly-active-users',
       chartData.map((row) => ({
-        week: row.week,
+        week_starting: row.t,
         active_users: row.value,
       })),
     )
@@ -105,7 +111,7 @@ export function AnalyticsWeeklyActiveChart({
   return (
     <AnalyticsSectionCard
       title={t('analytics.weeklyActive.title')}
-      description={t('analytics.weeklyActive.subtitle')}
+      description={summary ?? t('analytics.weeklyActive.subtitle')}
       action={
         <button
           type="button"
@@ -131,7 +137,7 @@ export function AnalyticsWeeklyActiveChart({
         <div
           className="h-[180px] w-full min-w-0 sm:h-[200px]"
           role="img"
-          aria-label={`${t('analytics.weeklyActive.title')}. ${t('analytics.weeklyActive.subtitle')}`}
+          aria-label={`${t('analytics.weeklyActive.title')}. ${summary ?? t('analytics.weeklyActive.subtitle')}`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -151,13 +157,17 @@ export function AnalyticsWeeklyActiveChart({
                 interval={0}
                 tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }}
                 tickFormatter={(week: number) => {
-                  if (!X_TICK_WEEKS.has(week)) return ''
-                  return t(`analytics.weeklyActive.xTicks.w${week}`)
+                  const row = chartData[week]
+                  if (!row || (week % labelEvery !== 0 && !row.isLast)) return ''
+                  return new Date(`${row.t}T00:00:00`).toLocaleDateString(numberLocale, {
+                    day: 'numeric',
+                    month: 'short',
+                  })
                 }}
               />
               <YAxis
-                domain={[0, Y_MAX]}
-                ticks={[...Y_TICKS]}
+                domain={[0, 'auto']}
+                allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 width={36}

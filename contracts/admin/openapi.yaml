@@ -155,7 +155,12 @@ paths:
         - Admin analytics
       summary: Breakdowns (members-by-city, applications-by-type, funnel, tickets-by-topic…)
       operationId: getAdminAnalyticsBreakdownsKey
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        Keys: members_by_city (members active in the period, top 4 + OTHER; UNKNOWN = no city),
+        applications_by_type (listing type), event_attendance (% verified per event that ended in the period, up to 8),
+        redemptions_by_reward (top 6 + OTHER). Unknown keys answer 404.
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       x-screens:
@@ -206,7 +211,15 @@ paths:
         - Admin analytics
       summary: KPI tiles for a tab
       operationId: getAdminAnalyticsKpis
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        Computed from the live tables for the Riyadh days `from`–`to` (inclusive, 30 days by default), each compared
+        with the previous period of the same length (docs/admin 06). Keys per tab: OVERVIEW active_users,
+        applications_per_listing, event_attendance (%), median_review_time (h, delta = the 24 h target); USERS active_users,
+        new_users; MARKETPLACE applications, applications_per_listing, median_review_time; EVENTS events_held,
+        event_attendance; REWARDS points_awarded, points_redeemed, redemptions, waiting_fulfillment (now; delta = the oldest
+        wait in days). `display` is ready to show ("—" when there is nothing to measure).
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       x-screens:
@@ -265,7 +278,11 @@ paths:
         - Admin analytics
       summary: Time series (weekly-active-users, daily-signups, applications-per-week…)
       operationId: getAdminAnalyticsSeriesKey
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        Keys: active_users (distinct members per bucket), signups, applications. Weeks start on Sunday; every bucket
+        of the period is listed, empty ones as 0. Unknown keys answer 404.
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       x-screens:
@@ -327,7 +344,11 @@ paths:
         - Admin analytics
       summary: Top opportunities by applications
       operationId: getAdminAnalyticsTopOpportunities
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        Listings by applications submitted in the period. `views` is the listing's lifetime count;
+        `conversion` = applications ÷ views as a share (0–1), 0 without views.
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       x-screens:
@@ -4303,7 +4324,10 @@ paths:
         - Admin reports & exports
       summary: Saved reports
       operationId: getAdminSavedReports
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        The caller's own saved reports, newest first.
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       x-screens:
@@ -4337,7 +4361,12 @@ paths:
         - Admin reports & exports
       summary: Save a report definition
       operationId: postAdminSavedReports
-      description: '**Permission:** `analytics.view`'
+      description: |-
+        Checked as an export would be: the format must suit the dataset and named columns must exist; email, phone
+        and IP columns need `exports.personal_data` (403 PERSONAL_DATA_FORBIDDEN). Without `columns`, the export takes every
+        column the runner may see. At most 50 per staff member (409).
+
+        **Permission:** `analytics.view`
       x-phase: '8'
       x-permission: analytics.view
       requestBody:
@@ -4345,7 +4374,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SavedReport'
+              $ref: '#/components/schemas/SavedReportInput'
       responses:
         '201':
           description: Created
@@ -4358,6 +4387,39 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/SavedReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /saved-reports/{id}:
+    delete:
+      tags:
+        - Admin analytics
+      summary: Remove one of my saved reports
+      operationId: deleteAdminSavedReportsId
+      description: |-
+        Another staff member's report answers 404.
+
+        **Permission:** `analytics.view`
+      x-phase: '8'
+      x-permission: analytics.view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -9257,7 +9319,10 @@ components:
         description:
           type: string
         row_count:
-          type: integer
+          oneOf:
+            - type: integer
+            - type: 'null'
+          description: Rows the export would hold for the period (created in it); null for the overview PDF.
         formats:
           type: array
           items:
@@ -9436,9 +9501,28 @@ components:
         - name
         - export
         - schedule
+    SavedReportInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        description:
+          oneOf:
+            - type: string
+              maxLength: 280
+            - type: 'null'
+        export:
+          $ref: '#/components/schemas/ExportRequest'
+      required:
+        - name
+        - export
     SavedReport:
       type: object
       properties:
+        created_at:
+          type: string
+          format: date-time
         id:
           type: string
           format: uuid

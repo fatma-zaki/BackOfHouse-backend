@@ -223,107 +223,79 @@
     },
     "kpis": {
       "sectionLabel": "المؤشرات الرئيسية",
-      "activeUsers": "النشطون · 30 يومًا",
-      "applicationsPerListing": "طلبات لكل فرصة",
-      "eventAttendance": "الحضور المؤكد للفعاليات",
-      "medianReviewTime": "متوسط وقت المراجعة",
-      "pointsAwarded": "النقاط الممنوحة · سبتمبر",
-      "pointsRedeemed": "النقاط المستبدلة · سبتمبر",
-      "redemptions": "عمليات الاستبدال",
-      "waitingFulfillment": "بانتظار التسليم",
-      "months": {
-        "aug": "أغسطس"
+      "labels": {
+        "active_users": "الأعضاء النشطون",
+        "new_users": "أعضاء جدد",
+        "applications": "الطلبات",
+        "applications_per_listing": "الطلبات لكل إعلان",
+        "event_attendance": "الحضور المؤكد في الفعاليات",
+        "median_review_time": "وسيط وقت المراجعة",
+        "events_held": "الفعاليات المنعقدة",
+        "points_awarded": "النقاط الممنوحة",
+        "points_redeemed": "النقاط المستبدلة",
+        "redemptions": "عمليات الاستبدال",
+        "waiting_fulfillment": "بانتظار التسليم"
       },
+      "percentValue": "{{value}}٪",
+      "hoursValue": "{{value}} س",
       "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}٪ مقابل {{month}}",
-        "pointsVsMonth": "{{sign}}{{value}} مقابل {{month}}",
-        "ptsVsMonth": "{{sign}}{{value}} نقطة مقابل {{month}}",
+        "new": "جديد في هذه الفترة",
+        "percent": "{{value}}٪ مقارنة بالفترة السابقة",
+        "points": "{{value}} مقارنة بالفترة السابقة",
+        "pts": "{{value}} نقطة مئوية مقارنة بالفترة السابقة",
         "targetUnderHours": "الهدف أقل من {{hours}} ساعة",
-        "oldestDays": "الأقدم {{days}} أيام"
+        "oldestDays_zero": "الأقدم منذ {{days}} يوم",
+        "oldestDays_one": "الأقدم منذ يوم واحد",
+        "oldestDays_two": "الأقدم منذ يومين",
+        "oldestDays_few": "الأقدم منذ {{days}} أيام",
+        "oldestDays_many": "الأقدم منذ {{days}} يومًا",
+        "oldestDays_other": "الأقدم منذ {{days}} يوم"
       }
     },
     "weeklyActive": {
-      "title": "المستخدمون النشطون أسبوعيًا",
-      "subtitle": "ارتفع من 6,940 إلى 9,812 خلال 12 أسبوعًا، وجاءت الذروة بعد تسجيلات موسم الرياض.",
-      "seriesName": "المستخدمون النشطون",
-      "weekLabel": "الأسبوع {{week}}",
-      "tooltip": "{{count}} مستخدم نشط",
-      "xTicks": {
-        "w1": "7 يوليو",
-        "w4": "28 يوليو",
-        "w7": "18 أغسطس",
-        "w10": "8 سبتمبر",
-        "w12": "22 سبتمبر"
-      }
+      "title": "الأعضاء النشطون أسبوعيًا",
+      "subtitle": "الأعضاء الذين فتحوا التطبيق في كل أسبوع (يبدأ الأسبوع يوم الأحد).",
+      "seriesName": "الأعضاء النشطون",
+      "weekOf": "أسبوع {{date}}",
+      "tooltip": "{{count}} عضوًا نشطًا"
     },
     "membersByCity": {
       "title": "الأعضاء حسب المدينة",
-      "subtitle": "الرياض تضم قرابة نصف الأعضاء."
+      "subtitle": "الأعضاء النشطون في هذه الفترة حسب المدينة في ملفهم."
     },
     "applicationsByType": {
-      "title": "الطلبات حسب نوع الفرصة",
-      "subtitle": "الوظائف تحصد أكثر الطلبات، وطلبات التوريد تتلقى عروضًا لا طلبات."
+      "title": "الطلبات حسب نوع الإعلان",
+      "subtitle": "الطلبات المرسلة في هذه الفترة. طلبات الموردين تتلقى عروضًا لا طلبات."
     },
     "topListings": {
-      "title": "أعلى الفرص هذا الشهر",
-      "allListings": "كل الفرص",
+      "title": "أكثر الإعلانات طلبًا في هذه الفترة",
+      "allListings": "كل الإعلانات",
       "conversionLabel": "{{value}}٪",
       "columns": {
-        "listing": "الفرصة",
+        "listing": "الإعلان",
         "views": "المشاهدات",
         "applications": "الطلبات",
-        "conversion": "نسبة التقديم"
-      },
-      "items": {
-        "eventCoordinator": {
-          "title": "منسق فعاليات",
-          "company": "موسم الرياض"
-        },
-        "summerCoop": {
-          "title": "برنامج التدريب الصيفي",
-          "company": "مجموعة الفعاليات السعودية"
-        },
-        "expoCrew": {
-          "title": "متطوعو فريق المعرض",
-          "company": "شركة المعرض الإبداعي"
-        }
+        "conversion": "التحويل"
       }
     },
     "eventAttendance": {
-      "title": "الحضور الموثّق حسب الفعالية",
-      "subtitle": "نسبة الأعضاء المسجلين الذين تم التحقق من حضورهم."
+      "title": "الحضور المؤكد حسب الفعالية",
+      "subtitle": "الفعاليات التي انتهت في هذه الفترة: نسبة المسجلين الذين تأكد حضورهم."
     },
     "redemptionsByReward": {
-      "title": "عمليات الاستبدال حسب المكافأة",
-      "subtitle": "هذا الشهر، جميع الأعضاء."
+      "title": "الاستبدال حسب المكافأة",
+      "subtitle": "المكافآت المستبدلة في هذه الفترة."
     },
     "cities": {
-      "riyadh": "الرياض",
-      "jeddah": "جدة",
-      "dammam": "الدمام",
-      "alula": "العلا",
-      "other": "أخرى"
+      "other": "أخرى",
+      "unknown": "بلا مدينة"
     },
     "listingTypes": {
-      "jobs": "وظائف",
-      "coop": "تدريب تعاوني",
-      "volunteering": "تطوع",
-      "projects": "مشاريع"
-    },
-    "events": {
-      "riyadhTechSummit": "قمة الرياض التقنية",
-      "jeddahDesignWeek": "أسبوع جدة للتصميم",
-      "crewMeetupRigging": "لقاء الطواقم: أساسيات التعليق",
-      "alulaNightConcert": "طاقم حفل العلا الليلي",
-      "expoBuildWeekend": "عطلة تجهيز المعرض",
-      "womenInEventsForum": "منتدى المرأة في الفعاليات"
-    },
-    "rewards": {
-      "profileHighlight": "إبراز الملف · 7 أيام",
-      "vipPass": "تذكرة VIP · موسم الرياض",
-      "riggingCourse": "دورة سلامة التعليق",
-      "crewJacket": "جاكيت الطاقم",
-      "coffeeOnUs": "قهوتك علينا"
+      "JOB": "وظائف",
+      "PROJECT": "مشاريع",
+      "CO_OP": "تدريب تعاوني",
+      "VOLUNTEERING": "تطوع",
+      "SUPPLIER_REQUEST": "طلبات الموردين"
     },
     "states": {
       "loading": "جاري تحميل التحليلات…",

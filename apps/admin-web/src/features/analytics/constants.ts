@@ -1,5 +1,7 @@
-/** Default date range for Analytics (Sep 1 – 28, 2026). */
-export const ANALYTICS_DEFAULT_RANGE = {
-  from: new Date(2026, 8, 1),
-  to: new Date(2026, 8, 28),
-} as const
+import { startOfDay, subDays } from 'date-fns'
+
+/** The default Analytics range: the last 30 days, today included (the API default). */
+export function analyticsDefaultRange(now = new Date()): { from: Date; to: Date } {
+  const to = startOfDay(now)
+  return { from: subDays(to, 29), to }
+}

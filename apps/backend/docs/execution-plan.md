@@ -922,6 +922,12 @@ All inputs decided (BQ-76, BQ-77, D9). Nothing blocks this phase.
 
 > **Progress (2026-12-09): `GET /audit-log` built** ahead of the rest of Phase 8 (`backoffice/services/audit-log.service.ts`). Lists STAFF and SYSTEM rows (members' own actions stay in `audit_logs` but are not shown), newest first, with staff names and roles, target labels and a short change summary (`reason`, or `field: before → after`). Filters: Riyadh date range, `actor_id`, `action` (exact or family prefix), `category` (`backoffice/domain/audit-categories.ts`). Tests: `audit-categories.spec.ts`, `test/e2e/admin/audit-log.e2e-spec.ts`. Also new: `POST /notifications/{id}/read` and `POST /notifications/read-all` for the admin bell (not audited: personal read state).
 
+> **Progress (2026-12-18): analytics, the reports catalog and saved reports built on branch `web-phase-13-analytics-reports`.** `GET /analytics/kpis`, `/series/{key}`, `/breakdowns/{key}`, `/top-opportunities`, `GET /reports/catalog`, `GET`/`POST /saved-reports`, plus `DELETE /saved-reports/{id}` (additive); `POST /saved-reports` takes `SavedReportInput`.
+> - **Analytics** (`backoffice/services/analytics.service.ts`, helpers in `backoffice/domain/metrics.ts`, shared with the dashboards): the docs/admin 06 definitions, computed on request (no materialized views yet; `analytics.refresh` waits until the tables are large enough to need it). Tabs: OVERVIEW, USERS, MARKETPLACE, EVENTS, REWARDS; series active_users / signups / applications (DAY, WEEK from Sunday, MONTH; empty buckets 0); breakdowns members_by_city, applications_by_type, event_attendance, redemptions_by_reward; top listings by applications with conversion = applications ÷ lifetime views.
+> - **Reports** (`backoffice/domain/report-datasets.ts`): the 12 export datasets with their columns; email, phone and IP are personal data, locked in the catalog and refused with 403 `PERSONAL_DATA_FORBIDDEN` without `exports.personal_data`. Without `columns`, an export takes every column the runner may see.
+> - **Saved reports** (`saved_reports`): private to their owner, at most 50, audited (`report.save`, `report.delete`); the analyst home lists them. `schedule` waits for scheduled exports.
+> - **Exit tests built:** `metrics.spec.ts`, `test/integration/metrics.int-spec.ts` (every KPI, series and breakdown against hand-computed fixtures), `test/e2e/admin/reports.e2e-spec.ts` (catalog locks, `PERSONAL_DATA_FORBIDDEN`, saved reports), `admin-matrix` covers the 8 operations.
+
 **Domain**
 - `analytics`:
   - metric definitions (hand-off doc 06);

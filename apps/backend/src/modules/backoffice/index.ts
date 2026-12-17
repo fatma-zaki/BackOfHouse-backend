@@ -20,3 +20,24 @@ export {
   type QueueItemView,
   type SeriesView,
 } from './services/dashboards.service';
+export {
+  AnalyticsService,
+  ANALYTICS_TABS,
+  BREAKDOWN_KEYS,
+  SERIES_KEYS,
+  type AnalyticsTab,
+  type TopOpportunityStat,
+} from './services/analytics.service';
+export { ReportsService, type CatalogItemView, type SavedReportView } from './services/reports.service';
+export {
+  EXPORT_FORMATS,
+  REPORT_DATASETS,
+  REPORT_DEFINITIONS,
+  exportRequestSchema,
+  reportDefinition,
+  resolveColumns,
+  type ExportFormat,
+  type ExportRequestInput,
+  type ReportDataset,
+} from './domain/report-datasets';
+export type { Period } from './domain/metrics';

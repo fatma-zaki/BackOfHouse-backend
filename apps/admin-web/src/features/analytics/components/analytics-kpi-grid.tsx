@@ -2,30 +2,16 @@ import { useTranslation } from 'react-i18next'
 import type { StatusBadgeStatus } from '@/components/shared/status-badge'
 import { AnalyticsKpiCard } from '@/features/analytics/components/analytics-kpi-card'
 import type {
-  AnalyticsKpiDelta,
-  AnalyticsKpiId,
   AnalyticsKpiMetric,
+  AnalyticsKpiTone,
 } from '@/features/analytics/types/analytics.types'
-
-const KPI_LABEL_KEYS: Record<AnalyticsKpiId, string> = {
-  activeUsers: 'analytics.kpis.activeUsers',
-  applicationsPerListing: 'analytics.kpis.applicationsPerListing',
-  eventAttendance: 'analytics.kpis.eventAttendance',
-  medianReviewTime: 'analytics.kpis.medianReviewTime',
-  pointsAwarded: 'analytics.kpis.pointsAwarded',
-  pointsRedeemed: 'analytics.kpis.pointsRedeemed',
-  redemptions: 'analytics.kpis.redemptions',
-  waitingFulfillment: 'analytics.kpis.waitingFulfillment',
-}
 
 type AnalyticsKpiGridProps = {
   kpis: readonly AnalyticsKpiMetric[]
   isLoading?: boolean
 }
 
-function toneToBadgeStatus(
-  tone: AnalyticsKpiDelta['tone'],
-): StatusBadgeStatus {
+function toneToBadgeStatus(tone: AnalyticsKpiTone): StatusBadgeStatus {
   switch (tone) {
     case 'up':
       return 'success'
@@ -35,44 +21,6 @@ function toneToBadgeStatus(
       return 'warning'
     case 'neutral':
       return 'neutral'
-  }
-}
-
-function formatDeltaLabel(
-  delta: AnalyticsKpiDelta,
-  t: (key: string, options?: Record<string, string | number>) => string,
-): string {
-  switch (delta.kind) {
-    case 'percentVsMonth': {
-      const sign = delta.value >= 0 ? '+' : ''
-      return t('analytics.kpis.deltas.percentVsMonth', {
-        sign,
-        value: Math.abs(delta.value),
-        month: t(`analytics.kpis.months.${delta.monthKey}`),
-      })
-    }
-    case 'pointsVsMonth': {
-      const sign = delta.value >= 0 ? '+' : ''
-      return t('analytics.kpis.deltas.pointsVsMonth', {
-        sign,
-        value: Math.abs(delta.value),
-        month: t(`analytics.kpis.months.${delta.monthKey}`),
-      })
-    }
-    case 'ptsVsMonth': {
-      const sign = delta.value >= 0 ? '+' : '−'
-      return t('analytics.kpis.deltas.ptsVsMonth', {
-        sign,
-        value: Math.abs(delta.value),
-        month: t(`analytics.kpis.months.${delta.monthKey}`),
-      })
-    }
-    case 'targetUnderHours':
-      return t('analytics.kpis.deltas.targetUnderHours', {
-        hours: delta.hours,
-      })
-    case 'oldestDays':
-      return t('analytics.kpis.deltas.oldestDays', { days: delta.days })
   }
 }
 
@@ -108,10 +56,10 @@ export function AnalyticsKpiGrid({
     >
       {kpis.map((kpi) => (
         <AnalyticsKpiCard
-          key={kpi.id}
-          title={t(KPI_LABEL_KEYS[kpi.id])}
+          key={kpi.key}
+          title={t(`analytics.kpis.labels.${kpi.key}`)}
           value={kpi.value}
-          deltaLabel={kpi.delta ? formatDeltaLabel(kpi.delta, t) : undefined}
+          deltaLabel={kpi.delta?.label}
           deltaStatus={
             kpi.delta ? toneToBadgeStatus(kpi.delta.tone) : undefined
           }

@@ -1,7 +1,4 @@
-/**
- * Feature-local Analytics dashboard contracts.
- * Not a backend DTO — replace when a real API contract exists.
- */
+import type { AdminSchema } from '@/lib/admin-api'
 
 /** Inclusive calendar date range used for Analytics queries (local UI state). */
 export type AnalyticsDateRange = {
@@ -9,18 +6,13 @@ export type AnalyticsDateRange = {
   to: Date
 }
 
-/** Stable YYYY-MM-DD keys for query caches. */
+/** `YYYY-MM-DD` keys, as the API takes them. */
 export type AnalyticsDateRangeKey = {
   from: string
   to: string
 }
 
-export type AnalyticsTabId =
-  | 'overview'
-  | 'users'
-  | 'marketplace'
-  | 'events'
-  | 'rewards'
+export type AnalyticsTabId = 'overview' | 'users' | 'marketplace' | 'events' | 'rewards'
 
 export const ANALYTICS_TAB_IDS: readonly AnalyticsTabId[] = [
   'overview',
@@ -30,63 +22,29 @@ export const ANALYTICS_TAB_IDS: readonly AnalyticsTabId[] = [
   'rewards',
 ] as const
 
-export type AnalyticsKpiId =
-  | 'activeUsers'
-  | 'applicationsPerListing'
-  | 'eventAttendance'
-  | 'medianReviewTime'
-  | 'pointsAwarded'
-  | 'pointsRedeemed'
-  | 'redemptions'
-  | 'waitingFulfillment'
+export type ApiKpi = AdminSchema<'Kpi'>
+export type ApiSeries = AdminSchema<'Series'>
+export type ApiBreakdown = AdminSchema<'Breakdown'>
 
-export type AnalyticsKpiDeltaTone = 'up' | 'down' | 'warning' | 'neutral'
+export type AnalyticsKpiTone = 'up' | 'down' | 'warning' | 'neutral'
 
-export type AnalyticsKpiDelta =
-  | {
-      kind: 'percentVsMonth'
-      value: number
-      monthKey: 'aug'
-      tone: AnalyticsKpiDeltaTone
-    }
-  | {
-      kind: 'pointsVsMonth'
-      value: number
-      monthKey: 'aug'
-      tone: AnalyticsKpiDeltaTone
-    }
-  | {
-      kind: 'ptsVsMonth'
-      value: number
-      monthKey: 'aug'
-      tone: AnalyticsKpiDeltaTone
-    }
-  | {
-      kind: 'targetUnderHours'
-      hours: number
-      tone: AnalyticsKpiDeltaTone
-    }
-  | {
-      kind: 'oldestDays'
-      days: number
-      tone: AnalyticsKpiDeltaTone
-    }
-
+/** A KPI tile, worded for the UI language. */
 export type AnalyticsKpiMetric = {
-  id: AnalyticsKpiId
-  /** Display-ready value from the mock layer (already formatted). */
+  key: string
   value: string
-  /** Omitted when the reference snapshot has no secondary line. */
-  delta?: AnalyticsKpiDelta
+  delta?: { label: string; tone: AnalyticsKpiTone }
 }
 
 export type AnalyticsWeeklyPoint = {
-  week: number
+  /** Bucket start, `YYYY-MM-DD`. */
+  t: string
   value: number
 }
 
 export type AnalyticsMeterItem = {
   id: string
+  /** A name from the data (a city, an event); otherwise the label is looked up by `id`. */
+  label?: string
   value: number
   /** Optional preformatted display (e.g. "71%"); falls back to formatted value. */
   display?: string
@@ -94,24 +52,10 @@ export type AnalyticsMeterItem = {
 
 export type AnalyticsTopListing = {
   id: string
-  views: string
-  applications: string
+  title: string
+  company: string
+  views: number
+  applications: number
   /** Conversion percent (e.g. 6.5). */
   conversion: number
-}
-
-export type AnalyticsDashboardData = {
-  range: AnalyticsDateRangeKey
-  kpis: AnalyticsKpiMetric[]
-  rewardKpis: AnalyticsKpiMetric[]
-  weeklyActive: AnalyticsWeeklyPoint[]
-  membersByCity: AnalyticsMeterItem[]
-  applicationsByType: AnalyticsMeterItem[]
-  topListings: AnalyticsTopListing[]
-  eventAttendance: AnalyticsMeterItem[]
-  redemptionsByReward: AnalyticsMeterItem[]
-}
-
-export type GetAnalyticsDashboardParams = {
-  range: AnalyticsDateRange
 }

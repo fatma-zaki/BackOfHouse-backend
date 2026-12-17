@@ -23,7 +23,7 @@ export function AnalyticsMembersByCity({
     downloadCsv(
       'members-by-city',
       items.map((item) => ({
-        city: t(`analytics.cities.${item.id}`),
+        city: item.label ?? t(`analytics.cities.${item.id}`),
         members: item.value,
       })),
     )

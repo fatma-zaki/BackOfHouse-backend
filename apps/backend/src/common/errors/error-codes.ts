@@ -43,6 +43,7 @@ export enum ErrorCode {
   FILE_TOO_LARGE = 'FILE_TOO_LARGE',
   // News (contracts/admin /articles, contracts/app /news)
   TRANSLATION_MISSING = 'TRANSLATION_MISSING',
+  PERSONAL_DATA_FORBIDDEN = 'PERSONAL_DATA_FORBIDDEN',
   ENGAGEMENT_NOT_ALLOWED = 'ENGAGEMENT_NOT_ALLOWED',
   // Opportunities (contracts/app /company/opportunities*, Phase 5)
   NOT_EDITABLE = 'NOT_EDITABLE',

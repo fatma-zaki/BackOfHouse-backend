@@ -58,7 +58,7 @@ export function AnalyticsMeterList({
   return (
     <ul className={cn('flex flex-col gap-2.5', className)}>
       {items.map((item) => {
-        const label = t(`${labelNamespace}.${item.id}`)
+        const label = item.label ?? t(`${labelNamespace}.${item.id}`)
         const display =
           item.display ??
           new Intl.NumberFormat(numberLocale).format(item.value)

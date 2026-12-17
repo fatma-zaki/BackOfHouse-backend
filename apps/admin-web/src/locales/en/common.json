@@ -223,49 +223,48 @@
     },
     "kpis": {
       "sectionLabel": "Key metrics",
-      "activeUsers": "Active users · 30 days",
-      "applicationsPerListing": "Applications per listing",
-      "eventAttendance": "Event attendance verified",
-      "medianReviewTime": "Median review time",
-      "pointsAwarded": "Points awarded · Sep",
-      "pointsRedeemed": "Points redeemed · Sep",
-      "redemptions": "Redemptions",
-      "waitingFulfillment": "Waiting to be fulfilled",
-      "months": {
-        "aug": "Aug"
+      "labels": {
+        "active_users": "Active members",
+        "new_users": "New members",
+        "applications": "Applications",
+        "applications_per_listing": "Applications per listing",
+        "event_attendance": "Event attendance verified",
+        "median_review_time": "Median review time",
+        "events_held": "Events held",
+        "points_awarded": "Points awarded",
+        "points_redeemed": "Points redeemed",
+        "redemptions": "Redemptions",
+        "waiting_fulfillment": "Waiting to be fulfilled"
       },
+      "percentValue": "{{value}}%",
+      "hoursValue": "{{value}} h",
       "deltas": {
-        "percentVsMonth": "{{sign}}{{value}}% vs {{month}}",
-        "pointsVsMonth": "{{sign}}{{value}} vs {{month}}",
-        "ptsVsMonth": "{{sign}}{{value}} pts vs {{month}}",
+        "new": "New this period",
+        "percent": "{{value}}% vs previous period",
+        "points": "{{value}} vs previous period",
+        "pts": "{{value}} pts vs previous period",
         "targetUnderHours": "Target under {{hours}} h",
-        "oldestDays": "Oldest {{days}} days"
+        "oldestDays_one": "Oldest {{days}} day",
+        "oldestDays_other": "Oldest {{days}} days"
       }
     },
     "weeklyActive": {
-      "title": "Weekly active users",
-      "subtitle": "Up from 6,940 to 9,812 over 12 weeks. The peak followed Riyadh Season sign-ups.",
-      "seriesName": "Active users",
-      "weekLabel": "Week {{week}}",
-      "tooltip": "{{count}} active users",
-      "xTicks": {
-        "w1": "Jul 7",
-        "w4": "Jul 28",
-        "w7": "Aug 18",
-        "w10": "Sep 8",
-        "w12": "Sep 22"
-      }
+      "title": "Weekly active members",
+      "subtitle": "Members who opened the app, per week (weeks start on Sunday).",
+      "seriesName": "Active members",
+      "weekOf": "Week of {{date}}",
+      "tooltip": "{{count}} active members"
     },
     "membersByCity": {
       "title": "Members by city",
-      "subtitle": "Riyadh has almost half of all members."
+      "subtitle": "Members active in this range, by the city on their profile."
     },
     "applicationsByType": {
       "title": "Applications by listing type",
-      "subtitle": "Jobs get the most applications. Supplier requests get responses, not applications."
+      "subtitle": "Applications sent in this range. Supplier requests get responses, not applications."
     },
     "topListings": {
-      "title": "Top listings this month",
+      "title": "Top listings in this range",
       "allListings": "All listings",
       "conversionLabel": "{{value}}%",
       "columns": {
@@ -273,57 +272,26 @@
         "views": "Views",
         "applications": "Applications",
         "conversion": "Conversion"
-      },
-      "items": {
-        "eventCoordinator": {
-          "title": "Event Coordinator",
-          "company": "Riyadh Season"
-        },
-        "summerCoop": {
-          "title": "Summer Co-op Program",
-          "company": "Saudi Events Group"
-        },
-        "expoCrew": {
-          "title": "Expo Crew Volunteers",
-          "company": "Creative Expo Co."
-        }
       }
     },
     "eventAttendance": {
       "title": "Verified attendance by event",
-      "subtitle": "Share of registered members whose check-in was verified."
+      "subtitle": "Events that ended in this range: share of registered members whose attendance was verified."
     },
     "redemptionsByReward": {
       "title": "Redemptions by reward",
-      "subtitle": "This month, all members."
+      "subtitle": "Rewards redeemed in this range."
     },
     "cities": {
-      "riyadh": "Riyadh",
-      "jeddah": "Jeddah",
-      "dammam": "Dammam",
-      "alula": "AlUla",
-      "other": "Other"
+      "other": "Other",
+      "unknown": "No city"
     },
     "listingTypes": {
-      "jobs": "Jobs",
-      "coop": "Co-op",
-      "volunteering": "Volunteering",
-      "projects": "Projects"
-    },
-    "events": {
-      "riyadhTechSummit": "Riyadh Tech Summit",
-      "jeddahDesignWeek": "Jeddah Design Week",
-      "crewMeetupRigging": "Crew Meetup: Rigging 101",
-      "alulaNightConcert": "AlUla Night Concert crew",
-      "expoBuildWeekend": "Expo Build Weekend",
-      "womenInEventsForum": "Women in Events Forum"
-    },
-    "rewards": {
-      "profileHighlight": "Profile Highlight · 7 days",
-      "vipPass": "VIP pass · Riyadh Season",
-      "riggingCourse": "Rigging safety course",
-      "crewJacket": "Crew jacket",
-      "coffeeOnUs": "Coffee on us"
+      "JOB": "Jobs",
+      "PROJECT": "Projects",
+      "CO_OP": "Co-op",
+      "VOLUNTEERING": "Volunteering",
+      "SUPPLIER_REQUEST": "Supplier requests"
     },
     "states": {
       "loading": "Loading analytics…",

@@ -224,6 +224,19 @@ export class OpportunityReviewService {
     return this.one(opportunityId);
   }
 
+  /**
+   * Admin views of these listings, in the order given (unknown ids left out). No
+   * permission check: for read models whose caller already checked its own (analytics).
+   */
+  async summaries(ids: readonly string[]): Promise<OpportunityAdminView[]> {
+    const valid = ids.filter((id) => isUuid(id));
+    if (valid.length === 0) return [];
+    const rows = await this.prisma.opportunity.findMany({ where: { id: { in: valid } } });
+    const views = await this.views(rows, false);
+    const byId = new Map(views.map((view) => [view.id, view]));
+    return valid.flatMap((id) => (byId.has(id) ? [byId.get(id) as OpportunityAdminView] : []));
+  }
+
   /** Publishes a submitted listing, or puts an approved revision live. */
   async approve(actor: Actor | undefined, opportunityId: string, input: unknown): Promise<OpportunityAdminView> {
     const staff = this.requireStaff(actor, 'opportunities.review');
