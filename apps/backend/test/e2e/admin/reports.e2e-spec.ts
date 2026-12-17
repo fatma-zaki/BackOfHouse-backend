@@ -56,7 +56,7 @@ describe('Admin reports (e2e)', () => {
     });
     expect(users.columns.find((c: { key: string }) => c.key === 'city')).toMatchObject({ locked: false });
     const overview = catalog.body.data.find((item: { dataset: string }) => item.dataset === 'OVERVIEW');
-    expect(overview).toMatchObject({ row_count: null, formats: ['PDF'], columns: [] });
+    expect(overview).toMatchObject({ row_count: null, formats: ['CSV', 'XLSX'] });
 
     const superAdmin = await staff('get', '/reports/catalog', 'SUPER_ADMIN');
     const unlocked = superAdmin.body.data.find((item: { dataset: string }) => item.dataset === 'USERS');
@@ -75,11 +75,11 @@ describe('Admin reports (e2e)', () => {
     expect(forbidden.body.code).toBe('PERSONAL_DATA_FORBIDDEN');
 
     const badFormat = await staff('post', '/saved-reports').send({
-      name: 'Overview as CSV',
-      export: { dataset: 'OVERVIEW', format: 'CSV' },
+      name: 'Overview as PDF',
+      export: { dataset: 'OVERVIEW', format: 'PDF' },
     });
     expect(badFormat.status).toBe(422);
-    expect(badFormat.body.errors).toEqual({ 'export.format': ['must be one of PDF for OVERVIEW'] });
+    expect(badFormat.body.errors).toEqual({ 'export.format': ['must be one of CSV, XLSX for OVERVIEW'] });
 
     const saved = await staff('post', '/saved-reports').send({
       name: 'Monthly sign-ups',

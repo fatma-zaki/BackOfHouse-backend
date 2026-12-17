@@ -99,6 +99,16 @@ export const STAFF_NOTIFICATION_CATALOG: readonly StaffCatalogEntry[] = [
       ar: { title: 'تجربة: {{title}}', body: '{{body}}' },
     },
   },
+  {
+    // Fed by `export.ready`: an export the staff member asked for (or a schedule they own) is ready.
+    type: 'staff.export_ready',
+    category: 'SYSTEM',
+    permission: 'exports.create',
+    templates: {
+      en: { title: 'Export ready: {{name}}', body: 'Download it from Reports within 24 hours.' },
+      ar: { title: 'التصدير جاهز: {{name}}', body: 'نزّله من صفحة التقارير خلال 24 ساعة.' },
+    },
+  },
 ];
 
 const BY_TYPE = new Map(STAFF_NOTIFICATION_CATALOG.map((entry) => [entry.type, entry]));

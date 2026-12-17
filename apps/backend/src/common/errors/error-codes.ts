@@ -44,6 +44,7 @@ export enum ErrorCode {
   // News (contracts/admin /articles, contracts/app /news)
   TRANSLATION_MISSING = 'TRANSLATION_MISSING',
   PERSONAL_DATA_FORBIDDEN = 'PERSONAL_DATA_FORBIDDEN',
+  EXPORT_EXPIRED = 'EXPORT_EXPIRED',
   ENGAGEMENT_NOT_ALLOWED = 'ENGAGEMENT_NOT_ALLOWED',
   // Opportunities (contracts/app /company/opportunities*, Phase 5)
   NOT_EDITABLE = 'NOT_EDITABLE',

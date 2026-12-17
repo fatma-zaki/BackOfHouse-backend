@@ -88,6 +88,7 @@ Where the Flutter contract and the admin hand-off used different codes for the s
 | Code | HTTP | Surface | When | Phase |
 |---|---|---|---|---|
 | `PERSONAL_DATA_FORBIDDEN` | 403 | admin | Export asks for email or phone columns without `exports.personal_data` | 8 |
+| `EXPORT_EXPIRED` | 410 | admin | An export's download link is used more than 24 hours after it was ready (the file is gone) | 8 |
 
 ## Open points
 

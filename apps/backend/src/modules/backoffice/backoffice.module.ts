@@ -1,10 +1,16 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module, OnModuleInit } from '@nestjs/common';
+import { JobsModule } from '../../platform/jobs/jobs.module';
+import { JobsService } from '../../platform/jobs/jobs.service';
+import { StorageModule } from '../../platform/storage';
 import { AccessModule } from '../access';
 import { CompaniesModule } from '../companies';
 import { ContentModule } from '../content';
 import { IdentityModule } from '../identity';
 import { VerificationModule } from '../verification';
 import { BulkUserActionsHandler } from './handlers/bulk-user-actions.handler';
+import { ExportEventsHandler } from './handlers/export-events.handler';
+import { ExportDatasetsService } from './services/export-datasets.service';
+import { ExportsService } from './services/exports.service';
 import { AuditLogService } from './services/audit-log.service';
 import { DashboardsService } from './services/dashboards.service';
 import { SupportContextService } from './services/support-context.service';
@@ -20,7 +26,7 @@ import { UsersAdminService } from './services/users-admin.service';
  * import it.
  */
 @Module({
-  imports: [AccessModule, IdentityModule, CompaniesModule, VerificationModule, ContentModule],
+  imports: [AccessModule, IdentityModule, CompaniesModule, VerificationModule, ContentModule, JobsModule, StorageModule],
   providers: [
     UsersAdminService,
     NotesService,
@@ -30,7 +36,10 @@ import { UsersAdminService } from './services/users-admin.service';
     DashboardsService,
     AnalyticsService,
     ReportsService,
+    ExportDatasetsService,
+    ExportsService,
     BulkUserActionsHandler,
+    ExportEventsHandler,
   ],
   exports: [
     UsersAdminService,
@@ -41,6 +50,30 @@ import { UsersAdminService } from './services/users-admin.service';
     DashboardsService,
     AnalyticsService,
     ReportsService,
+    ExportsService,
   ],
 })
-export class BackofficeModule {}
+export class BackofficeModule implements OnModuleInit {
+  private readonly logger = new Logger(BackofficeModule.name);
+
+  constructor(
+    private readonly jobs: JobsService,
+    private readonly exports: ExportsService,
+  ) {}
+
+  onModuleInit(): void {
+    // Exports (docs/admin 06): build queued files, queue scheduled runs, remove files past 24 h.
+    this.jobs.defineCron('exports.process', '* * * * *', async () => {
+      const built = await this.exports.processDue();
+      if (built > 0) this.logger.log({ built }, 'Built exports');
+    });
+    this.jobs.defineCron('exports.schedule', '* * * * *', async () => {
+      const queued = await this.exports.runSchedules();
+      if (queued > 0) this.logger.log({ queued }, 'Queued scheduled exports');
+    });
+    this.jobs.defineCron('exports.expire', '*/15 * * * *', async () => {
+      const expired = await this.exports.expireDue();
+      if (expired > 0) this.logger.log({ expired }, 'Removed expired export files');
+    });
+  }
+}

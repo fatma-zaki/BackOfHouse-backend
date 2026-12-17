@@ -107,16 +107,15 @@ export class DashboardsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  // ---- GET /overview (dashboard.overview) ----
+  /** The overview KPIs alone (the OVERVIEW export). Callers check their own permission. */
+  overviewKpis(input: { from?: string; to?: string }): Promise<KpiView[]> {
+    return this.overviewKpiValues(this.range(input));
+  }
 
-  async overview(actor: Actor | undefined, input: unknown): Promise<OverviewView> {
-    this.require(actor, 'dashboard.overview');
-    const range = this.range(input);
-    const now = this.clock.now();
-    const { start, end, prevStart } = range;
-    const inRange = { gte: start, lt: end };
+  private async overviewKpiValues(range: Period): Promise<KpiView[]> {
+    const { start, prevStart } = range;
+    const inRange = { gte: start, lt: range.end };
     const inPrev = { gte: prevStart, lt: start };
-
     const [
       users,
       usersNew,
@@ -143,7 +142,7 @@ export class DashboardsService {
       this.prisma.opportunity.count({ where: { type: 'SUPPLIER_REQUEST', submittedAt: inPrev } }),
     ]);
 
-    const kpis: KpiView[] = [
+    return [
       kpi('total_users', users, change(usersNew, usersPrev)),
       kpi('companies', companies, {
         value: verifiedCompanies,
@@ -154,7 +153,17 @@ export class DashboardsService {
       kpi('applications', applications, change(applications, applicationsPrev)),
       kpi('supplier_requests', supplierRequests, change(supplierRequests, supplierRequestsPrev)),
     ];
+  }
 
+  // ---- GET /overview (dashboard.overview) ----
+
+  async overview(actor: Actor | undefined, input: unknown): Promise<OverviewView> {
+    this.require(actor, 'dashboard.overview');
+    const range = this.range(input);
+    const now = this.clock.now();
+    const { start, end } = range;
+    const inRange = { gte: start, lt: end };
+    const kpis = await this.overviewKpiValues(range);
     const signups = await this.dailyCounts('signups', start, end);
     const days = dayList(range.from, range.to);
     const points = days.map((t) => ({ t, v: signups.get(t) ?? 0 }));

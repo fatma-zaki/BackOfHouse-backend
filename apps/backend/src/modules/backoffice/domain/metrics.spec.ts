@@ -52,7 +52,9 @@ describe('export requests', () => {
   it('checks formats and columns per dataset', () => {
     expect(exportRequestSchema.safeParse({ dataset: 'USERS', format: 'PDF' }).success).toBe(false);
     expect(exportRequestSchema.safeParse({ dataset: 'USERS', format: 'CSV', columns: ['nope'] }).success).toBe(false);
-    expect(exportRequestSchema.safeParse({ dataset: 'OVERVIEW', format: 'PDF' }).success).toBe(true);
+    // The overview PDF waits for a PDF engine; its KPIs export as a table.
+    expect(exportRequestSchema.safeParse({ dataset: 'OVERVIEW', format: 'PDF' }).success).toBe(false);
+    expect(exportRequestSchema.safeParse({ dataset: 'OVERVIEW', format: 'CSV' }).success).toBe(true);
   });
 
   it('defaults to the columns the caller may see, and names asked personal data', () => {
