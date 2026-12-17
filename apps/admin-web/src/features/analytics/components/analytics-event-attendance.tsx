@@ -20,7 +20,7 @@ export function AnalyticsEventAttendance({
     downloadCsv(
       'event-attendance',
       items.map((item) => ({
-        event: t(`analytics.events.${item.id}`),
+        event: item.label ?? item.id,
         verified: item.display ?? String(item.value),
       })),
     )

@@ -80,10 +80,8 @@ export function AnalyticsTopListingsTable({
           </TableHeader>
           <TableBody>
             {listings.map((listing) => {
-              const title = t(`analytics.topListings.items.${listing.id}.title`)
-              const company = t(
-                `analytics.topListings.items.${listing.id}.company`,
-              )
+              const title = listing.title
+              const company = listing.company
               const conversionLabel = t('analytics.topListings.conversionLabel', {
                 value: new Intl.NumberFormat(numberLocale, {
                   minimumFractionDigits: 1,
@@ -104,10 +102,10 @@ export function AnalyticsTopListingsTable({
                     </div>
                   </TableCell>
                   <TableCell className="py-3 text-end text-sm font-bold tabular-nums">
-                    {listing.views}
+                    {new Intl.NumberFormat(numberLocale).format(listing.views)}
                   </TableCell>
                   <TableCell className="py-3 text-end text-sm font-bold tabular-nums">
-                    {listing.applications}
+                    {new Intl.NumberFormat(numberLocale).format(listing.applications)}
                   </TableCell>
                   <TableCell className="min-w-[7.5rem] py-3">
                     <div className="flex w-full items-center gap-2">

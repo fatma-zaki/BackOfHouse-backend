@@ -20,7 +20,7 @@ export function AnalyticsRedemptionsByReward({
     downloadCsv(
       'redemptions-by-reward',
       items.map((item) => ({
-        reward: t(`analytics.rewards.${item.id}`),
+        reward: item.label ?? item.id,
         redeemed: item.value,
       })),
     )
