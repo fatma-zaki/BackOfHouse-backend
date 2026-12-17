@@ -3,6 +3,8 @@ import { ar as dateFnsAr } from 'date-fns/locale/ar'
 import { enUS as dateFnsEnUS } from 'date-fns/locale/en-US'
 import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { useSession } from '@/app/providers/session'
 import {
   DateRangePicker,
   type DateRange,
@@ -44,6 +46,7 @@ export function AnalyticsHeader({
   onRangeChange,
 }: AnalyticsHeaderProps) {
   const { t, i18n } = useTranslation()
+  const canExport = useSession().hasPermission('exports.create')
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? false
   const dateFnsLocale = isArabic ? dateFnsAr : dateFnsEnUS
 
@@ -73,17 +76,14 @@ export function AnalyticsHeader({
             triggerClassName="h-9 min-w-0 rounded-full border-border bg-card px-4 font-medium text-foreground shadow-none hover:bg-card"
           />
 
-          <Button
-            type="button"
-            variant="default"
-            disabled
-            aria-disabled="true"
-            title={t('analytics.actions.exportDisabledHint')}
-            className="h-9 rounded-full px-4 font-medium shadow-none disabled:pointer-events-none disabled:opacity-100"
-          >
-            <Download data-icon="inline-start" aria-hidden="true" />
-            {t('analytics.actions.exportReport')}
-          </Button>
+          {canExport ? (
+            <Button asChild variant="default" className="h-9 rounded-full px-4 font-medium shadow-none">
+              <Link to="/admin/reports">
+                <Download data-icon="inline-start" aria-hidden="true" />
+                {t('analytics.actions.exportReport')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
       }
     />
