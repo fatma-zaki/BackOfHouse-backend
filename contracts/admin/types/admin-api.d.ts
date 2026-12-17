@@ -384,6 +384,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/broadcasts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One broadcast
+         * @description **Permission:** `broadcasts.view`
+         */
+        get: operations["getAdminBroadcastsId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a draft or scheduled broadcast
+         * @description Only the fields sent change. A scheduled broadcast must stay complete (both languages, a channel).
+         *     Sent, sending and cancelled broadcasts answer 409 INVALID_TRANSITION.
+         *
+         *     **Permission:** `broadcasts.manage`
+         */
+        patch: operations["patchAdminBroadcastsId"];
+        trace?: never;
+    };
     "/broadcasts/{id}/cancel": {
         parameters: {
             query?: never;
@@ -3021,6 +3048,7 @@ export interface components {
                 field: "CITY" | "ACCOUNT_TYPE" | "INTERESTS" | "IS_STUDENT" | "VERIFIED" | "POINTS_GTE" | "JOINED_AFTER" | "COMPANY_VERIFIED" | "FOLLOWS_COMPANY";
                 /** @enum {string} */
                 op: "IS" | "IS_NOT" | "ANY_OF" | "GTE" | "LTE";
+                /** @description CITY: a city name (ANY_OF: a list), any case. ACCOUNT_TYPE: INDIVIDUAL or COMPANY. INTERESTS: a profile interest (ANY_OF: a list). IS_STUDENT, VERIFIED, COMPANY_VERIFIED: true or false (op IS). POINTS_GTE: a whole number (GTE or LTE). JOINED_AFTER: a Riyadh date YYYY-MM-DD (GTE or LTE). FOLLOWS_COMPANY: a company id (ANY_OF: a list). At most 10 rules; no rules means every active member. */
                 value: unknown;
             }[];
         };
@@ -3028,18 +3056,35 @@ export interface components {
             /** Format: uuid */
             id: string;
             title: components["schemas"]["LocalizedText"];
-            body?: components["schemas"]["LocalizedText"];
+            body: components["schemas"]["LocalizedText"];
             channels: ("PUSH" | "EMAIL" | "IN_APP")[];
-            audience?: components["schemas"]["AudienceRules"];
+            audience: components["schemas"]["AudienceRules"];
             /** @description true = members who opted out of marketing are excluded */
-            marketing?: boolean;
-            estimated_reach?: number;
+            marketing: boolean;
+            estimated_reach: number;
             /** @enum {string} */
             status: "DRAFT" | "SCHEDULED" | "SENDING" | "SENT" | "CANCELLED";
-            scheduled_at?: string | null;
-            sent_at?: string | null;
-            sent_count?: number;
-            open_rate?: number | null;
+            scheduled_at: string | null;
+            sent_at: string | null;
+            sent_count: number;
+            /** @description Share of recipients who opened it in the app (0–1); null until sent. */
+            open_rate: number | null;
+            created_by: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        /** @description A draft may leave text empty; scheduling needs the title and message in both languages (422 TRANSLATION_MISSING) and at least one channel. Title up to 80 characters, message up to 500. */
+        BroadcastInput: {
+            title?: components["schemas"]["LocalizedText"];
+            body?: components["schemas"]["LocalizedText"];
+            channels?: ("PUSH" | "EMAIL" | "IN_APP")[];
+            audience?: components["schemas"]["AudienceRules"];
+            /** @description true = members who turned marketing off (push and email) are left out */
+            marketing?: boolean;
         };
         AdminMe: {
             /** Format: uuid */
@@ -4273,12 +4318,72 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Broadcast"];
+                "application/json": components["schemas"]["BroadcastInput"];
             };
         };
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Broadcast"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAdminBroadcastsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Broadcast"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    patchAdminBroadcastsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BroadcastInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

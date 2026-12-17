@@ -1501,44 +1501,87 @@
   },
   "broadcasts": {
     "title": "الرسائل الجماعية",
-    "description": "أرسل إشعارات أو بريدًا أو رسائل داخل التطبيق لمجموعة من الأعضاء.",
+    "description": "أرسل رسائل إشعار أو بريد أو داخل التطبيق لمجموعة من الأعضاء.",
     "actions": {
       "export": "تصدير",
-      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد تصدير.",
+      "exportDisabledHint": "التصدير غير متاح حتى يتوفر عقد التصدير.",
       "sendTest": "إرسال تجربة",
-      "schedule": "جدولة"
+      "schedule": "جدولة",
+      "sendNow": "إرسال الآن",
+      "edit": "تعديل",
+      "cancel": "إلغاء الرسالة"
     },
     "newBroadcast": {
       "title": "رسالة جديدة",
+      "editDraft": "تعديل المسودة",
+      "editScheduled": "تعديل رسالة مجدولة",
+      "startNew": "ابدأ رسالة جديدة",
       "audienceLabel": "الجمهور",
       "channelsLabel": "القنوات",
       "messageLabel": "الرسالة",
-      "scheduleHint": "تُرسل 1 أكتوبر 10:00. لا تُرسل الإشعارات بين 11 م و8 ص."
+      "whenLabel": "موعد الإرسال",
+      "when": {
+        "now": "الآن",
+        "later": "لاحقًا"
+      },
+      "sendAtLabel": "وقت الإرسال",
+      "quietHoursHint": "لا تُرسل الإشعارات بين 11 مساءً و8 صباحًا (بتوقيت الرياض)، وتصل الساعة 8 صباحًا. البريد والرسائل داخل التطبيق لا تتأخر."
     },
     "audience": {
       "and": "و",
+      "or": "أو",
       "addRule": "+ إضافة شرط",
-      "removeRule": "إزالة الشرط",
-      "matchBannerRest": "عضوًا مطابقًا. يُستبعد من أوقف الرسائل التسويقية.",
+      "removeRule": "حذف الشرط",
+      "fieldLabel": "الحقل",
+      "operatorLabel": "الشرط",
+      "valueLabel": "القيمة",
+      "choose": "اختر…",
+      "yes": "نعم",
+      "no": "لا",
+      "everyone": "كل الحسابات النشطة. أضف شروطًا لتضييق الجمهور.",
+      "matchLabel": "يجب أن يطابق العضو",
+      "match": {
+        "ALL": "كل الشروط",
+        "ANY": "أي شرط"
+      },
+      "marketing": "هذه رسالة تسويقية",
+      "matchBanner": "عضوًا مطابقًا.",
+      "matchBannerMarketing": "عضوًا مطابقًا. يُستبعد الأعضاء الذين أوقفوا الرسائل التسويقية.",
       "fields": {
-        "city": "المدينة",
-        "account": "الحساب",
-        "interestedIn": "مهتم بـ"
+        "CITY": "المدينة",
+        "ACCOUNT_TYPE": "نوع الحساب",
+        "INTERESTS": "الاهتمامات",
+        "IS_STUDENT": "طالب",
+        "VERIFIED": "عضو موثّق",
+        "COMPANY_VERIFIED": "شركة موثّقة",
+        "POINTS_GTE": "النقاط",
+        "JOINED_AFTER": "تاريخ الانضمام",
+        "FOLLOWS_COMPANY": "يتابع شركة"
       },
       "operators": {
-        "is": "هي",
-        "anyOf": "أي من"
+        "IS": "هو",
+        "IS_NOT": "ليس",
+        "ANY_OF": "أيٌّ من",
+        "GTE": "على الأقل / في أو بعد",
+        "LTE": "على الأكثر / في أو قبل"
       },
-      "values": {
-        "riyadh": "الرياض",
-        "individual": "فرد",
-        "stageAvHospitality": "المسرح، الصوتيات، الضيافة"
+      "accountTypes": {
+        "INDIVIDUAL": "فرد",
+        "COMPANY": "شركة"
+      },
+      "interests": {
+        "TECH_INNOVATION": "التقنية والابتكار",
+        "MARKETING": "التسويق",
+        "DESIGN": "التصميم",
+        "BUSINESS": "الأعمال",
+        "NETWORKING": "بناء العلاقات",
+        "PRODUCTION": "الإنتاج"
       }
     },
     "channels": {
-      "push": "إشعار",
-      "email": "البريد",
-      "inApp": "داخل التطبيق"
+      "PUSH": "إشعار",
+      "EMAIL": "بريد",
+      "IN_APP": "داخل التطبيق"
     },
     "editor": {
       "languageLabel": "لغة الرسالة",
@@ -1547,7 +1590,10 @@
         "ar": "ع"
       },
       "title": "العنوان",
-      "body": "النص"
+      "body": "النص",
+      "titlePlaceholder": "العنوان (حتى 80 حرفًا)",
+      "bodyPlaceholder": "نص الرسالة",
+      "missing": "تحتاج نصًا بهذه اللغة"
     },
     "sentScheduled": {
       "title": "المرسلة والمجدولة",
@@ -1555,47 +1601,61 @@
     },
     "columns": {
       "broadcast": "الرسالة",
-      "sentTo": "المستلمون",
+      "sentTo": "أُرسلت إلى",
       "opened": "فُتحت",
-      "status": "الحالة"
+      "status": "الحالة",
+      "actions": "الإجراءات"
     },
     "table": {
       "sentToEmpty": "—",
       "openedEmpty": "—",
-      "openedAria": "{{percent}}٪ فُتح"
+      "openedAria": "فُتحت بنسبة {{percent}}%",
+      "estimatedHint": "وصول تقديري، يُحسب من جديد عند الإرسال."
     },
     "statuses": {
-      "scheduled": "مجدولة",
-      "sent": "أُرسلت",
-      "draft": "مسودة"
-    },
-    "rows": {
-      "crewRolesOpened": "فُتحت 1,200 وظيفة للطواقم",
-      "jeddahDesignWeekLastCall": "أسبوع جدة للتصميم: الفرصة الأخيرة",
-      "rewardsCatalog": "جديد: دليل المكافآت",
-      "verifyCompany": "وثّق شركتك",
-      "crewMeetupDammam": "لقاء الطواقم في الدمام",
-      "profileHighlight": "وصل إبراز الملف"
+      "DRAFT": "مسودة",
+      "SCHEDULED": "مجدولة",
+      "SENDING": "قيد الإرسال",
+      "SENT": "أُرسلت",
+      "CANCELLED": "ملغاة"
     },
     "rowMeta": {
-      "pushEmailRiyadh": "إشعار · بريد · الرياض",
-      "pushJeddah": "إشعار · جدة",
-      "inAppEveryone": "داخل التطبيق · الجميع",
-      "emailUnverifiedCompanies": "بريد · شركات غير موثّقة",
-      "pushDammam": "إشعار · الدمام",
-      "emailPointsOver500": "بريد · نقاط أكثر من 500"
+      "everyone": "الجميع",
+      "rules_zero": "{{count}} شروط",
+      "rules_one": "شرط واحد",
+      "rules_two": "شرطان",
+      "rules_few": "{{count}} شروط",
+      "rules_many": "{{count}} شرطًا",
+      "rules_other": "{{count}} شرط",
+      "noChannels": "بلا قناة",
+      "sentAt": "أُرسلت {{when}}",
+      "scheduledFor": "موعدها {{when}}",
+      "createdBy": "بواسطة {{name}}"
     },
     "states": {
-      "loading": "جاري تحميل البث…",
-      "errorTitle": "تعذّر تحميل البث",
-      "errorDescription": "حدث خطأ أثناء تحميل البث. يرجى المحاولة مرة أخرى.",
-      "emptyList": "لا بث مرسل أو مجدول بعد."
+      "loading": "جارٍ تحميل الرسائل…",
+      "errorTitle": "تعذر تحميل الرسائل",
+      "errorDescription": "حدث خطأ أثناء تحميل الرسائل. حاول مرة أخرى.",
+      "emptyList": "لا توجد رسائل بعد."
     },
     "toasts": {
-      "sendTest": "الإرسال التجريبي غير متصل بعد.",
-      "schedule": "الجدولة غير متصلة بعد.",
-      "downloadCsv": "تنزيل CSV غير متصل بعد.",
-      "addRule": "قواعد الجمهور غير متصلة بعد."
+      "testSent": "أُرسلت التجربة إلى إشعاراتك.",
+      "testSentEmail": "أُرسلت التجربة إلى إشعاراتك وبريد العمل.",
+      "sending": "جارٍ الإرسال. ستصل للأعضاء خلال دقيقة.",
+      "scheduled": "جُدولت في {{when}}.",
+      "cancelled": "أُلغيت الرسالة."
+    },
+    "errors": {
+      "translationMissing": "أضف العنوان والنص بالعربية والإنجليزية أولًا.",
+      "testNeedsText": "اكتب عنوانًا ونصًا أولًا.",
+      "invalid": "راجع الجمهور والقنوات ووقت الإرسال.",
+      "changed": "هذه الرسالة أُرسلت أو أُلغيت بالفعل.",
+      "generic": "تعذر حفظ الرسالة. حاول مرة أخرى."
+    },
+    "cancelDialog": {
+      "title": "إلغاء هذه الرسالة؟",
+      "description": "لن تُرسل «{{title}}». لا يمكن التراجع عن ذلك.",
+      "confirm": "إلغاء الرسالة"
     }
   },
   "events": {

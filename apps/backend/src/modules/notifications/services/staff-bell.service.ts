@@ -11,7 +11,7 @@ import { PrismaService } from '../../../platform/database';
 import type { DomainEvent } from '../../../platform/outbox';
 import { PermissionKey, TeamService } from '../../access';
 import { isKnownStaffType, StaffNotificationCategory, staffCatalogEntry } from '../domain/staff-catalog';
-import { renderTemplate, TemplateVars } from '../domain/template';
+import { localizeVars, renderTemplate, TemplateVars } from '../domain/template';
 
 const listSchema = z.object({
   cursor: z.string().max(512).optional(),
@@ -112,7 +112,7 @@ export class StaffBellService {
     return {
       items: page.map((row) => {
         const entry = staffCatalogEntry(row.type);
-        const vars = row.payload as TemplateVars;
+        const vars = localizeVars(row.payload as TemplateVars, locale);
         const text = (key: 'title' | 'body') => renderTemplate(entry.templates[locale][key], vars);
         return {
           id: row.id,

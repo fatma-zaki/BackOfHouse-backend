@@ -2212,8 +2212,10 @@ components:
       enum: [OPPORTUNITIES, EVENTS, CREDENTIALS, NEWS, SUPPORT]
     NotificationTargetType:
       type: string
-      description: SUPPORT_TICKET opens /me/support/tickets/{target_id}.
-      enum: [OPPORTUNITY, EVENT, REWARD, ARTICLE, PROFILE, SUPPORT_TICKET]
+      description: >-
+        SUPPORT_TICKET opens /me/support/tickets/{target_id}. BROADCAST is a message from the Back of House team: the
+        notification's title and body are the whole message, so there is nothing further to open.
+      enum: [OPPORTUNITY, EVENT, REWARD, ARTICLE, PROFILE, SUPPORT_TICKET, BROADCAST]
     VerificationDocument:
       type: string
       description: IDENTITY = National ID, Iqama or student ID (students, BQ-79); EXPERIENCE = certificate, contract or reference letter

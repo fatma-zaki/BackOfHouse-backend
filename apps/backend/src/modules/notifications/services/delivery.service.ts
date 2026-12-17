@@ -6,7 +6,7 @@ import { maskEmail } from '../../audit';
 import { MemberContact, MembersService } from '../../identity';
 import { catalogEntry, isKnownType, NotificationChannel } from '../domain/catalog';
 import { MAX_DELIVERY_ATTEMPTS, retryDelaySeconds } from '../domain/delivery-plan';
-import { renderTemplate, TemplateVars } from '../domain/template';
+import { localizeVars, renderTemplate, TemplateVars } from '../domain/template';
 import { ChannelNotConfiguredError } from '../infrastructure/channel-errors';
 import { EMAIL_SENDER, EmailSender } from '../infrastructure/email-sender';
 import { PUSH_SENDER, PushSender } from '../infrastructure/push-sender';
@@ -126,10 +126,10 @@ export class DeliveryService {
     if (!recipient?.isActive) return { status: 'SKIPPED', reason: 'recipient is not active' };
 
     const templates = catalogEntry(notification.type).templates[recipient.locale];
-    const vars: TemplateVars = {
-      ...(notification.payload as TemplateVars),
-      full_name: recipient.fullName,
-    };
+    const vars: TemplateVars = localizeVars(
+      { ...(notification.payload as TemplateVars), full_name: recipient.fullName },
+      recipient.locale,
+    );
 
     if (delivery.channel === 'EMAIL') {
       return this.sendEmail(recipient, {

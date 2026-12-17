@@ -15,6 +15,8 @@ export interface NotifySpec {
   /** Template variables: ids and minimal facts only. */
   payload?: Record<string, string | number>;
   target?: { type: NotificationTargetType; id: string | null };
+  /** Only these of the type's channels (broadcasts pick theirs); default: all of them. */
+  channels?: readonly NotificationChannel[];
 }
 
 /**
@@ -34,7 +36,10 @@ export class NotificationsService {
 
   /** Stores the in-app rows and their deliveries, then sends what is due. Returns the new notification ids. */
   async notify(event: DomainEvent, spec: NotifySpec): Promise<string[]> {
-    const entry = catalogEntry(spec.type);
+    const catalog = catalogEntry(spec.type);
+    const entry = spec.channels
+      ? { ...catalog, channels: catalog.channels.filter((channel) => spec.channels?.includes(channel)) }
+      : catalog;
     const recipients = await this.members.activeIds([...new Set(spec.recipientUserIds)]);
     if (recipients.length === 0) return [];
     const { push_quiet_hours: quietHours } = await this.settings.current();

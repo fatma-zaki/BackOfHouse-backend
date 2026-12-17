@@ -89,6 +89,16 @@ export const STAFF_NOTIFICATION_CATALOG: readonly StaffCatalogEntry[] = [
       ar: { title: 'تقييم سلبي للتذكرة #{{number}}', body: 'لم يكن صاحب التذكرة راضيًا عن الرد.' },
     },
   },
+  {
+    // Fed by `broadcast.test_requested`: the broadcast as members will read it, to its author only.
+    type: 'staff.broadcast_test',
+    category: 'NEWS',
+    permission: 'broadcasts.manage',
+    templates: {
+      en: { title: 'Test: {{title}}', body: '{{body}}' },
+      ar: { title: 'تجربة: {{title}}', body: '{{body}}' },
+    },
+  },
 ];
 
 const BY_TYPE = new Map(STAFF_NOTIFICATION_CATALOG.map((entry) => [entry.type, entry]));

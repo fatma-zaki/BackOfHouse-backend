@@ -867,6 +867,15 @@ All inputs decided (BQ-76, BQ-77, D9). Nothing blocks this phase.
 >   - **Saved replies:** `POST /support/macros`, `PATCH`/`DELETE /support/macros/{id}` (`support.reply`, audited; removal keeps the row inactive).
 > - **Exit tests built:** `support/domain/working-hours.spec.ts` (Thursday 16:00 Riyadh → Sunday 12:00), `test/e2e/support.e2e-spec.ts` (both contracts, privacy between requesters and companies, statuses, audit rows, bell), `admin-matrix` covers the 5 operations.
 
+> **Progress (2026-12-11): broadcasts lane built on branch `web-phase-11-broadcasts`.** The 6 contract operations plus `GET`/`PATCH /broadcasts/{id}` (additive, so the composer can edit a draft); `POST /broadcasts` now takes `BroadcastInput`.
+> - **Broadcasts** (new module): `broadcasts` (text in both languages, channels PUSH / EMAIL / IN_APP, `audience` = `AudienceRules`, `marketing`). DRAFT → SCHEDULED → SENDING → SENT, SCHEDULED → CANCELLED (`broadcasts/domain/broadcast-state.ts`); other moves are 409 `INVALID_TRANSITION`. Scheduling needs both languages (422 `TRANSLATION_MISSING`) and a channel; `send_at` null sends on the next job run, at most 90 days ahead.
+> - **Audience** (`broadcasts/domain/audience.ts`, `services/audience.service.ts`): every field of the contract, each with the operators it accepts; ALL / ANY; no rules = every active member. Cities match the profile's or company's city in any case, and a city in the cities list also matches its other-language name.
+> - **Marketing opt-out:** a member who turned `broadcast.marketing` off on both push and email is left out of marketing audiences (the preference route waits for the Flutter contract).
+> - **Sending:** the `broadcasts.dispatch` job (every minute) resolves recipients and emits `broadcast.batch` events of 500 in the same transaction as the move to SENT. Notifications delivers them as `broadcast.announcement` / `broadcast.marketing` (category NEWS, target `BROADCAST`, additive app enum value) on the chosen channels only; push waits for quiet hours. Without IN_APP the row stays out of the member's feed. `open_rate` = in-app reads / sent.
+> - **Test:** `POST /broadcasts/{id}/test` puts the message in the author's bell (`staff.broadcast_test`) and, when the broadcast uses email, mails their work address. Members get nothing.
+> - **Also fixed:** `SupportModule` was missing from the worker, so `support.sla` and the attachment purge would not have run in a separate worker process; it and `BroadcastsModule` are now in `worker.module.ts`.
+> - **Exit tests built:** `audience.spec.ts` (rule shapes, states, batches), `test/e2e/admin/broadcasts.e2e-spec.ts` (contract bodies, audience, marketing opt-out, feed visibility, open rate, cancel, test, audit), `test/integration/broadcast-quiet-hours.int-spec.ts` (a push sent at 23:30 is delivered at 08:00), `admin-matrix` covers the 8 operations.
+
 **Domain**
 - `content`:
   - bilingual articles (`TRANSLATION_MISSING`);

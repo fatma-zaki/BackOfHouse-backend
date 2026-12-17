@@ -1490,39 +1490,82 @@
       "export": "Export",
       "exportDisabledHint": "Export is unavailable until an export contract is available.",
       "sendTest": "Send test",
-      "schedule": "Schedule"
+      "schedule": "Schedule",
+      "sendNow": "Send now",
+      "edit": "Edit",
+      "cancel": "Cancel broadcast"
     },
     "newBroadcast": {
       "title": "New broadcast",
+      "editDraft": "Edit draft",
+      "editScheduled": "Edit scheduled broadcast",
+      "startNew": "Start a new one",
       "audienceLabel": "Audience",
       "channelsLabel": "Channels",
       "messageLabel": "Message",
-      "scheduleHint": "Sends Oct 1 at 10:00. Push isn't sent between 11 PM and 8 AM."
+      "whenLabel": "When",
+      "when": {
+        "now": "Now",
+        "later": "Later"
+      },
+      "sendAtLabel": "Send at",
+      "quietHoursHint": "Push isn't delivered between 11 PM and 8 AM (Riyadh); it goes out at 8 AM. Email and in-app aren't held."
     },
     "audience": {
       "and": "and",
+      "or": "or",
       "addRule": "+ Add rule",
       "removeRule": "Remove rule",
-      "matchBannerRest": "members match. Members who turned off marketing messages are left out.",
+      "fieldLabel": "Field",
+      "operatorLabel": "Condition",
+      "valueLabel": "Value",
+      "choose": "Choose…",
+      "yes": "Yes",
+      "no": "No",
+      "everyone": "Everyone with an active account. Add rules to narrow it down.",
+      "matchLabel": "Members must match",
+      "match": {
+        "ALL": "All rules",
+        "ANY": "Any rule"
+      },
+      "marketing": "This is a marketing message",
+      "matchBanner": "members match.",
+      "matchBannerMarketing": "members match. Members who turned off marketing messages are left out.",
       "fields": {
-        "city": "City",
-        "account": "Account",
-        "interestedIn": "Interested in"
+        "CITY": "City",
+        "ACCOUNT_TYPE": "Account",
+        "INTERESTS": "Interested in",
+        "IS_STUDENT": "Student",
+        "VERIFIED": "Verified member",
+        "COMPANY_VERIFIED": "Verified company",
+        "POINTS_GTE": "Points",
+        "JOINED_AFTER": "Joined",
+        "FOLLOWS_COMPANY": "Follows company"
       },
       "operators": {
-        "is": "is",
-        "anyOf": "any of"
+        "IS": "is",
+        "IS_NOT": "is not",
+        "ANY_OF": "any of",
+        "GTE": "at least / on or after",
+        "LTE": "at most / on or before"
       },
-      "values": {
-        "riyadh": "Riyadh",
-        "individual": "Individual",
-        "stageAvHospitality": "Stage, AV, Hospitality"
+      "accountTypes": {
+        "INDIVIDUAL": "Individual",
+        "COMPANY": "Company"
+      },
+      "interests": {
+        "TECH_INNOVATION": "Tech & innovation",
+        "MARKETING": "Marketing",
+        "DESIGN": "Design",
+        "BUSINESS": "Business",
+        "NETWORKING": "Networking",
+        "PRODUCTION": "Production"
       }
     },
     "channels": {
-      "push": "Push",
-      "email": "Email",
-      "inApp": "In-app"
+      "PUSH": "Push",
+      "EMAIL": "Email",
+      "IN_APP": "In-app"
     },
     "editor": {
       "languageLabel": "Message language",
@@ -1531,7 +1574,10 @@
         "ar": "ع"
       },
       "title": "Title",
-      "body": "Body"
+      "body": "Body",
+      "titlePlaceholder": "Title (up to 80 characters)",
+      "bodyPlaceholder": "Message",
+      "missing": "Needs text in this language"
     },
     "sentScheduled": {
       "title": "Sent & scheduled",
@@ -1541,45 +1587,55 @@
       "broadcast": "Broadcast",
       "sentTo": "Sent to",
       "opened": "Opened",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions"
     },
     "table": {
       "sentToEmpty": "—",
       "openedEmpty": "—",
-      "openedAria": "{{percent}}% opened"
+      "openedAria": "{{percent}}% opened",
+      "estimatedHint": "Estimated reach; counted again when it is sent."
     },
     "statuses": {
-      "scheduled": "Scheduled",
-      "sent": "Sent",
-      "draft": "Draft"
-    },
-    "rows": {
-      "crewRolesOpened": "1,200 crew roles just opened",
-      "jeddahDesignWeekLastCall": "Jeddah Design Week: last call",
-      "rewardsCatalog": "New: rewards catalog",
-      "verifyCompany": "Verify your company",
-      "crewMeetupDammam": "Crew Meetup Dammam",
-      "profileHighlight": "Profile Highlight is here"
+      "DRAFT": "Draft",
+      "SCHEDULED": "Scheduled",
+      "SENDING": "Sending",
+      "SENT": "Sent",
+      "CANCELLED": "Cancelled"
     },
     "rowMeta": {
-      "pushEmailRiyadh": "Push · Email · Riyadh",
-      "pushJeddah": "Push · Jeddah",
-      "inAppEveryone": "In-app · everyone",
-      "emailUnverifiedCompanies": "Email · unverified companies",
-      "pushDammam": "Push · Dammam",
-      "emailPointsOver500": "Email · points over 500"
+      "everyone": "everyone",
+      "rules_one": "{{count}} rule",
+      "rules_other": "{{count}} rules",
+      "noChannels": "no channel",
+      "sentAt": "sent {{when}}",
+      "scheduledFor": "for {{when}}",
+      "createdBy": "by {{name}}"
     },
     "states": {
       "loading": "Loading broadcasts…",
       "errorTitle": "Couldn't load broadcasts",
       "errorDescription": "Something went wrong while loading broadcasts. Please try again.",
-      "emptyList": "No sent or scheduled broadcasts yet."
+      "emptyList": "No broadcasts yet."
     },
     "toasts": {
-      "sendTest": "Test send is not connected yet.",
-      "schedule": "Schedule flow is not connected yet.",
-      "downloadCsv": "CSV download is not connected yet.",
-      "addRule": "Audience rules are not connected yet."
+      "testSent": "Test sent to your notifications.",
+      "testSentEmail": "Test sent to your notifications and work email.",
+      "sending": "Sending now. Members will get it within a minute.",
+      "scheduled": "Scheduled for {{when}}.",
+      "cancelled": "Broadcast cancelled."
+    },
+    "errors": {
+      "translationMissing": "Add the title and message in both English and Arabic first.",
+      "testNeedsText": "Write a title and a message first.",
+      "invalid": "Check the audience, channels and send time.",
+      "changed": "This broadcast has already been sent or cancelled.",
+      "generic": "Couldn't save the broadcast. Please try again."
+    },
+    "cancelDialog": {
+      "title": "Cancel this broadcast?",
+      "description": "\"{{title}}\" won't be sent. You can't undo this.",
+      "confirm": "Cancel broadcast"
     }
   },
   "events": {

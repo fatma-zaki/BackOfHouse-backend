@@ -1159,10 +1159,96 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Broadcast'
+              $ref: '#/components/schemas/BroadcastInput'
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Broadcast'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /broadcasts/{id}:
+    get:
+      tags:
+        - Admin broadcasts
+      summary: One broadcast
+      operationId: getAdminBroadcastsId
+      description: '**Permission:** `broadcasts.view`'
+      x-phase: '7'
+      x-permission: broadcasts.view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Broadcast'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+    patch:
+      tags:
+        - Admin broadcasts
+      summary: Edit a draft or scheduled broadcast
+      operationId: patchAdminBroadcastsId
+      description: |-
+        Only the fields sent change. A scheduled broadcast must stay complete (both languages, a channel).
+        Sent, sending and cancelled broadcasts answer 409 INVALID_TRANSITION.
+
+        **Permission:** `broadcasts.manage`
+      x-phase: '7'
+      x-permission: broadcasts.manage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BroadcastInput'
+      responses:
+        '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -8227,7 +8313,12 @@ components:
                   - ANY_OF
                   - GTE
                   - LTE
-              value: {}
+              value:
+                description: >-
+                  CITY: a city name (ANY_OF: a list), any case. ACCOUNT_TYPE: INDIVIDUAL or COMPANY. INTERESTS: a profile
+                  interest (ANY_OF: a list). IS_STUDENT, VERIFIED, COMPANY_VERIFIED: true or false (op IS). POINTS_GTE: a
+                  whole number (GTE or LTE). JOINED_AFTER: a Riyadh date YYYY-MM-DD (GTE or LTE). FOLLOWS_COMPANY: a
+                  company id (ANY_OF: a list). At most 10 rules; no rules means every active member.
             required:
               - field
               - op
@@ -8283,11 +8374,59 @@ components:
           oneOf:
             - type: number
             - type: 'null'
+          description: Share of recipients who opened it in the app (0–1); null until sent.
+        created_by:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+          required:
+            - id
+            - name
+        created_at:
+          type: string
+          format: date-time
       required:
         - id
         - title
+        - body
         - channels
+        - audience
+        - marketing
+        - estimated_reach
         - status
+        - scheduled_at
+        - sent_at
+        - sent_count
+        - open_rate
+        - created_by
+        - created_at
+    BroadcastInput:
+      type: object
+      description: >-
+        A draft may leave text empty; scheduling needs the title and message in both languages (422
+        TRANSLATION_MISSING) and at least one channel. Title up to 80 characters, message up to 500.
+      properties:
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        body:
+          $ref: '#/components/schemas/LocalizedText'
+        channels:
+          type: array
+          items:
+            type: string
+            enum:
+              - PUSH
+              - EMAIL
+              - IN_APP
+        audience:
+          $ref: '#/components/schemas/AudienceRules'
+        marketing:
+          type: boolean
+          description: true = members who turned marketing off (push and email) are left out
     AdminMe:
       type: object
       properties:

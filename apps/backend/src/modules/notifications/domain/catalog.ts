@@ -6,7 +6,14 @@ export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 /** contracts/app `NotificationCategory` and `NotificationTargetType`. */
 export type NotificationCategory = 'OPPORTUNITIES' | 'EVENTS' | 'CREDENTIALS' | 'NEWS' | 'SUPPORT';
-export type NotificationTargetType = 'OPPORTUNITY' | 'EVENT' | 'REWARD' | 'ARTICLE' | 'PROFILE' | 'SUPPORT_TICKET';
+export type NotificationTargetType =
+  | 'OPPORTUNITY'
+  | 'EVENT'
+  | 'REWARD'
+  | 'ARTICLE'
+  | 'PROFILE'
+  | 'SUPPORT_TICKET'
+  | 'BROADCAST';
 
 export interface NotificationTemplates {
   title: string;
@@ -503,7 +510,58 @@ export const NOTIFICATION_CATALOG: readonly CatalogEntry[] = [
       ar: { title: 'تم حل التذكرة #{{number}}', body: 'هل كان الرد مفيدًا؟ أخبرنا برأيك.' },
     },
   },
+  {
+    // Fed by `broadcast.batch` (a broadcast that is not marketing). Text is the team's, per language
+    // (`title__en`, `title__ar`…); the broadcast's channels limit which deliveries are made.
+    type: 'broadcast.announcement',
+    category: 'NEWS',
+    channels: ['PUSH', 'EMAIL'],
+    mandatory: false,
+    respectsQuietHours: true,
+    variables: ['title', 'body'],
+    templates: {
+      en: {
+        title: '{{title}}',
+        body: '{{body}}',
+        emailSubject: '{{title}}',
+        emailText: 'Hello {{full_name}},\n\n{{body}}\n\nThe Back of House team',
+      },
+      ar: {
+        title: '{{title}}',
+        body: '{{body}}',
+        emailSubject: '{{title}}',
+        emailText: 'مرحبًا {{full_name}}،\n\n{{body}}\n\nفريق Back of House',
+      },
+    },
+  },
+  {
+    // Fed by `broadcast.batch` for marketing broadcasts. Turning it off on push and email is the
+    // member's marketing opt-out: such members are left out of marketing audiences.
+    type: 'broadcast.marketing',
+    category: 'NEWS',
+    channels: ['PUSH', 'EMAIL'],
+    mandatory: false,
+    respectsQuietHours: true,
+    variables: ['title', 'body'],
+    templates: {
+      en: {
+        title: '{{title}}',
+        body: '{{body}}',
+        emailSubject: '{{title}}',
+        emailText: 'Hello {{full_name}},\n\n{{body}}\n\nThe Back of House team',
+      },
+      ar: {
+        title: '{{title}}',
+        body: '{{body}}',
+        emailSubject: '{{title}}',
+        emailText: 'مرحبًا {{full_name}}،\n\n{{body}}\n\nفريق Back of House',
+      },
+    },
+  },
 ];
+
+/** Types a broadcast is sent as. */
+export const BROADCAST_TYPES = ['broadcast.announcement', 'broadcast.marketing'] as const;
 
 const BY_TYPE = new Map(NOTIFICATION_CATALOG.map((entry) => [entry.type, entry]));
 
