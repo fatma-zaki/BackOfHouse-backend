@@ -5353,6 +5353,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update now'**
   String get updateRequiredAction;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get supportTitle;
+
+  /// No description provided for @supportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us about your account, points, verification or company. We reply within 4 working hours, Sunday to Thursday, 9 am to 5 pm Riyadh time.'**
+  String get supportIntro;
+
+  /// No description provided for @supportNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get supportNewRequest;
+
+  /// No description provided for @supportMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get supportMyRequests;
+
+  /// No description provided for @supportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get supportEmptyTitle;
+
+  /// No description provided for @supportEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'When you contact us, the conversation appears here.'**
+  String get supportEmptyMessage;
+
+  /// No description provided for @supportTicketNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Request #{number}'**
+  String supportTicketNumber(int number);
+
+  /// No description provided for @supportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get supportStatusOpen;
+
+  /// No description provided for @supportStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting your reply'**
+  String get supportStatusWaiting;
+
+  /// No description provided for @supportStatusSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get supportStatusSolved;
+
+  /// No description provided for @supportStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get supportStatusClosed;
+
+  /// No description provided for @supportCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get supportCategoryLabel;
+
+  /// No description provided for @supportCategoryPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points & rewards'**
+  String get supportCategoryPoints;
+
+  /// No description provided for @supportCategoryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get supportCategoryAccount;
+
+  /// No description provided for @supportCategoryVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get supportCategoryVerification;
+
+  /// No description provided for @supportCategoryCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get supportCategoryCompany;
+
+  /// No description provided for @supportCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get supportCategoryOther;
+
+  /// No description provided for @supportSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get supportSubjectLabel;
+
+  /// No description provided for @supportSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In a few words'**
+  String get supportSubjectHint;
+
+  /// No description provided for @supportMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get supportMessageLabel;
+
+  /// No description provided for @supportMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened and what you need.'**
+  String get supportMessageHint;
+
+  /// No description provided for @supportAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file'**
+  String get supportAttach;
+
+  /// No description provided for @supportAttachHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPEG or PNG up to 10 MB, 3 files at most.'**
+  String get supportAttachHint;
+
+  /// No description provided for @supportAttachRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String supportAttachRemove(String name);
+
+  /// No description provided for @supportFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is larger than 10 MB.'**
+  String supportFileTooLarge(String name);
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get supportSend;
+
+  /// No description provided for @supportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. We\'ll reply here.'**
+  String get supportSent;
+
+  /// No description provided for @supportReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply'**
+  String get supportReplyHint;
+
+  /// No description provided for @supportReplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get supportReplySend;
+
+  /// No description provided for @supportWaitingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team replied and is waiting for you.'**
+  String get supportWaitingNote;
+
+  /// No description provided for @supportClosedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is closed. If you still need help, open a new request.'**
+  String get supportClosedNote;
+
+  /// No description provided for @supportLastActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Last activity {time}'**
+  String supportLastActivity(String time);
+
+  /// No description provided for @supportRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did we solve it?'**
+  String get supportRateTitle;
+
+  /// No description provided for @supportRateGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, thanks'**
+  String get supportRateGood;
+
+  /// No description provided for @supportRateBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Not really'**
+  String get supportRateBad;
+
+  /// No description provided for @supportRateCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add? (optional)'**
+  String get supportRateCommentHint;
+
+  /// No description provided for @supportRateSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get supportRateSubmit;
+
+  /// No description provided for @supportRatedGood.
+  ///
+  /// In en, this message translates to:
+  /// **'You said we solved it. Thank you.'**
+  String get supportRatedGood;
+
+  /// No description provided for @supportRatedBad.
+  ///
+  /// In en, this message translates to:
+  /// **'You said we didn\'t solve it. Thanks for telling us.'**
+  String get supportRatedBad;
 }
 
 class _AppLocalizationsDelegate

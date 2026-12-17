@@ -14,7 +14,6 @@ abstract final class ApiEndpoints {
   static const String logout = '/auth/logout';
   static const String refresh = '/auth/refresh';
   static const String forgotPassword = '/auth/forgot-password';
-  static const String resetPassword = '/auth/reset-password';
   // Google sign-in has no endpoint in the contract yet (the button shows
   // "coming soon"); add it here when the backend ships one.
 
@@ -98,4 +97,14 @@ abstract final class ApiEndpoints {
   static const String rewards = '/rewards';
   static String reward(String id) => '/rewards/$id';
   static String rewardRedeem(String id) => '/rewards/$id/redeem';
+
+  // Support
+  static const String supportTickets = '/support/tickets';
+  static const String supportAttachments = '/support/attachments';
+  static const String mySupportTickets = '/me/support/tickets';
+  static String mySupportTicket(String id) => '/me/support/tickets/$id';
+  static String mySupportTicketMessages(String id) =>
+      '/me/support/tickets/$id/messages';
+  static String mySupportTicketRating(String id) =>
+      '/me/support/tickets/$id/rating';
 }

@@ -90,6 +90,25 @@ class _SettingsSheet extends ConsumerWidget {
         Text(l10n.settingsTitle, style: context.text.h2),
         const SizedBox(height: AppSpacing.s16),
         const DisplaySettingsCard(),
+        const SizedBox(height: AppSpacing.s12),
+        BOHGroupedList(
+          flat: true,
+          children: [
+            BOHListTile(
+              leading: Icon(
+                AppIcons.support,
+                size: 18,
+                color: context.colors.primary,
+              ),
+              title: l10n.supportTitle,
+              showChevron: true,
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push(AppRoutes.support);
+              },
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.s20),
         if (!AppConfig.environment.isProd) ...[
           // Developer tooling; not shown in production builds.

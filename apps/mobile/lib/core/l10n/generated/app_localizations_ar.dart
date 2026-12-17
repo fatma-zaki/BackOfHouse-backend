@@ -3197,4 +3197,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateRequiredAction => 'حدّث الآن';
+
+  @override
+  String get supportTitle => 'المساعدة والدعم';
+
+  @override
+  String get supportIntro =>
+      'اسألنا عن حسابك أو نقاطك أو التوثيق أو شركتك. نرد خلال 4 ساعات عمل، من الأحد إلى الخميس، من 9 صباحًا حتى 5 مساءً بتوقيت الرياض.';
+
+  @override
+  String get supportNewRequest => 'طلب جديد';
+
+  @override
+  String get supportMyRequests => 'طلباتك';
+
+  @override
+  String get supportEmptyTitle => 'لا توجد طلبات بعد';
+
+  @override
+  String get supportEmptyMessage => 'عندما تتواصل معنا، تظهر المحادثة هنا.';
+
+  @override
+  String supportTicketNumber(int number) {
+    return 'طلب رقم $number';
+  }
+
+  @override
+  String get supportStatusOpen => 'مفتوح';
+
+  @override
+  String get supportStatusWaiting => 'بانتظار ردك';
+
+  @override
+  String get supportStatusSolved => 'تم الحل';
+
+  @override
+  String get supportStatusClosed => 'مغلق';
+
+  @override
+  String get supportCategoryLabel => 'الموضوع';
+
+  @override
+  String get supportCategoryPoints => 'النقاط والمكافآت';
+
+  @override
+  String get supportCategoryAccount => 'الحساب';
+
+  @override
+  String get supportCategoryVerification => 'التوثيق';
+
+  @override
+  String get supportCategoryCompany => 'الشركة';
+
+  @override
+  String get supportCategoryOther => 'موضوع آخر';
+
+  @override
+  String get supportSubjectLabel => 'العنوان';
+
+  @override
+  String get supportSubjectHint => 'باختصار';
+
+  @override
+  String get supportMessageLabel => 'الرسالة';
+
+  @override
+  String get supportMessageHint => 'اشرح لنا ما حدث وما تحتاجه.';
+
+  @override
+  String get supportAttach => 'إرفاق ملف';
+
+  @override
+  String get supportAttachHint =>
+      'PDF أو JPEG أو PNG حتى 10 ميجابايت، و3 ملفات كحد أقصى.';
+
+  @override
+  String supportAttachRemove(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String supportFileTooLarge(String name) {
+    return 'حجم $name أكبر من 10 ميجابايت.';
+  }
+
+  @override
+  String get supportSend => 'إرسال الطلب';
+
+  @override
+  String get supportSent => 'تم إرسال طلبك. سنرد عليك هنا.';
+
+  @override
+  String get supportReplyHint => 'اكتب ردًا';
+
+  @override
+  String get supportReplySend => 'إرسال الرد';
+
+  @override
+  String get supportWaitingNote => 'رد فريقنا وينتظر ردك.';
+
+  @override
+  String get supportClosedNote =>
+      'هذا الطلب مغلق. إذا كنت ما زلت بحاجة إلى مساعدة، افتح طلبًا جديدًا.';
+
+  @override
+  String supportLastActivity(String time) {
+    return 'آخر نشاط $time';
+  }
+
+  @override
+  String get supportRateTitle => 'هل حللنا مشكلتك؟';
+
+  @override
+  String get supportRateGood => 'نعم، شكرًا';
+
+  @override
+  String get supportRateBad => 'ليس تمامًا';
+
+  @override
+  String get supportRateCommentHint => 'هل تود إضافة شيء؟ (اختياري)';
+
+  @override
+  String get supportRateSubmit => 'إرسال التقييم';
+
+  @override
+  String get supportRatedGood => 'قلت إننا حللنا مشكلتك. شكرًا لك.';
+
+  @override
+  String get supportRatedBad => 'قلت إننا لم نحل مشكلتك. شكرًا لإخبارنا.';
 }

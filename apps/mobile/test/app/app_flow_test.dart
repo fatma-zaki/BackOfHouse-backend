@@ -262,4 +262,66 @@ void main() {
     );
     expect(find.text('Open opportunities'), findsOneWidget);
   });
+
+  testWidgets('a member opens a support request, then rates a solved one', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await _settle(tester);
+    await tester.enterText(find.byType(EditableText).at(0), 'sara@crew.sa');
+    await tester.enterText(find.byType(EditableText).at(1), 'abc12345');
+    await tester.ensureVisible(find.text('Sign in').first);
+    await tester.tap(find.text('Sign in').first);
+    await _settle(tester);
+
+    // Profile → settings → Help & support.
+    await tester.tap(find.text('Profile').last);
+    await _settle(tester);
+    await tester.tap(find.byIcon(AppIcons.settings));
+    await _settle(tester);
+    await tester.tap(find.text('Help & support'));
+    await _settle(tester);
+    expect(find.text('Points for the rigging workshop are missing'), findsOne);
+    expect(find.text('Awaiting your reply'), findsOne);
+
+    // A new request: topic, subject, message.
+    await tester.tap(find.text('New request'));
+    await _settle(tester);
+    await tester.tap(find.text('Account'));
+    await tester.enterText(find.byType(EditableText).at(0), 'Two accounts');
+    await tester.enterText(
+      find.byType(EditableText).at(1),
+      'I signed up twice by mistake.',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Send request'));
+    await _settle(tester);
+
+    expect(find.text('Request #1044'), findsOne);
+    expect(find.text('Two accounts'), findsOne);
+    expect(find.text('I signed up twice by mistake.'), findsOne);
+    expect(find.text('Open'), findsOne);
+
+    // Back to the list, then the solved request: rate it.
+    await tester.tap(find.byIcon(AppIcons.arrowBack));
+    await _settle(tester);
+    await tester.tap(find.text('Change the phone number on my account'));
+    await _settle(tester);
+    final good = find.text('Yes, thanks');
+    await tester.scrollUntilVisible(
+      good,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(good);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Send rating'));
+    await tester.tap(find.text('Send rating'));
+    await _settle(tester);
+
+    expect(find.text('You said we solved it. Thank you.'), findsOne);
+    expect(find.text('Did we solve it?'), findsNothing);
+  });
 }

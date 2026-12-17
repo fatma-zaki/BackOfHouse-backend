@@ -48,6 +48,9 @@ import '../../features/supplier_responses/presentation/screens/supplier_request_
 import '../../features/supplier_responses/presentation/screens/supplier_requests_screen.dart';
 import '../../features/supplier_responses/presentation/screens/supplier_response_details_screen.dart';
 import '../../features/supplier_responses/presentation/screens/supplier_response_form_screen.dart';
+import '../../features/support/presentation/screens/new_support_ticket_screen.dart';
+import '../../features/support/presentation/screens/support_screen.dart';
+import '../../features/support/presentation/screens/support_ticket_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'auth_guard.dart';
@@ -139,6 +142,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.applications,
         builder: (_, _) => const MyApplicationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.support,
+        builder: (_, _) => const SupportScreen(),
+        routes: [
+          // Before `:id`, so "new" is never read as a request id.
+          GoRoute(
+            path: 'new',
+            builder: (_, _) => const NewSupportTicketScreen(),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) =>
+                SupportTicketScreen(ticketId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.designSystem,
