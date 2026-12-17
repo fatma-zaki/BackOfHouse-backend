@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { uuidv7 } from '../../../common/ids/uuid-v7';
 import { normalizeArabic } from '../../../common/text';
-import { PrismaService } from '../../../platform/database';
+import type { CompanyType } from '../../../generated/prisma/client';
+import { PrismaService, Tx } from '../../../platform/database';
 import { AuthTokens, MemberAuthService } from '../../identity';
 import { companySlug } from '../domain/slug';
 import { COMPANY_PERMISSIONS, companyCapabilities } from '../policies/company-actor.policy';
@@ -31,9 +32,23 @@ export interface CompanyCard {
   city: string;
   isVerified: boolean;
   capabilities: string[];
-  accountUserId: string;
+  /** Null for an imported company nobody has claimed yet. */
+  accountUserId: string | null;
   /** Its Company Account is active, so it is listed and its listings are visible. */
   active: boolean;
+}
+
+/** A company read from an import file (imports module), already checked row by row. */
+export interface ImportedCompany {
+  name: string;
+  companyType: CompanyType;
+  city?: string;
+  specialization?: string;
+  description?: string;
+  website?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  services?: string[];
 }
 
 /**
@@ -64,6 +79,51 @@ export class CompaniesService {
     });
   }
 
+  // ---- Imports (contracts/admin /imports, run by the imports module) ----
+
+  /** Of these names, those already in the directory (compared as normalised, any case). */
+  async existingNames(names: readonly string[]): Promise<Set<string>> {
+    const normalized = [...new Set(names.map((name) => normalizeArabic(name).toLowerCase()))];
+    if (normalized.length === 0) return new Set();
+    const rows = await this.prisma.$queryRaw<{ key: string }[]>`
+      SELECT DISTINCT lower(name_normalized) AS key FROM app.companies
+      WHERE lower(name_normalized) = ANY(${normalized}::text[])
+    `;
+    return new Set(rows.map((row) => row.key));
+  }
+
+  /** The key `existingNames` compares on. */
+  nameKey(name: string): string {
+    return normalizeArabic(name).toLowerCase();
+  }
+
+  /**
+   * A company from an import file: listed with no Company Account until someone claims it
+   * (source IMPORT). Returns its id; the caller audits the import.
+   */
+  async createImported(tx: Tx, row: ImportedCompany): Promise<string> {
+    const id = uuidv7();
+    await tx.company.create({
+      data: {
+        id,
+        slug: companySlug(row.name, id),
+        accountUserId: null,
+        name: row.name,
+        nameNormalized: normalizeArabic(row.name),
+        companyType: row.companyType,
+        city: row.city ?? '',
+        specialization: row.specialization ?? '',
+        description: row.description ?? '',
+        website: row.website ?? null,
+        contactEmail: row.contactEmail ?? null,
+        contactPhone: row.contactPhone ?? null,
+        services: row.services ?? [],
+        source: 'IMPORT',
+      },
+    });
+    return id;
+  }
+
   /** For news checks: the company exists and its Company Account is active (it is listed). */
   async isLive(companyId: string): Promise<boolean> {
     if (!/^[0-9a-f-]{36}$/i.test(companyId)) return false;
@@ -71,7 +131,8 @@ export class CompaniesService {
       where: { id: companyId },
       select: { accountUser: { select: { status: true } } },
     });
-    return company?.accountUser.status === 'ACTIVE';
+    // An imported company nobody has claimed yet is listed.
+    return company !== null && (company.accountUser === null || company.accountUser.status === 'ACTIVE');
   }
 
   /**
@@ -83,8 +144,8 @@ export class CompaniesService {
     const rows = await this.prisma.$queryRaw<{ name: string }[]>`
       SELECT c.name
       FROM app.companies c
-      JOIN app.users u ON u.id = c.account_user_id
-      WHERE u.status = 'ACTIVE'
+      LEFT JOIN app.users u ON u.id = c.account_user_id
+      WHERE (c.account_user_id IS NULL OR u.status = 'ACTIVE')
         AND char_length(btrim(c.name)) >= 4
         AND strpos(lower(${text}), lower(btrim(c.name))) > 0
       ORDER BY c.name
@@ -94,7 +155,9 @@ export class CompaniesService {
   }
 
   /** For moderation: a company's name and the account answerable for it, or null. */
-  async describe(companyId: string): Promise<{ title: string; ownerUserId: string; preview: string | null } | null> {
+  async describe(
+    companyId: string,
+  ): Promise<{ title: string; ownerUserId: string | null; preview: string | null } | null> {
     if (!/^[0-9a-f-]{36}$/i.test(companyId)) return null;
     const company = await this.prisma.company.findUnique({
       where: { id: companyId },
@@ -108,7 +171,7 @@ export class CompaniesService {
   /** For moderation: a portfolio project's title and the Company Account that owns it, or null. */
   async describeProject(
     projectId: string,
-  ): Promise<{ title: string; ownerUserId: string; preview: string | null } | null> {
+  ): Promise<{ title: string; ownerUserId: string | null; preview: string | null } | null> {
     if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;
     const project = await this.prisma.companyProject.findUnique({
       where: { id: projectId },
@@ -148,7 +211,7 @@ export class CompaniesService {
           isVerified: c.verifiedAt !== null,
           capabilities: companyCapabilities(c.verifiedAt !== null),
           accountUserId: c.accountUserId,
-          active: c.accountUser.status === 'ACTIVE',
+          active: c.accountUser === null || c.accountUser.status === 'ACTIVE',
         },
       ]),
     );

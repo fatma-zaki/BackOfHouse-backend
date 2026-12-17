@@ -58,7 +58,8 @@ export class CompanyDirectoryService {
   ): Promise<{ items: CompanyView[]; hasMore: boolean }> {
     const viewer = requireMember(actor);
     const query = parseInput(listSchema, input);
-    const conditions = [Prisma.sql`u.status = 'ACTIVE'`];
+    // Listed: an active Company Account, or an imported company nobody has claimed yet.
+    const conditions = [Prisma.sql`(c.account_user_id IS NULL OR u.status = 'ACTIVE')`];
     if (query.type) conditions.push(Prisma.sql`c.company_type = ${query.type}::app.company_type`);
     if (query.editors_pick) conditions.push(Prisma.sql`c.editors_pick`);
     const term = query.q ? normalizeArabic(query.q) : '';
@@ -66,7 +67,7 @@ export class CompanyDirectoryService {
 
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT c.id FROM app.companies c
-      JOIN app.users u ON u.id = c.account_user_id
+      LEFT JOIN app.users u ON u.id = c.account_user_id
       WHERE ${Prisma.join(conditions, ' AND ')}
       ORDER BY c.name COLLATE ${NAME_COLLATION[locale]}, c.id
       LIMIT ${query.page_size + 1} OFFSET ${(query.page - 1) * query.page_size}
@@ -128,7 +129,9 @@ export class CompanyDirectoryService {
       where: { id: companyId },
       select: { accountUser: { select: { status: true } } },
     });
-    if (company?.accountUser.status !== 'ACTIVE') throw new NotFoundError('Company not found');
+    if (!company || (company.accountUser !== null && company.accountUser.status !== 'ACTIVE')) {
+      throw new NotFoundError('Company not found');
+    }
   }
 
   /** Full views in the order of `ids`. */

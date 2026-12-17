@@ -916,11 +916,35 @@ export interface paths {
         put?: never;
         /**
          * Start an import (validates and builds a preview)
-         * @description Max 5,000 rows. Status goes validating → preview_ready; nothing is saved until /confirm. users imports require imports.users (Super admin).
+         * @description Max 5,000 rows. Status goes validating → preview_ready; nothing is saved until /confirm. users imports require imports.users (Super admin). Every row is checked now: rows that are invalid, already in the platform (a company name in the directory, an email or phone with an account), unknown (attendance: no member with that email or phone) or repeated in the file are listed in `errors` and skipped. With no row left the import is FAILED. Columns (GET /imports/templates/{kind}): COMPANIES name, company_type, city, specialization, description, website, contact_email, contact_phone, services (separated by ;); EVENTS title_en, starts_at, ends_at, venue, city, title_ar, description_en, description_ar, type, capacity, points_for_attendance (times as 2027-01-20 18:00 Riyadh, or ISO 8601; events are created as drafts); USERS full_name, email, phone, profile_status (individual accounts; members sign in with a phone code or reset their password); ATTENDANCE email or phone, attended_at (needs event_id of a published or completed event).
          *
          *     **Permission:** `imports.run`
          */
         post: operations["postAdminImports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a CSV for an import
+         * @description A CSV saved as UTF-8 (comma or semicolon separated), at most 5 MB and 5,000 rows, with the column names in
+         *     the first row. The file is scanned and read; send its id as `upload_id` to POST /imports within a day.
+         *     Files never used are removed after a day.
+         *
+         *     **Permission:** `imports.run`
+         */
+        post: operations["postAdminImportsUploads"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2910,25 +2934,51 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "COMPANIES" | "EVENTS" | "USERS" | "ATTENDANCE";
-            file_name?: string;
+            file_name: string;
             /** @enum {string} */
             status: "VALIDATING" | "PREVIEW_READY" | "PROCESSING" | "DONE" | "DONE_WITH_ERRORS" | "FAILED" | "CANCELLED";
             event_id?: string | null;
-            total_rows?: number;
-            processed_rows?: number;
-            added?: number;
-            skipped?: number;
-            preview?: {
+            total_rows: number;
+            processed_rows: number;
+            added: number;
+            skipped: number;
+            preview: {
                 [key: string]: unknown;
             }[];
-            errors?: {
+            errors: {
                 row?: number;
                 message?: string;
             }[];
-            error_report_url?: string | null;
-            created_by?: string;
+            /** @description A data:text/csv URL listing every error (row, message) on GET /imports/{id}; null in the list and when there are no errors. */
+            error_report_url: string | null;
+            /** @description All errors; the list shows only the first 20. */
+            error_count: number;
+            /** @description Rows that passed the checks, written when the import is confirmed. */
+            ready_rows: number;
+            created_by: string;
             /** Format: date-time */
-            created_at?: string;
+            created_at: string;
+            confirmed_at?: string | null;
+            finished_at?: string | null;
+        };
+        /** @description An uploaded import file (Upload, purpose IMPORT_FILE) and what was read from it. */
+        ImportUpload: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uri
+             * @description Short-lived signed URL of the stored file
+             */
+            url: string;
+            mime: string;
+            size: number;
+            name: string;
+            /** @enum {string} */
+            purpose: "IMPORT_FILE";
+            /** @description Data rows read (the header not counted) */
+            rows: number;
+            /** @description Column names from the first row, lower-case */
+            columns: string[];
         };
         ModerationCase: {
             /** Format: uuid */
@@ -5247,7 +5297,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            url?: string;
+                            /** @description A data:text/csv URL with the header and an example row */
+                            url: string;
+                            file_name: string;
                         };
                     };
                 };
@@ -5316,6 +5368,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ImportJob"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postAdminImportsUploads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportUpload"];
                     };
                 };
             };

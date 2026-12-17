@@ -18,6 +18,7 @@ import { EventsModule } from './modules/events';
 import { OpportunitiesModule } from './modules/opportunities';
 import { SupportModule } from './modules/support';
 import { BroadcastsModule } from './modules/broadcasts';
+import { ImportsModule } from './modules/imports';
 
 /**
  * The `worker` process (ADR-022): outbox dispatcher and scheduled jobs, no HTTP.
@@ -50,6 +51,8 @@ import { BroadcastsModule } from './modules/broadcasts';
     SupportModule,
     // Sends due broadcasts (broadcasts.dispatch).
     BroadcastsModule,
+    // Writes confirmed imports (imports.process) and purges unused files.
+    ImportsModule,
   ],
 })
 export class WorkerModule {}

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { CLOCK, Clock } from '../../../common/clock/clock';
@@ -174,6 +175,52 @@ export class MemberAuthService {
     if (!tokens) throw new Error('Could not sign in a newly registered account');
     await this.touchSignIn(tokens.userId);
     return tokens;
+  }
+
+  /**
+   * An individual's account from an import file (`imports.users`): created with a random
+   * password and no session. The member signs in with a phone code or resets the password.
+   * Audited as the staff member who confirmed the import. Returns the new user id, or null
+   * when the email or phone already has an account.
+   */
+  async importMember(
+    staffId: string,
+    row: { fullName: string; email: string; phone: string | null; profileStatus: 'PROFESSIONAL' | 'STUDENT' },
+  ): Promise<string | null> {
+    const taken = await this.prisma.user.count({
+      where: { OR: [{ email: row.email }, ...(row.phone ? [{ phone: row.phone }] : [])] },
+    });
+    if (taken > 0) return null;
+    const created = await this.provider.createUser({ email: row.email, password: randomBytes(24).toString('base64url') });
+    if (!created) return null;
+    try {
+      await this.transactions.run(async (tx) => {
+        await tx.user.create({
+          data: {
+            id: created.userId,
+            accountType: 'INDIVIDUAL',
+            fullName: row.fullName,
+            fullNameNormalized: normalizeArabic(row.fullName),
+            email: row.email,
+            phone: row.phone,
+            profileStatus: row.profileStatus,
+            locale: 'ar',
+          },
+        });
+        await this.audit.record({
+          actor: { type: AuditActorType.STAFF, userId: staffId },
+          action: 'user.import',
+          entityType: 'user',
+          entityId: created.userId,
+          changes: { after: { account_type: 'INDIVIDUAL', source: 'import' } },
+        });
+      });
+    } catch (error) {
+      await this.provider.deleteUser(created.userId);
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return null;
+      throw error;
+    }
+    return created.userId;
   }
 
   async login(input: unknown): Promise<AuthTokens> {

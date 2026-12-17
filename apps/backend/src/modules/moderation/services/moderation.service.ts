@@ -75,7 +75,8 @@ type CaseRow = Prisma.ModerationCaseGetPayload<{ include: { reports: { select: {
 
 interface TargetInfo {
   title: string;
-  ownerUserId: string;
+  /** Null for an imported company nobody has claimed: there is no account to act on. */
+  ownerUserId: string | null;
   preview: string | null;
 }
 
@@ -276,7 +277,7 @@ export class ModerationService {
     tx: Tx,
     targetType: ModerationTargetType,
     targetId: string,
-    ownerUserId: string,
+    ownerUserId: string | null,
     source: 'MEMBERS' | 'AUTO_FILTER',
     autoReason?: string,
     snapshot?: { title: string; preview: string },

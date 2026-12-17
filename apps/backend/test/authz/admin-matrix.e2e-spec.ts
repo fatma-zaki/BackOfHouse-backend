@@ -175,6 +175,12 @@ describe('admin permission matrix (e2e)', () => {
         'POST /broadcasts/{id}/schedule',
         'POST /broadcasts/{id}/cancel',
         'POST /broadcasts/{id}/test',
+        'GET /imports',
+        'POST /imports',
+        'POST /imports/uploads',
+        'GET /imports/{id}',
+        'POST /imports/{id}/confirm',
+        'GET /imports/templates/{kind}',
       ].sort(),
     );
   });
