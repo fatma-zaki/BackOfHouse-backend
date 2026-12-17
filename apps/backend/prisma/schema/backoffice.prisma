@@ -24,3 +24,23 @@ model StaffNote {
   @@map("staff_notes")
   @@schema("app")
 }
+
+/// A staff member's saved report (contracts/admin `SavedReport`): a named export request
+/// to run again. Private to its owner. `schedule` arrives with scheduled exports.
+model SavedReport {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  ownerStaffId String       @map("owner_staff_id") @db.Uuid
+  name         String
+  description  String?
+  /// contracts/admin `ExportRequest`, checked when saved.
+  export       Json         @db.JsonB
+  schedule     String?
+  lastRunAt    DateTime?    @map("last_run_at") @db.Timestamptz(6)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner        StaffAccount @relation("SavedReportOwner", fields: [ownerStaffId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_saved_reports__owner_staff_id")
+
+  @@index([ownerStaffId, createdAt(sort: Desc)], map: "ix_saved_reports__owner_created")
+  @@map("saved_reports")
+  @@schema("app")
+}

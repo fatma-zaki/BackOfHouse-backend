@@ -6,6 +6,8 @@ import { SupportModule } from '../../modules/support';
 import { BroadcastsModule } from '../../modules/broadcasts';
 import { ImportsModule } from '../../modules/imports';
 import { AdminImportsController } from './imports/admin-imports.controller';
+import { AdminAnalyticsController } from './analytics/admin-analytics.controller';
+import { AdminReportsController } from './analytics/admin-reports.controller';
 import { AdminBroadcastsController } from './broadcasts/admin-broadcasts.controller';
 import { AccessModule } from '../../modules/access';
 import { BackofficeModule } from '../../modules/backoffice';
@@ -87,6 +89,8 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminSupportController,
     AdminBroadcastsController,
     AdminImportsController,
+    AdminAnalyticsController,
+    AdminReportsController,
     AdminVerificationController,
     AdminUsersController,
     AdminNotesController,

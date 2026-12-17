@@ -3,40 +3,36 @@ import { z } from 'zod';
 import { CLOCK, Clock } from '../../../common/clock/clock';
 import { Actor, StaffActor, staffHas } from '../../../common/context/actor';
 import { ForbiddenError } from '../../../common/errors';
-import { daysBefore, riyadhDay } from '../../../common/time/riyadh';
+import { riyadhDay } from '../../../common/time/riyadh';
 import { addWorkingDays } from '../../../common/time/working-days';
 import { parseInput } from '../../../common/validation/parse-input';
 import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/database';
+import {
+  BreakdownView,
+  change,
+  DAY_MS,
+  dayList,
+  daysBefore,
+  KpiView,
+  Period,
+  rangeSchema,
+  resolvePeriod,
+  SeriesView,
+  Tone,
+  weekStartOf,
+} from '../domain/metrics';
 import { AuditEntryView, AuditLogService } from './audit-log.service';
 
-const DAY_MS = 86_400_000;
+export type { BreakdownView, KpiView, SeriesView, Tone };
 
-export type Tone = 'OK' | 'WARN' | 'BAD' | 'NEUTRAL';
+/** Dashboards show counts as plain numbers. */
+function kpi(key: string, value: number, delta: KpiView['delta']): KpiView {
+  return { key, value, display: String(value), delta };
+}
+
+
 export type SlaState = 'OK' | 'DUE_SOON' | 'OVERDUE';
-
-/** contracts/admin `Kpi`. */
-export interface KpiView {
-  key: string;
-  value: number;
-  display: string;
-  delta: { value: number; display: string; tone: Tone } | null;
-}
-
-/** contracts/admin `Series`. */
-export interface SeriesView {
-  key: string;
-  granularity: 'DAY' | 'WEEK' | 'MONTH';
-  points: { t: string; v: number }[];
-  summary: string;
-}
-
-/** contracts/admin `Breakdown`. `label` is a stable key the client words itself. */
-export interface BreakdownView {
-  key: string;
-  items: { label: string; value: number }[];
-  summary: string;
-}
 
 export type AttentionKey =
   'OPPORTUNITIES_PENDING' | 'VERIFICATION_PENDING' | 'REPORTS_OPEN' | 'SUPPORT_OPEN' | 'CLAIMS_OPEN';
@@ -88,17 +84,6 @@ export interface AnalystHomeView {
   applicationsPerWeek: SeriesView;
 }
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const rangeSchema = z
-  .object({
-    from: z.string().regex(DAY, 'must be YYYY-MM-DD').optional(),
-    to: z.string().regex(DAY, 'must be YYYY-MM-DD').optional(),
-  })
-  .refine((q) => !q.from || !q.to || q.from <= q.to, { message: 'must not be after to', path: ['from'] })
-  .refine((q) => !q.from || !q.to || Date.parse(q.to) - Date.parse(q.from) <= 366 * DAY_MS, {
-    message: 'the range is at most a year',
-    path: ['from'],
-  });
 const reviewerSchema = z.object({ kind: z.enum(QUEUE_KINDS).default('ALL') });
 
 /** A listing waiting for review: a new submission or an update of a live one. */
@@ -640,36 +625,14 @@ export class DashboardsService {
     return new Map(rows.map((r) => [r.day, Number(r.n)]));
   }
 
-  private range(input: unknown) {
-    const query = parseInput(rangeSchema, input ?? {});
-    const today = riyadhDay(this.clock.now());
-    const to = query.to ?? (query.from && query.from > today ? query.from : today);
-    const from = query.from ?? daysBefore(to, 29);
-    const start = new Date(`${from}T00:00:00+03:00`);
-    const end = new Date(new Date(`${to}T00:00:00+03:00`).getTime() + DAY_MS);
-    const prevStart = new Date(start.getTime() - (end.getTime() - start.getTime()));
-    return { from, to, start, end, prevStart };
+  private range(input: unknown): Period {
+    return resolvePeriod(parseInput(rangeSchema, input ?? {}), riyadhDay(this.clock.now()));
   }
 
   private require(actor: Actor | undefined, permission: string): StaffActor {
     if (!staffHas(actor, permission)) throw new ForbiddenError();
     return actor;
   }
-}
-
-function kpi(key: string, value: number, delta: KpiView['delta']): KpiView {
-  return { key, value, display: String(value), delta };
-}
-
-/** Change against the previous period of the same length, in percent. */
-function change(current: number, previous: number, lowerIsBetter = false): KpiView['delta'] {
-  if (previous === 0) {
-    return { value: current === 0 ? 0 : 100, display: current === 0 ? '0%' : 'new', tone: 'NEUTRAL' };
-  }
-  const pct = Math.round(((current - previous) / previous) * 100);
-  const better = lowerIsBetter ? pct < 0 : pct > 0;
-  const tone: Tone = pct === 0 ? 'NEUTRAL' : better ? 'OK' : 'WARN';
-  return { value: pct, display: `${pct > 0 ? '+' : ''}${pct}%`, tone };
 }
 
 /** OVERDUE past the deadline; DUE_SOON in the last sixth of the window. */
@@ -702,17 +665,4 @@ function articleLabel(a: { slug: string; headlineEn: string | null; headlineAr: 
 
 function daysAfter(day: string, days: number): string {
   return daysBefore(day, -days);
-}
-
-/** Every Riyadh day from `from` to `to`, inclusive. */
-function dayList(from: string, to: string): string[] {
-  const days: string[] = [];
-  for (let d = from; d <= to; d = daysAfter(d, 1)) days.push(d);
-  return days;
-}
-
-/** The Sunday that starts `day`'s Saudi week. */
-function weekStartOf(day: string): string {
-  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-  return daysBefore(day, weekday);
 }

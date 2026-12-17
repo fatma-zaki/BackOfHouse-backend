@@ -181,6 +181,14 @@ describe('admin permission matrix (e2e)', () => {
         'GET /imports/{id}',
         'POST /imports/{id}/confirm',
         'GET /imports/templates/{kind}',
+        'GET /analytics/kpis',
+        'GET /analytics/series/{key}',
+        'GET /analytics/breakdowns/{key}',
+        'GET /analytics/top-opportunities',
+        'GET /reports/catalog',
+        'GET /saved-reports',
+        'POST /saved-reports',
+        'DELETE /saved-reports/{id}',
       ].sort(),
     );
   });

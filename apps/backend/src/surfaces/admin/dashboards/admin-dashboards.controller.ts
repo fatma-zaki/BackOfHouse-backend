@@ -1,37 +1,23 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, Matches } from 'class-validator';
+import { IsIn, IsOptional } from 'class-validator';
 import type { Actor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
-import {
-  BreakdownView,
-  DashboardsService,
-  KpiView,
-  QUEUE_KINDS,
-  QueueItemView,
-  SeriesView,
-} from '../../../modules/backoffice';
+import { DashboardsService, QUEUE_KINDS, QueueItemView, ReportsService } from '../../../modules/backoffice';
 import { ArticlesService } from '../../../modules/content';
 import { SupportService } from '../../../modules/support';
 import { presentArticle } from '../news/admin-articles.controller';
+import {
+  DashboardRangeQueryDto,
+  presentBreakdown,
+  presentKpi,
+  presentSavedReport,
+  presentSeries,
+} from './dashboard-presenters';
 import { RequirePermission } from '../require-permission.decorator';
 import { presentTicket } from '../support/admin-support.controller';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SUPPORT_HOME_VIEWS = ['MINE', 'SHARED', 'WAITING'] as const;
-
-/** contracts/admin `from`/`to` (Riyadh days, inclusive; the last 30 days by default). */
-export class DashboardRangeQueryDto {
-  @ApiPropertyOptional({ format: 'date' })
-  @IsOptional()
-  @Matches(DATE)
-  from?: string;
-
-  @ApiPropertyOptional({ format: 'date' })
-  @IsOptional()
-  @Matches(DATE)
-  to?: string;
-}
 
 export class ReviewerHomeQueryDto {
   @ApiPropertyOptional({ enum: QUEUE_KINDS })
@@ -47,14 +33,6 @@ export class SupportHomeQueryDto {
   view?: (typeof SUPPORT_HOME_VIEWS)[number];
 }
 
-const presentKpi = (k: KpiView) => ({ key: k.key, value: k.value, display: k.display, delta: k.delta });
-const presentSeries = (s: SeriesView) => ({
-  key: s.key,
-  granularity: s.granularity,
-  points: s.points,
-  summary: s.summary,
-});
-const presentBreakdown = (b: BreakdownView) => ({ key: b.key, items: b.items, summary: b.summary });
 const presentQueueItem = (q: QueueItemView) => ({
   kind: q.kind,
   id: q.id,
@@ -76,6 +54,7 @@ export class AdminDashboardsController {
     private readonly dashboards: DashboardsService,
     private readonly articles: ArticlesService,
     private readonly support: SupportService,
+    private readonly reports: ReportsService,
   ) {}
 
   @Get('overview')
@@ -161,8 +140,7 @@ export class AdminDashboardsController {
     return {
       range: home.range,
       kpis: home.kpis.map(presentKpi),
-      // Saved reports arrive with the reports phase.
-      saved_reports: [],
+      saved_reports: (await this.reports.savedReports(actor)).map(presentSavedReport),
       applications_per_week: presentSeries(home.applicationsPerWeek),
     };
   }

@@ -10,6 +10,8 @@ import { DashboardsService } from './services/dashboards.service';
 import { SupportContextService } from './services/support-context.service';
 import { ArticleChecksService } from './services/article-checks.service';
 import { NotesService } from './services/notes.service';
+import { AnalyticsService } from './services/analytics.service';
+import { ReportsService } from './services/reports.service';
 import { UsersAdminService } from './services/users-admin.service';
 
 /**
@@ -26,6 +28,8 @@ import { UsersAdminService } from './services/users-admin.service';
     AuditLogService,
     SupportContextService,
     DashboardsService,
+    AnalyticsService,
+    ReportsService,
     BulkUserActionsHandler,
   ],
   exports: [
@@ -35,6 +39,8 @@ import { UsersAdminService } from './services/users-admin.service';
     AuditLogService,
     SupportContextService,
     DashboardsService,
+    AnalyticsService,
+    ReportsService,
   ],
 })
 export class BackofficeModule {}

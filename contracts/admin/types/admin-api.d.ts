@@ -37,7 +37,11 @@ export interface paths {
         };
         /**
          * Breakdowns (members-by-city, applications-by-type, funnel, tickets-by-topic…)
-         * @description **Permission:** `analytics.view`
+         * @description Keys: members_by_city (members active in the period, top 4 + OTHER; UNKNOWN = no city),
+         *     applications_by_type (listing type), event_attendance (% verified per event that ended in the period, up to 8),
+         *     redemptions_by_reward (top 6 + OTHER). Unknown keys answer 404.
+         *
+         *     **Permission:** `analytics.view`
          */
         get: operations["getAdminAnalyticsBreakdownsKey"];
         put?: never;
@@ -57,7 +61,14 @@ export interface paths {
         };
         /**
          * KPI tiles for a tab
-         * @description **Permission:** `analytics.view`
+         * @description Computed from the live tables for the Riyadh days `from`–`to` (inclusive, 30 days by default), each compared
+         *     with the previous period of the same length (docs/admin 06). Keys per tab: OVERVIEW active_users,
+         *     applications_per_listing, event_attendance (%), median_review_time (h, delta = the 24 h target); USERS active_users,
+         *     new_users; MARKETPLACE applications, applications_per_listing, median_review_time; EVENTS events_held,
+         *     event_attendance; REWARDS points_awarded, points_redeemed, redemptions, waiting_fulfillment (now; delta = the oldest
+         *     wait in days). `display` is ready to show ("—" when there is nothing to measure).
+         *
+         *     **Permission:** `analytics.view`
          */
         get: operations["getAdminAnalyticsKpis"];
         put?: never;
@@ -77,7 +88,10 @@ export interface paths {
         };
         /**
          * Time series (weekly-active-users, daily-signups, applications-per-week…)
-         * @description **Permission:** `analytics.view`
+         * @description Keys: active_users (distinct members per bucket), signups, applications. Weeks start on Sunday; every bucket
+         *     of the period is listed, empty ones as 0. Unknown keys answer 404.
+         *
+         *     **Permission:** `analytics.view`
          */
         get: operations["getAdminAnalyticsSeriesKey"];
         put?: never;
@@ -97,7 +111,10 @@ export interface paths {
         };
         /**
          * Top opportunities by applications
-         * @description **Permission:** `analytics.view`
+         * @description Listings by applications submitted in the period. `views` is the listing's lifetime count;
+         *     `conversion` = applications ÷ views as a share (0–1), 0 without views.
+         *
+         *     **Permission:** `analytics.view`
          */
         get: operations["getAdminAnalyticsTopOpportunities"];
         put?: never;
@@ -1588,16 +1605,44 @@ export interface paths {
         };
         /**
          * Saved reports
-         * @description **Permission:** `analytics.view`
+         * @description The caller's own saved reports, newest first.
+         *
+         *     **Permission:** `analytics.view`
          */
         get: operations["getAdminSavedReports"];
         put?: never;
         /**
          * Save a report definition
-         * @description **Permission:** `analytics.view`
+         * @description Checked as an export would be: the format must suit the dataset and named columns must exist; email, phone
+         *     and IP columns need `exports.personal_data` (403 PERSONAL_DATA_FORBIDDEN). Without `columns`, the export takes every
+         *     column the runner may see. At most 50 per staff member (409).
+         *
+         *     **Permission:** `analytics.view`
          */
         post: operations["postAdminSavedReports"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saved-reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove one of my saved reports
+         * @description Another staff member's report answers 404.
+         *
+         *     **Permission:** `analytics.view`
+         */
+        delete: operations["deleteAdminSavedReportsId"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3412,7 +3457,8 @@ export interface components {
             dataset: "USERS" | "COMPANIES" | "OPPORTUNITIES" | "APPLICATIONS" | "SUPPLIER_REQUESTS" | "EVENTS_ATTENDANCE" | "POINTS_LEDGER" | "VERIFICATION_DECISIONS" | "MODERATION" | "SUPPORT_TICKETS" | "AUDIT_LOG" | "OVERVIEW";
             title: string;
             description?: string;
-            row_count?: number;
+            /** @description Rows the export would hold for the period (created in it); null for the overview PDF. */
+            row_count?: number | null;
             formats: ("CSV" | "XLSX" | "PDF")[];
             columns?: {
                 key?: string;
@@ -3470,7 +3516,14 @@ export interface components {
             last_run_at?: string | null;
             enabled?: boolean;
         };
+        SavedReportInput: {
+            name: string;
+            description?: string | null;
+            export: components["schemas"]["ExportRequest"];
+        };
         SavedReport: {
+            /** Format: date-time */
+            created_at?: string;
             /** Format: uuid */
             id: string;
             name: string;
@@ -6392,7 +6445,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SavedReport"];
+                "application/json": components["schemas"]["SavedReportInput"];
             };
         };
         responses: {
@@ -6406,6 +6459,30 @@ export interface operations {
                         data: components["schemas"]["SavedReport"];
                     };
                 };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAdminSavedReportsId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
