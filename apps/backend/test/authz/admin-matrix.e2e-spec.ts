@@ -167,6 +167,14 @@ describe('admin permission matrix (e2e)', () => {
         'GET /my-work/editor',
         'GET /my-work/support',
         'GET /my-work/analyst',
+        'GET /broadcasts',
+        'POST /broadcasts',
+        'POST /broadcasts/estimate',
+        'GET /broadcasts/{id}',
+        'PATCH /broadcasts/{id}',
+        'POST /broadcasts/{id}/schedule',
+        'POST /broadcasts/{id}/cancel',
+        'POST /broadcasts/{id}/test',
       ].sort(),
     );
   });

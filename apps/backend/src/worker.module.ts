@@ -16,6 +16,8 @@ import { ContentModule } from './modules/content';
 import { EngagementModule } from './modules/engagement';
 import { EventsModule } from './modules/events';
 import { OpportunitiesModule } from './modules/opportunities';
+import { SupportModule } from './modules/support';
+import { BroadcastsModule } from './modules/broadcasts';
 
 /**
  * The `worker` process (ADR-022): outbox dispatcher and scheduled jobs, no HTTP.
@@ -44,6 +46,10 @@ import { OpportunitiesModule } from './modules/opportunities';
     OpportunitiesModule,
     EngagementModule,
     EventsModule,
+    // Support deadlines and file purge (support.sla, support.attachments.purge).
+    SupportModule,
+    // Sends due broadcasts (broadcasts.dispatch).
+    BroadcastsModule,
   ],
 })
 export class WorkerModule {}

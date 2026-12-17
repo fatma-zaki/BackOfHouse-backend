@@ -6,8 +6,15 @@ import { NotFoundError } from '../../../common/errors';
 import type { Locale } from '../../../common/i18n/locale';
 import { PrismaService } from '../../../platform/database';
 import { MembersService } from '../../identity';
-import { catalogEntry, isKnownType, NotificationCategory, NotificationTargetType } from '../domain/catalog';
-import { renderTemplate, TemplateVars } from '../domain/template';
+import type { Prisma } from '../../../generated/prisma/client';
+import {
+  BROADCAST_TYPES,
+  catalogEntry,
+  isKnownType,
+  NotificationCategory,
+  NotificationTargetType,
+} from '../domain/catalog';
+import { localizeVars, renderTemplate, TemplateVars } from '../domain/template';
 
 /** contracts/app `Notification`. */
 export interface MemberNotificationView {
@@ -24,6 +31,11 @@ export interface MemberNotificationView {
   /** contracts/app `Notification.points_delta`: set for points notifications. */
   pointsDelta: number | null;
 }
+
+/** Broadcasts sent without the IN_APP channel are push or email only: not in the feed. */
+const SHOWN_IN_FEED: Prisma.NotificationWhereInput = {
+  OR: [{ type: { notIn: [...BROADCAST_TYPES] } }, { payload: { path: ['in_app'], equals: 1 } }],
+};
 
 /** Who the app shows as the sender of platform notifications. */
 export const NOTIFICATION_SOURCE = 'Back of House';
@@ -47,7 +59,7 @@ export class MemberFeedService {
   ): Promise<{ items: MemberNotificationView[]; hasMore: boolean }> {
     const { userId } = requireMember(actor);
     const rows = await this.prisma.notification.findMany({
-      where: { recipientUserId: userId },
+      where: { recipientUserId: userId, ...SHOWN_IN_FEED },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: (query.page - 1) * query.page_size,
       take: query.page_size + 1,
@@ -59,7 +71,7 @@ export class MemberFeedService {
       .map((row) => {
         const entry = catalogEntry(row.type);
         const templates = entry.templates[locale];
-        const vars: TemplateVars = { ...(row.payload as TemplateVars), full_name: member.fullName };
+        const vars: TemplateVars = localizeVars({ ...(row.payload as TemplateVars), full_name: member.fullName }, locale);
         return {
           id: row.id,
           category: entry.category,
@@ -98,7 +110,7 @@ export class MemberFeedService {
   async markAllRead(actor: Actor | undefined): Promise<void> {
     const { userId } = requireMember(actor);
     await this.prisma.notification.updateMany({
-      where: { recipientUserId: userId, readAt: null },
+      where: { recipientUserId: userId, readAt: null, ...SHOWN_IN_FEED },
       data: { readAt: this.clock.now() },
     });
   }

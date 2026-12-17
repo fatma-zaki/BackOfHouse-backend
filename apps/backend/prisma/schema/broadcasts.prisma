@@ -1,0 +1,53 @@
+// Module: broadcasts (execution-plan Phase 7). Messages the team sends to members picked by
+// audience rules. Delivery goes through the notifications module (outbox events), so quiet
+// hours, preferences and retries are the same as for every other notification.
+
+enum BroadcastStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+
+  @@map("broadcast_status")
+  @@schema("app")
+}
+
+enum BroadcastChannel {
+  PUSH
+  EMAIL
+  IN_APP
+
+  @@map("broadcast_channel")
+  @@schema("app")
+}
+
+/// A broadcast (contracts/admin `Broadcast`). Text in both languages; `audience` holds the
+/// `AudienceRules` as sent. `marketing` messages skip members who turned marketing off.
+/// DRAFT → SCHEDULED → SENDING → SENT; a scheduled broadcast can be CANCELLED.
+model Broadcast {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  titleEn          String             @default("") @map("title_en")
+  titleAr          String             @default("") @map("title_ar")
+  bodyEn           String             @default("") @map("body_en")
+  bodyAr           String             @default("") @map("body_ar")
+  channels         BroadcastChannel[]
+  audience         Json               @default("{\"match\": \"ALL\", \"rules\": []}") @db.JsonB
+  marketing        Boolean            @default(false)
+  status           BroadcastStatus    @default(DRAFT)
+  /// Reach counted when the broadcast was saved or scheduled.
+  estimatedReach   Int                @default(0) @map("estimated_reach")
+  scheduledAt      DateTime?          @map("scheduled_at") @db.Timestamptz(6)
+  sentAt           DateTime?          @map("sent_at") @db.Timestamptz(6)
+  sentCount        Int                @default(0) @map("sent_count")
+  cancelledAt      DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  createdByStaffId String             @map("created_by_staff_id") @db.Uuid
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy        StaffAccount       @relation("BroadcastCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_broadcasts__created_by_staff_id")
+
+  @@index([status, scheduledAt], map: "ix_broadcasts__status_scheduled_at")
+  @@index([createdAt(sort: Desc)], map: "ix_broadcasts__created_at")
+  @@map("broadcasts")
+  @@schema("app")
+}
