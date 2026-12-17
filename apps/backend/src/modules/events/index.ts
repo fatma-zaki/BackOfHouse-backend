@@ -5,6 +5,7 @@ export {
   type AttendanceSummaryView,
   type EventAdminView,
   type EventView,
+  type ImportedEvent,
   type RegistrationView,
   type SpeakerInput,
 } from './services/events.service';

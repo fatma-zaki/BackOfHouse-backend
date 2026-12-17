@@ -1,3 +1,5 @@
+import type { AdminSchema } from '@/lib/admin-api'
+
 export type ClaimsTabId = 'open' | 'decided'
 
 export const CLAIMS_TAB_IDS: readonly ClaimsTabId[] = [
@@ -30,27 +32,20 @@ export type ClaimRow = {
   createdAt: string | null
 }
 
-export type ImportStatusId = 'processing' | 'doneWithErrors' | 'done'
+export type ImportJob = AdminSchema<'ImportJob'>
+export type ImportUpload = AdminSchema<'ImportUpload'>
+export type ImportKind = ImportJob['kind']
+export type ImportStatus = ImportJob['status']
 
-export type ImportTemplateId = 'companies' | 'events' | 'users' | 'attendance'
+export const IMPORT_KINDS: readonly ImportKind[] = [
+  'COMPANIES',
+  'EVENTS',
+  'USERS',
+  'ATTENDANCE',
+]
 
-export const IMPORT_TEMPLATE_IDS: readonly ImportTemplateId[] = [
-  'companies',
-  'events',
-  'users',
-  'attendance',
-] as const
+/** Server limits (contracts/admin POST /imports/uploads). */
+export const IMPORT_MAX_BYTES = 5 * 1024 * 1024
 
-export type RecentImportRow = {
-  id: string
-  fileNameKey: string
-  statusId: ImportStatusId
-  progressPercent: number
-  detailKey: string
-  showErrorReportLink?: boolean
-}
-
-/** Imports have no API yet (contracts/admin Phase 7): demo rows. */
-export type ImportsDemoData = {
-  recentImports: readonly RecentImportRow[]
-}
+/** An event attendance can be imported for. */
+export type ImportEventOption = { id: string; title: string; startsAt: string }

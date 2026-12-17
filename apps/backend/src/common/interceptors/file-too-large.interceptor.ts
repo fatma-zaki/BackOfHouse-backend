@@ -22,7 +22,7 @@ export class FileTooLargeInterceptor implements NestInterceptor {
         catchError((error: unknown) =>
           throwError(() =>
             error instanceof PayloadTooLargeException
-              ? new DomainError(ErrorCode.FILE_TOO_LARGE, 'Files are limited to 10 MB', HttpStatus.PAYLOAD_TOO_LARGE)
+              ? new DomainError(ErrorCode.FILE_TOO_LARGE, 'The file is too large', HttpStatus.PAYLOAD_TOO_LARGE)
               : error,
           ),
         ),

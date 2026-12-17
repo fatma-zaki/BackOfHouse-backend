@@ -82,6 +82,7 @@ model Event {
   organizer           Company?             @relation(fields: [organizerCompanyId], references: [id], onDelete: SetNull, onUpdate: Restrict, map: "fk_events__organizer_company_id")
   registrations       EventRegistration[]
   unmatchedScans      EventUnmatchedScan[]
+  importJobs          ImportJob[]
 
   @@index([status, startsAt], map: "ix_events__status_starts_at")
   @@map("events")

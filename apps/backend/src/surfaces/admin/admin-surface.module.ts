@@ -4,6 +4,8 @@ import { AdminDashboardsController } from './dashboards/admin-dashboards.control
 import { AdminSupportController } from './support/admin-support.controller';
 import { SupportModule } from '../../modules/support';
 import { BroadcastsModule } from '../../modules/broadcasts';
+import { ImportsModule } from '../../modules/imports';
+import { AdminImportsController } from './imports/admin-imports.controller';
 import { AdminBroadcastsController } from './broadcasts/admin-broadcasts.controller';
 import { AccessModule } from '../../modules/access';
 import { BackofficeModule } from '../../modules/backoffice';
@@ -71,6 +73,7 @@ import { AdminVerificationController } from './verification/admin-verification.c
     EventsModule,
     SupportModule,
     BroadcastsModule,
+    ImportsModule,
   ],
   controllers: [
     AdminMetaController,
@@ -83,6 +86,7 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminDashboardsController,
     AdminSupportController,
     AdminBroadcastsController,
+    AdminImportsController,
     AdminVerificationController,
     AdminUsersController,
     AdminNotesController,

@@ -11,7 +11,7 @@ import { parseInput } from '../../../common/validation/parse-input';
 import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService, TransactionRunner, Tx } from '../../../platform/database';
 import { OutboxWriter } from '../../../platform/outbox';
-import { AuditLogger, auditActorOf } from '../../audit';
+import { AuditActorType, AuditLogger, auditActorOf } from '../../audit';
 import { CompaniesService, CompanyCard } from '../../companies';
 import { EarningRulesService, PointsService } from '../../engagement';
 import {
@@ -37,6 +37,21 @@ const localized = (max: number) =>
     .strict();
 
 const instant = z.string().datetime({ offset: true, message: 'must be a date-time like 2026-12-01T18:00:00+03:00' });
+
+/** An event read from an import file (imports module), already checked row by row. */
+export interface ImportedEvent {
+  titleEn: string;
+  titleAr?: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  type?: EventType;
+  startsAt: Date;
+  endsAt: Date;
+  venue: string;
+  city: string;
+  capacity?: number;
+  pointsForAttendance?: number;
+}
 
 /** contracts/admin `EventInput` (plus `status`: DRAFT, PUBLISHED or CANCELLED). */
 const eventSchema = z
@@ -602,6 +617,116 @@ export class EventsService {
       });
     });
     return { awarded, pointsEach: event.pointsForAttendance, skippedAlreadyAwarded: skipped };
+  }
+
+  // ---- Imports (contracts/admin /imports, run by the imports module) ----
+
+  /**
+   * One event from a checked CSV row, created as a DRAFT so an editor reviews it before
+   * publishing. Audited as the staff member who confirmed the import.
+   */
+  async createImported(staffId: string, row: ImportedEvent): Promise<string> {
+    const errors: Record<string, string[]> = {};
+    if (!row.titleEn.trim()) errors.title_en = ['is required'];
+    if (row.endsAt <= row.startsAt) errors.ends_at = ['must be after starts_at'];
+    if (Object.keys(errors).length > 0) throw new ValidationFailedError(errors);
+    const defaultPoints = (await this.rules.pointsFor('EVENT_ATTENDANCE')) ?? 0;
+    const now = this.clock.now();
+    const id = uuidv7(now.getTime());
+    await this.transactions.run(async (tx) => {
+      await tx.event.create({
+        data: {
+          id,
+          status: 'DRAFT',
+          type: row.type ?? 'CONFERENCE',
+          titleEn: row.titleEn,
+          titleAr: row.titleAr ?? '',
+          descriptionEn: row.descriptionEn ?? '',
+          descriptionAr: row.descriptionAr ?? '',
+          startsAt: row.startsAt,
+          endsAt: row.endsAt,
+          venue: row.venue,
+          city: row.city,
+          capacity: row.capacity ?? null,
+          pointsForAttendance: row.pointsForAttendance ?? defaultPoints,
+        },
+      });
+      await this.audit.record({
+        actor: { type: AuditActorType.STAFF, userId: staffId },
+        action: 'event.create',
+        entityType: 'event',
+        entityId: id,
+        changes: { after: { status: 'DRAFT', title: row.titleEn, source: 'import' } },
+      });
+    });
+    return id;
+  }
+
+  /** Whether an event can take imported attendance: it exists and is published or done. */
+  async attendanceTarget(eventId: string): Promise<{ id: string; title: string } | 'NOT_FOUND' | 'CLOSED'> {
+    if (!isUuid(eventId)) return 'NOT_FOUND';
+    const event = await this.prisma.event.findUnique({ where: { id: eventId }, select: { id: true, titleEn: true, status: true } });
+    if (!event) return 'NOT_FOUND';
+    if (event.status === 'DRAFT' || event.status === 'CANCELLED') return 'CLOSED';
+    return { id: event.id, title: event.titleEn };
+  }
+
+  /**
+   * Attendance from an outside list (check-in method IMPORT): each member becomes ATTENDED,
+   * registered on the spot when needed. Members already marked attended are skipped.
+   * Points are awarded afterwards with POST /events/{id}/award-points, as for scans.
+   */
+  async importAttendance(
+    staffId: string,
+    eventId: string,
+    entries: readonly { userId: string; attendedAt: Date | null }[],
+  ): Promise<{ added: number; skipped: number }> {
+    const result = { added: 0, skipped: 0 };
+    await this.transactions.run(async (tx) => {
+      const event = await this.lock(tx, eventId);
+      for (const entry of entries) {
+        const at = entry.attendedAt ?? event.startsAt;
+        const existing = await tx.eventRegistration.findUnique({
+          where: { eventId_userId: { eventId, userId: entry.userId } },
+        });
+        if (existing?.status === 'ATTENDED') {
+          result.skipped += 1;
+          continue;
+        }
+        const registration = existing
+          ? await tx.eventRegistration.update({
+              where: { id: existing.id },
+              data: { status: 'ATTENDED', attendanceVerifiedAt: at, cancelledAt: null },
+            })
+          : await tx.eventRegistration.create({
+              data: {
+                id: uuidv7(at.getTime()),
+                eventId,
+                userId: entry.userId,
+                passCode: newPassCode(),
+                status: 'ATTENDED',
+                registeredAt: at,
+                attendanceVerifiedAt: at,
+              },
+            });
+        await this.outbox.emit({
+          name: 'event.attendance.verified',
+          aggregateType: 'event',
+          aggregateId: eventId,
+          actor: { type: 'STAFF', user_id: staffId },
+          data: { event_id: eventId, registration_id: registration.id, user_id: entry.userId },
+        });
+        result.added += 1;
+      }
+      await this.audit.record({
+        actor: { type: AuditActorType.STAFF, userId: staffId },
+        action: 'event.attendance.import',
+        entityType: 'event',
+        entityId: eventId,
+        changes: { after: { ...result, source: 'import' } },
+      });
+    });
+    return result;
   }
 
   /** Events a member attended, verified at the door (user detail stats). */

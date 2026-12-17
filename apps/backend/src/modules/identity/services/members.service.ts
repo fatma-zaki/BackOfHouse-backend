@@ -99,6 +99,27 @@ export class MembersService {
   }
 
   /** The ids among `userIds` that belong to ACTIVE accounts. */
+  /**
+   * Imports: account ids by email (lower-case) and by phone (E.164), for the given
+   * values; only accounts that exist are in the maps.
+   */
+  async idsByContact(
+    emails: readonly string[],
+    phones: readonly string[],
+  ): Promise<{ byEmail: Map<string, string>; byPhone: Map<string, string> }> {
+    const rows =
+      emails.length + phones.length === 0
+        ? []
+        : await this.prisma.user.findMany({
+            where: { OR: [{ email: { in: [...emails] } }, { phone: { in: [...phones] } }] },
+            select: { id: true, email: true, phone: true, accountType: true },
+          });
+    return {
+      byEmail: new Map(rows.map((row) => [row.email, row.id])),
+      byPhone: new Map(rows.filter((row) => row.phone).map((row) => [row.phone as string, row.id])),
+    };
+  }
+
   async activeIds(userIds: readonly string[]): Promise<string[]> {
     if (userIds.length === 0) return [];
     const users = await this.prisma.user.findMany({

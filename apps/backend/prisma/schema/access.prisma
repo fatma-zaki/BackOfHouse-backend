@@ -61,6 +61,8 @@ model StaffAccount {
   supportAttachments   SupportAttachment[]
   supportMacrosUpdated SupportMacro[]      @relation("SupportMacroUpdatedBy")
   broadcastsCreated    Broadcast[]         @relation("BroadcastCreatedBy")
+  importUploads        ImportUpload[]      @relation("ImportUploadedBy")
+  importJobs           ImportJob[]         @relation("ImportCreatedBy")
 
   @@unique([email], map: "uq_staff_accounts__email")
   @@index([role, status], map: "ix_staff_accounts__role_status")

@@ -1,0 +1,80 @@
+// Module: imports (execution-plan Phase 7). Staff upload a CSV, check a preview, then
+// confirm; rows are written by the `imports.process` job in chunks. Nothing reaches a
+// domain table before confirmation.
+
+enum ImportKind {
+  COMPANIES
+  EVENTS
+  USERS
+  ATTENDANCE
+
+  @@map("import_kind")
+  @@schema("app")
+}
+
+enum ImportStatus {
+  VALIDATING
+  PREVIEW_READY
+  PROCESSING
+  DONE
+  DONE_WITH_ERRORS
+  FAILED
+  CANCELLED
+
+  @@map("import_status")
+  @@schema("app")
+}
+
+/// A scanned CSV, stored in the private bucket, with its rows already read (`header`,
+/// `rows`). Used by one import; uploads never used are purged after a day.
+model ImportUpload {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  uploaderStaffId String       @map("uploader_staff_id") @db.Uuid
+  fileName        String       @map("file_name")
+  sizeBytes       Int          @map("size_bytes")
+  sha256          String
+  bucket          String
+  path            String
+  header          String[]
+  /// `[{ line, values }]`, at most 5,000 rows.
+  rows            Json         @db.JsonB
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  uploader        StaffAccount @relation("ImportUploadedBy", fields: [uploaderStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_import_uploads__uploader_staff_id")
+  job             ImportJob?
+
+  @@unique([bucket, path], map: "uq_import_uploads__object")
+  @@index([createdAt], map: "ix_import_uploads__created_at")
+  @@map("import_uploads")
+  @@schema("app")
+}
+
+/// One import (contracts/admin `ImportJob`). `plan` holds the checked rows waiting to be
+/// written (`[{ line, data }]`); `errors` the rows refused, at preview or while processing.
+model ImportJob {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  kind             ImportKind
+  status           ImportStatus @default(VALIDATING)
+  uploadId         String       @map("upload_id") @db.Uuid
+  fileName         String       @map("file_name")
+  eventId          String?      @map("event_id") @db.Uuid
+  totalRows        Int          @default(0) @map("total_rows")
+  processedRows    Int          @default(0) @map("processed_rows")
+  added            Int          @default(0)
+  skipped          Int          @default(0)
+  plan             Json         @default("[]") @db.JsonB
+  errors           Json         @default("[]") @db.JsonB
+  createdByStaffId String       @map("created_by_staff_id") @db.Uuid
+  confirmedAt      DateTime?    @map("confirmed_at") @db.Timestamptz(6)
+  finishedAt       DateTime?    @map("finished_at") @db.Timestamptz(6)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  upload           ImportUpload @relation(fields: [uploadId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_import_jobs__upload_id")
+  event            Event?       @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_import_jobs__event_id")
+  createdBy        StaffAccount @relation("ImportCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_import_jobs__created_by_staff_id")
+
+  @@unique([uploadId], map: "uq_import_jobs__upload_id")
+  @@index([status, updatedAt], map: "ix_import_jobs__status_updated_at")
+  @@index([createdAt(sort: Desc)], map: "ix_import_jobs__created_at")
+  @@map("import_jobs")
+  @@schema("app")
+}

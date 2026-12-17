@@ -64,3 +64,12 @@ export function apiErrorCode(error: unknown): string | undefined {
 export function isUnauthorized(error: unknown): boolean {
   return error instanceof AxiosError && error.response?.status === 401
 }
+
+/** The field errors of a 422 response (`errors`: field → messages), or `{}`. */
+export function apiFieldErrors(error: unknown): Record<string, string[]> {
+  if (!(error instanceof AxiosError)) return {}
+  const body = error.response?.data as { errors?: unknown } | undefined
+  return body?.errors && typeof body.errors === 'object'
+    ? (body.errors as Record<string, string[]>)
+    : {}
+}

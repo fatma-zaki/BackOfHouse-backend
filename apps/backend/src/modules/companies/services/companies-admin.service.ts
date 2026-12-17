@@ -74,7 +74,7 @@ export interface CompanyAdminView {
   industry: string | null;
   city: string | null;
   verified: boolean;
-  status: 'ACTIVE' | 'SUSPENDED';
+  status: 'ACTIVE' | 'SUSPENDED' | 'UNCLAIMED';
   verification: 'NONE' | 'VERIFIED';
   verifiedAt: Date | null;
   verifiedBy: string | null;
@@ -129,7 +129,7 @@ export class CompaniesAdminService {
     // Company verification requests arrive with company signals; nothing is PENDING or REJECTED yet.
     if (query.verification === 'PENDING' || query.verification === 'REJECTED') and.push({ id: { in: [] } });
     if (query.status === 'ACTIVE' || query.status === 'SUSPENDED') and.push({ accountUser: { status: query.status } });
-    if (query.status === 'UNCLAIMED') and.push({ id: { in: [] } });
+    if (query.status === 'UNCLAIMED') and.push({ accountUserId: null });
     if (query.city) and.push({ city: { equals: query.city, mode: 'insensitive' } });
     if (query.category) and.push({ companyType: TYPE_OF[query.category] as never });
     const where: Prisma.CompanyWhereInput = { AND: and };
@@ -256,6 +256,13 @@ export class CompaniesAdminService {
   async suspend(actor: Actor | undefined, companyId: string, input: unknown): Promise<CompanyAdminView> {
     this.requireStaff(actor, 'accounts.suspend');
     const company = await this.find(companyId);
+    if (!company.accountUserId) {
+      throw new DomainError(
+        ErrorCode.INVALID_TRANSITION,
+        'An unclaimed company has no account to suspend',
+        HttpStatus.CONFLICT,
+      );
+    }
     await this.accounts.suspend(actor, company.accountUserId, input);
     return this.view(await this.find(companyId));
   }
@@ -264,7 +271,7 @@ export class CompaniesAdminService {
   async team(actor: Actor | undefined, companyId: string): Promise<{ userId: string; role: 'OWNER' }[]> {
     this.requireStaff(actor, 'companies.view');
     const company = await this.find(companyId);
-    return [{ userId: company.accountUserId, role: 'OWNER' }];
+    return company.accountUserId ? [{ userId: company.accountUserId, role: 'OWNER' }] : [];
   }
 
   async removeVerification(actor: Actor | undefined, companyId: string, input: unknown): Promise<CompanyAdminView> {
@@ -311,7 +318,7 @@ export class CompaniesAdminService {
       industry: row.industries?.[0] ?? null,
       city: row.city || null,
       verified: row.verifiedAt !== null,
-      status: row.accountUser.status,
+      status: row.accountUser?.status ?? 'UNCLAIMED',
       verification: row.verifiedAt ? 'VERIFIED' : 'NONE',
       verifiedAt: row.verifiedAt,
       verifiedBy: row.verifiedBy?.name ?? null,

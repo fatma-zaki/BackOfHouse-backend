@@ -2636,8 +2636,14 @@ paths:
                 properties:
                   data:
                     type: object
+                    required:
+                      - url
+                      - file_name
                     properties:
                       url:
+                        type: string
+                        description: A data:text/csv URL with the header and an example row
+                      file_name:
                         type: string
         '400':
           $ref: '#/components/responses/BadRequest'
@@ -2716,7 +2722,15 @@ paths:
       operationId: postAdminImports
       description: >-
         Max 5,000 rows. Status goes validating → preview_ready; nothing is saved until /confirm. users imports require
-        imports.users (Super admin).
+        imports.users (Super admin). Every row is checked now: rows that are invalid, already in the platform (a
+        company name in the directory, an email or phone with an account), unknown (attendance: no member with that
+        email or phone) or repeated in the file are listed in `errors` and skipped. With no row left the import is
+        FAILED. Columns (GET /imports/templates/{kind}): COMPANIES name, company_type, city, specialization,
+        description, website, contact_email, contact_phone, services (separated by ;); EVENTS title_en, starts_at,
+        ends_at, venue, city, title_ar, description_en, description_ar, type, capacity, points_for_attendance (times
+        as 2027-01-20 18:00 Riyadh, or ISO 8601; events are created as drafts); USERS full_name, email, phone,
+        profile_status (individual accounts; members sign in with a phone code or reset their password);
+        ATTENDANCE email or phone, attended_at (needs event_id of a published or completed event).
 
 
         **Permission:** `imports.run`
@@ -2763,6 +2777,57 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/ImportJob'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
+          csrfToken: []
+  /imports/uploads:
+    post:
+      tags:
+        - Admin claims & imports
+      summary: Upload a CSV for an import
+      operationId: postAdminImportsUploads
+      description: |-
+        A CSV saved as UTF-8 (comma or semicolon separated), at most 5 MB and 5,000 rows, with the column names in
+        the first row. The file is scanned and read; send its id as `upload_id` to POST /imports within a day.
+        Files never used are removed after a day.
+
+        **Permission:** `imports.run`
+      x-phase: '7'
+      x-permission: imports.run
+      x-screens:
+        - admin:claims-imports
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ImportUpload'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8009,15 +8074,84 @@ components:
             - type: string
               format: uri
             - type: 'null'
+          description: >-
+            A data:text/csv URL listing every error (row, message) on GET /imports/{id}; null in the list and when
+            there are no errors.
+        error_count:
+          type: integer
+          description: All errors; the list shows only the first 20.
+        ready_rows:
+          type: integer
+          description: Rows that passed the checks, written when the import is confirmed.
         created_by:
           type: string
         created_at:
           type: string
           format: date-time
+        confirmed_at:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        finished_at:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
       required:
         - id
         - kind
         - status
+        - file_name
+        - total_rows
+        - ready_rows
+        - processed_rows
+        - added
+        - skipped
+        - preview
+        - errors
+        - error_count
+        - error_report_url
+        - created_by
+        - created_at
+    ImportUpload:
+      type: object
+      description: An uploaded import file (Upload, purpose IMPORT_FILE) and what was read from it.
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+          description: Short-lived signed URL of the stored file
+        mime:
+          type: string
+        size:
+          type: integer
+        name:
+          type: string
+        purpose:
+          type: string
+          enum:
+            - IMPORT_FILE
+        rows:
+          type: integer
+          description: Data rows read (the header not counted)
+        columns:
+          type: array
+          items:
+            type: string
+          description: Column names from the first row, lower-case
+      required:
+        - id
+        - url
+        - mime
+        - size
+        - name
+        - purpose
+        - rows
+        - columns
     ModerationCase:
       type: object
       properties:

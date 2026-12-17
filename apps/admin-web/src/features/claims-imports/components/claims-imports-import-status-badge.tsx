@@ -1,30 +1,31 @@
-import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   StatusBadge,
   type StatusBadgeStatus,
 } from '@/components/shared/status-badge'
-import type { ImportStatusId } from '@/features/claims-imports/types/claims-imports.types'
+import type { ImportStatus } from '@/features/claims-imports/types/claims-imports.types'
 
-const importStatusMap: Record<ImportStatusId, StatusBadgeStatus> = {
-  processing: 'info',
-  doneWithErrors: 'warning',
-  done: 'success',
-}
-
-type ClaimsImportsImportStatusBadgeProps = {
-  statusId: ImportStatusId
-  children: ReactNode
-  className?: string
+const STATUS_MAP: Record<ImportStatus, StatusBadgeStatus> = {
+  VALIDATING: 'info',
+  PREVIEW_READY: 'warning',
+  PROCESSING: 'info',
+  DONE: 'success',
+  DONE_WITH_ERRORS: 'warning',
+  FAILED: 'destructive',
+  CANCELLED: 'neutral',
 }
 
 export function ClaimsImportsImportStatusBadge({
-  statusId,
-  children,
+  status,
   className,
-}: ClaimsImportsImportStatusBadgeProps) {
+}: {
+  status: ImportStatus
+  className?: string
+}) {
+  const { t } = useTranslation()
   return (
-    <StatusBadge status={importStatusMap[statusId]} className={className}>
-      {children}
+    <StatusBadge status={STATUS_MAP[status]} className={className}>
+      {t(`claimsImports.importStatus.${status}`)}
     </StatusBadge>
   )
 }
