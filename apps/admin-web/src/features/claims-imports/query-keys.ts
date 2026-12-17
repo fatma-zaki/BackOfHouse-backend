@@ -5,4 +5,7 @@ export const claimsImportsKeys = {
   claims: (tab: ClaimsTabId) =>
     [...claimsImportsKeys.all, 'claims', tab] as const,
   counts: () => [...claimsImportsKeys.all, 'counts'] as const,
+  imports: () => [...claimsImportsKeys.all, 'imports'] as const,
+  importJob: (id: string) => [...claimsImportsKeys.all, 'import', id] as const,
+  importEvents: () => [...claimsImportsKeys.all, 'importEvents'] as const,
 }

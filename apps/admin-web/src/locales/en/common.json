@@ -1803,19 +1803,30 @@
     },
     "importData": {
       "title": "Import data",
-      "dropzoneTitle": "Drop a CSV or Excel file here",
-      "dropzoneHint": "Up to 5,000 rows. You'll see a preview before anything is saved.",
-      "templatesLabel": "Download a template",
-      "templates": {
-        "companies": "Companies",
-        "events": "Events",
-        "users": "Users",
-        "attendance": "Attendance"
-      }
+      "kindLabel": "What are you importing?",
+      "kindLocked": "Your role cannot import this",
+      "kindHints": {
+        "COMPANIES": "Companies are added to the directory unclaimed, so their owners can claim them.",
+        "EVENTS": "Events are added as drafts for an editor to review and publish. Times are Riyadh time.",
+        "USERS": "Individual accounts. Members sign in with a phone code or reset their password.",
+        "ATTENDANCE": "Marks members as attended by email or phone. Award the points from the event page afterwards."
+      },
+      "eventLabel": "Event",
+      "eventPlaceholder": "Choose a published event",
+      "noEvents": "No published or past events yet.",
+      "dropzoneTitle": "Drop a CSV file here, or choose one",
+      "dropzoneHint": "CSV saved as UTF-8, up to 5,000 rows. You’ll see a preview before anything is saved.",
+      "checking": "Checking the file…",
+      "pickEventFirst": "Choose the event first",
+      "templatesLabel": "Download a template"
     },
     "recentImports": {
       "title": "Recent imports",
-      "downloadErrorReport": "Download error report"
+      "downloadErrorReport": "Download error report",
+      "reviewPreview": "Review and confirm",
+      "viewErrors_one": "View {{count}} error",
+      "viewErrors_other": "View {{count}} errors",
+      "progress": "{{percent}}% processed"
     },
     "states": {
       "errorTitle": "Couldn't load claims & imports",
@@ -1823,7 +1834,8 @@
       "loadingImports": "Loading imports…",
       "loadingClaims": "Loading claims…",
       "emptyClaims": "No claims in this tab.",
-      "emptyImports": "No recent imports yet."
+      "emptyImports": "No recent imports yet.",
+      "loadingEvents": "Loading events…"
     },
     "evidence": {
       "domainMatches": "Domain matches",
@@ -1831,21 +1843,6 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "documentsProvided": "Documents provided"
-    },
-    "files": {
-      "riyadhTechSummit": "Riyadh Tech Summit - attendance.csv",
-      "venuesDirectoryAug": "Venues directory - Aug.xlsx",
-      "jeddahDesignWeek": "Jeddah Design Week - attendance.csv"
-    },
-    "importStatus": {
-      "processing": "Processing",
-      "doneWithErrors": "Done with errors",
-      "done": "Done"
-    },
-    "importDetails": {
-      "riyadhTechSummitDetail": "1,280 of 2,000 rows",
-      "venuesDirectoryAugDetail": "240 added · 3 skipped",
-      "jeddahDesignWeekDetail": "880 attendees · points sent"
     },
     "dialogs": {
       "close": "Close",
@@ -1861,22 +1858,56 @@
       "rejectHint": "They see this message. Saved in the audit log."
     },
     "toasts": {
-      "dropzone": "File upload is not connected yet.",
-      "fileReceived": "Received “{{filename}}” (demo only — import is not connected).",
-      "template": {
-        "companies": "Companies template download is not connected yet.",
-        "events": "Events template download is not connected yet.",
-        "users": "Users template download is not connected yet.",
-        "attendance": "Attendance template download is not connected yet."
-      },
-      "errorReport": "Error report download is not connected yet.",
       "approved": "Claim approved. The claimant now manages the company page.",
-      "rejected": "Claim rejected."
+      "rejected": "Claim rejected.",
+      "nothingToImport": "No row in this file passed the checks.",
+      "importConfirmed": "Import started. Rows are added within a minute."
     },
-    "importsDemoNote": "Imports aren’t connected yet. The files below are examples.",
     "errors": {
       "alreadyDecided": "This claim was already decided. The list is refreshed.",
       "generic": "Couldn’t save the decision. Try again."
+    },
+    "kinds": {
+      "COMPANIES": "Companies",
+      "EVENTS": "Events",
+      "USERS": "Members",
+      "ATTENDANCE": "Attendance"
+    },
+    "importStatus": {
+      "VALIDATING": "Checking",
+      "PREVIEW_READY": "Waiting for you",
+      "PROCESSING": "Importing",
+      "DONE": "Done",
+      "DONE_WITH_ERRORS": "Done with errors",
+      "FAILED": "Nothing to import",
+      "CANCELLED": "Cancelled"
+    },
+    "importDetails": {
+      "previewReady": "{{ready}} of {{total}} rows ready",
+      "processing": "{{done}} of {{total}} rows",
+      "failed": "No row passed the checks · {{errors}} errors",
+      "done": "{{added}} added · {{skipped}} skipped"
+    },
+    "preview": {
+      "description": "{{kind}}: {{ready}} rows are ready and {{refused}} will be skipped. Nothing is saved until you confirm.",
+      "result": "{{added}} added and {{skipped}} skipped, of {{total}} rows.",
+      "rowsTitle_one": "First row",
+      "rowsTitle_other": "First {{count}} rows",
+      "row": "Row",
+      "rowNumber": "Row {{row}}",
+      "errorsTitle_one": "{{count}} problem",
+      "errorsTitle_other": "{{count}} problems",
+      "confirm_one": "Import {{count}} row",
+      "confirm_other": "Import {{count}} rows"
+    },
+    "importErrors": {
+      "tooLarge": "The file is larger than 5 MB.",
+      "forbidden": "Your role cannot run this import.",
+      "scanUnavailable": "Files can’t be checked for viruses right now, so uploads are paused.",
+      "invalid": "This file can’t be imported. Check it against the template.",
+      "invalidWith": "This file can’t be imported: {{detail}}",
+      "alreadyConfirmed": "This import was already confirmed.",
+      "generic": "Couldn’t import the file. Please try again."
     }
   },
   "verification": {

@@ -1827,19 +1827,34 @@
     },
     "importData": {
       "title": "استيراد البيانات",
-      "dropzoneTitle": "أفلت ملف CSV أو Excel هنا",
-      "dropzoneHint": "حتى 5,000 سجل. ستظهر معاينة قبل حفظ أي شيء.",
-      "templatesLabel": "نزّل قالبًا",
-      "templates": {
-        "companies": "الشركات",
-        "events": "الفعاليات",
-        "users": "المستخدمون",
-        "attendance": "الحضور"
-      }
+      "kindLabel": "ماذا تستورد؟",
+      "kindLocked": "دورك لا يسمح بهذا الاستيراد",
+      "kindHints": {
+        "COMPANIES": "تُضاف الشركات إلى الدليل دون مالك، ليطالب بها أصحابها.",
+        "EVENTS": "تُضاف الفعاليات كمسودات ليراجعها المحرر وينشرها. الأوقات بتوقيت الرياض.",
+        "USERS": "حسابات أفراد. يدخل الأعضاء برمز الجوال أو بإعادة تعيين كلمة المرور.",
+        "ATTENDANCE": "يسجّل حضور الأعضاء بالبريد أو الجوال. امنح النقاط من صفحة الفعالية بعدها."
+      },
+      "eventLabel": "الفعالية",
+      "eventPlaceholder": "اختر فعالية منشورة",
+      "noEvents": "لا توجد فعاليات منشورة أو سابقة بعد.",
+      "dropzoneTitle": "أفلت ملف CSV هنا أو اختره",
+      "dropzoneHint": "ملف CSV بترميز UTF-8، حتى 5,000 صف. ستظهر لك معاينة قبل حفظ أي شيء.",
+      "checking": "جارٍ فحص الملف…",
+      "pickEventFirst": "اختر الفعالية أولًا",
+      "templatesLabel": "تنزيل قالب"
     },
     "recentImports": {
       "title": "آخر عمليات الاستيراد",
-      "downloadErrorReport": "تنزيل تقرير الأخطاء"
+      "downloadErrorReport": "تنزيل تقرير الأخطاء",
+      "reviewPreview": "مراجعة وتأكيد",
+      "viewErrors_zero": "عرض الأخطاء",
+      "viewErrors_one": "عرض خطأ واحد",
+      "viewErrors_two": "عرض خطأين",
+      "viewErrors_few": "عرض {{count}} أخطاء",
+      "viewErrors_many": "عرض {{count}} خطأً",
+      "viewErrors_other": "عرض {{count}} خطأ",
+      "progress": "اكتمل {{percent}}%"
     },
     "states": {
       "errorTitle": "تعذّر تحميل المطالبات والاستيراد",
@@ -1847,7 +1862,8 @@
       "loadingImports": "جاري تحميل الاستيراد…",
       "loadingClaims": "جاري تحميل المطالبات…",
       "emptyClaims": "لا مطالبات في هذا التبويب.",
-      "emptyImports": "لا عمليات استيراد حديثة بعد."
+      "emptyImports": "لا عمليات استيراد حديثة بعد.",
+      "loadingEvents": "جارٍ تحميل الفعاليات…"
     },
     "evidence": {
       "domainMatches": "النطاق مطابق",
@@ -1855,21 +1871,6 @@
       "approved": "مقبولة",
       "rejected": "مرفوضة",
       "documentsProvided": "تم تقديم المستندات"
-    },
-    "files": {
-      "riyadhTechSummit": "Riyadh Tech Summit - attendance.csv",
-      "venuesDirectoryAug": "Venues directory - Aug.xlsx",
-      "jeddahDesignWeek": "Jeddah Design Week - attendance.csv"
-    },
-    "importStatus": {
-      "processing": "قيد المعالجة",
-      "doneWithErrors": "اكتمل مع أخطاء",
-      "done": "اكتمل"
-    },
-    "importDetails": {
-      "riyadhTechSummitDetail": "1,280 من 2,000",
-      "venuesDirectoryAugDetail": "أُضيف 240 · تُخطي 3",
-      "jeddahDesignWeekDetail": "880 حضور · نقاط مُرسلة"
     },
     "dialogs": {
       "close": "إغلاق",
@@ -1885,22 +1886,68 @@
       "rejectHint": "سيرى هذه الرسالة. تُحفظ في سجل التدقيق."
     },
     "toasts": {
-      "dropzone": "رفع الملفات غير متصل بعد.",
-      "fileReceived": "تم استلام «{{filename}}» (تجريبي فقط — الاستيراد غير متصل).",
-      "template": {
-        "companies": "تنزيل قالب الشركات غير متصل بعد.",
-        "events": "تنزيل قالب الفعاليات غير متصل بعد.",
-        "users": "تنزيل قالب المستخدمين غير متصل بعد.",
-        "attendance": "تنزيل قالب الحضور غير متصل بعد."
-      },
-      "errorReport": "تنزيل تقرير الأخطاء غير متصل بعد.",
       "approved": "تم قبول المطالبة. أصبح صاحبها يدير صفحة الشركة.",
-      "rejected": "تم رفض المطالبة."
+      "rejected": "تم رفض المطالبة.",
+      "nothingToImport": "لم يجتز أي صف في هذا الملف الفحص.",
+      "importConfirmed": "بدأ الاستيراد. تُضاف الصفوف خلال دقيقة."
     },
-    "importsDemoNote": "الاستيراد غير متصل بعد. الملفات أدناه أمثلة.",
     "errors": {
       "alreadyDecided": "تم البت في هذه المطالبة بالفعل. تم تحديث القائمة.",
       "generic": "تعذّر حفظ القرار. حاول مرة أخرى."
+    },
+    "kinds": {
+      "COMPANIES": "الشركات",
+      "EVENTS": "الفعاليات",
+      "USERS": "الأعضاء",
+      "ATTENDANCE": "الحضور"
+    },
+    "importStatus": {
+      "VALIDATING": "قيد الفحص",
+      "PREVIEW_READY": "بانتظارك",
+      "PROCESSING": "قيد الاستيراد",
+      "DONE": "اكتمل",
+      "DONE_WITH_ERRORS": "اكتمل مع أخطاء",
+      "FAILED": "لا شيء للاستيراد",
+      "CANCELLED": "ملغى"
+    },
+    "importDetails": {
+      "previewReady": "{{ready}} من {{total}} صف جاهزة",
+      "processing": "{{done}} من {{total}} صف",
+      "failed": "لم يجتز أي صف الفحص · {{errors}} أخطاء",
+      "done": "أُضيف {{added}} · تُخطّي {{skipped}}"
+    },
+    "preview": {
+      "description": "{{kind}}: {{ready}} صفًا جاهزة وسيُتخطّى {{refused}}. لا يُحفظ شيء حتى تؤكد.",
+      "result": "أُضيف {{added}} وتُخطّي {{skipped}} من {{total}} صف.",
+      "rowsTitle_zero": "الصفوف الأولى",
+      "rowsTitle_one": "الصف الأول",
+      "rowsTitle_two": "أول صفين",
+      "rowsTitle_few": "أول {{count}} صفوف",
+      "rowsTitle_many": "أول {{count}} صفًا",
+      "rowsTitle_other": "أول {{count}} صف",
+      "row": "الصف",
+      "rowNumber": "الصف {{row}}",
+      "errorsTitle_zero": "لا مشكلات",
+      "errorsTitle_one": "مشكلة واحدة",
+      "errorsTitle_two": "مشكلتان",
+      "errorsTitle_few": "{{count}} مشكلات",
+      "errorsTitle_many": "{{count}} مشكلة",
+      "errorsTitle_other": "{{count}} مشكلة",
+      "confirm_zero": "استيراد",
+      "confirm_one": "استيراد صف واحد",
+      "confirm_two": "استيراد صفين",
+      "confirm_few": "استيراد {{count}} صفوف",
+      "confirm_many": "استيراد {{count}} صفًا",
+      "confirm_other": "استيراد {{count}} صف"
+    },
+    "importErrors": {
+      "tooLarge": "حجم الملف أكبر من 5 ميجابايت.",
+      "forbidden": "دورك لا يسمح بهذا الاستيراد.",
+      "scanUnavailable": "لا يمكن فحص الملفات من الفيروسات الآن، لذلك الرفع متوقف مؤقتًا.",
+      "invalid": "لا يمكن استيراد هذا الملف. راجعه مع القالب.",
+      "invalidWith": "لا يمكن استيراد هذا الملف: {{detail}}",
+      "alreadyConfirmed": "تم تأكيد هذا الاستيراد بالفعل.",
+      "generic": "تعذر استيراد الملف. حاول مرة أخرى."
     }
   },
   "verification": {
