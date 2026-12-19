@@ -49,3 +49,4 @@ export {
 } from './services/exports.service';
 export { DATASET_FILTERS, MAX_EXPORT_ROWS } from './services/export-datasets.service';
 export { EXPORT_FREQUENCIES, type ExportFrequency, type ExportSchedule } from './domain/export-schedule';
+export { DataRequestsService, DATA_REQUEST_TYPES, type DataRequestView } from './services/data-requests.service';

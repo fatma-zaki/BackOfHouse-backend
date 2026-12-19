@@ -9,6 +9,8 @@ import { AdminImportsController } from './imports/admin-imports.controller';
 import { AdminAnalyticsController } from './analytics/admin-analytics.controller';
 import { AdminReportsController } from './analytics/admin-reports.controller';
 import { AdminExportsController } from './analytics/admin-exports.controller';
+import { AdminDataRequestsController } from './users/admin-data-requests.controller';
+import { AdminSearchController } from './search/admin-search.controller';
 import { AdminBroadcastsController } from './broadcasts/admin-broadcasts.controller';
 import { AccessModule } from '../../modules/access';
 import { BackofficeModule } from '../../modules/backoffice';
@@ -93,6 +95,8 @@ import { AdminVerificationController } from './verification/admin-verification.c
     AdminAnalyticsController,
     AdminReportsController,
     AdminExportsController,
+    AdminDataRequestsController,
+    AdminSearchController,
     AdminVerificationController,
     AdminUsersController,
     AdminNotesController,

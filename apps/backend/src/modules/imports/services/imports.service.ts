@@ -546,10 +546,13 @@ export class ImportsService {
             ? {
                 status: job.skipped + skippedNow > 0 ? 'DONE_WITH_ERRORS' : 'DONE',
                 finishedAt: this.clock.now(),
+                // The rows (emails, phones) are written now: keep no copy of them (PDPL).
+                plan: [],
               }
             : {}),
         },
       });
+      if (finished) await tx.importUpload.update({ where: { id: job.uploadId }, data: { rows: [] } });
       if (finished) {
         await this.audit.record({
           actor: { type: AuditActorType.SYSTEM },

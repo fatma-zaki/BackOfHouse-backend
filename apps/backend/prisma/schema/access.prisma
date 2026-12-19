@@ -66,6 +66,7 @@ model StaffAccount {
   savedReports         SavedReport[]       @relation("SavedReportOwner")
   dataExports          DataExport[]        @relation("ExportRequestedBy")
   scheduledExports     ScheduledExport[]   @relation("ScheduledExportOwner")
+  dataRequests         DataRequest[]       @relation("DataRequestedBy")
 
   @@unique([email], map: "uq_staff_accounts__email")
   @@index([role, status], map: "ix_staff_accounts__role_status")

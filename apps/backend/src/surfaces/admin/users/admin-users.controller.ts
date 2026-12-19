@@ -69,7 +69,7 @@ interface UserStats {
   reports_against: number;
 }
 
-function presentRow(r: UserAdminRowView, points: number | null) {
+export function presentUserRow(r: UserAdminRowView, points: number | null) {
   return {
     id: r.id,
     full_name: r.fullName,
@@ -87,7 +87,7 @@ function presentRow(r: UserAdminRowView, points: number | null) {
 /** contracts/admin `UserAdminDetail`. */
 function presentDetail(d: UserAdminDetailView, stats: UserStats) {
   return {
-    user: presentRow(d.user, stats.points),
+    user: presentUserRow(d.user, stats.points),
     email: d.email,
     phone: d.phone,
     university: null,
@@ -120,8 +120,8 @@ export class AdminUsersController {
   async list(@CurrentActor() actor: Actor | undefined, @Query() query: UsersQueryDto) {
     const { items, total, counts } = await this.users.list(actor, query);
     const balances = await this.points.balancesOf(items.map((r) => r.id));
-    return new Page<ReturnType<typeof presentRow>, OffsetPageMeta>(
-      items.map((r) => presentRow(r, balances.get(r.id) ?? 0)),
+    return new Page<ReturnType<typeof presentUserRow>, OffsetPageMeta>(
+      items.map((r) => presentUserRow(r, balances.get(r.id) ?? 0)),
       {
         page: query.page,
         page_size: query.page_size,

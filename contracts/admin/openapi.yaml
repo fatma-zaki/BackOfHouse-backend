@@ -4598,7 +4598,9 @@ paths:
         - Admin dashboards
       summary: Global admin search (users, companies, opportunities)
       operationId: getAdminSearch
-      description: Results are filtered to what the caller's role can open.
+      description: >-
+        Members, companies and listings whose name or title matches `q` (at least 2 characters), five of each, only the
+        kinds the caller's role can open (users.view, companies.view, opportunities.view); the others are empty.
       x-phase: '8'
       parameters:
         - name: q
@@ -5822,12 +5824,54 @@ paths:
       security:
         - adminSession: []
   /users/{id}/data-requests:
+    get:
+      tags:
+        - Admin users
+      summary: A member's data requests
+      operationId: getAdminUsersIdDataRequests
+      description: '**Permission:** `users.data_requests`'
+      x-phase: '8'
+      x-permission: users.data_requests
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DataRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+        - adminSession: []
     post:
       tags:
         - Admin users
       summary: Fulfil a data request (download or delete)
       operationId: postAdminUsersIdDataRequests
-      description: '**Permission:** `users.data_requests`'
+      description: |-
+        On the member's behalf (PDPL): DOWNLOAD emails the member a link to a copy of their data (7 days); DELETE
+        erases the account (see contracts/app POST /me/data-requests). `job_id` is the data request's id. One open
+        request of each type per member (409). Audit: data_request.create.
+
+        **Permission:** `users.data_requests`
       x-phase: '8'
       x-permission: users.data_requests
       parameters:
@@ -6601,6 +6645,53 @@ components:
         - url
         - mime
         - purpose
+    DataRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+            - DOWNLOAD
+            - DELETE
+        status:
+          type: string
+          enum:
+            - QUEUED
+            - PROCESSING
+            - DONE
+            - FAILED
+        requested_by:
+          type: string
+          enum:
+            - MEMBER
+            - STAFF
+        created_at:
+          type: string
+          format: date-time
+        due_at:
+          type: string
+          format: date-time
+          description: 'PDPL deadline: 30 days after the request'
+        completed_at:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        expires_at:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+      required:
+        - id
+        - type
+        - status
+        - requested_by
+        - created_at
+        - due_at
     JobAccepted:
       type: object
       properties:

@@ -140,3 +140,50 @@ model ScheduledExport {
   @@map("scheduled_exports")
   @@schema("app")
 }
+
+enum DataRequestType {
+  DOWNLOAD
+  DELETE
+
+  @@map("data_request_type")
+  @@schema("app")
+}
+
+enum DataRequestStatus {
+  QUEUED
+  PROCESSING
+  DONE
+  FAILED
+
+  @@map("data_request_status")
+  @@schema("app")
+}
+
+/// A data subject request (PDPL, D10): a copy of the member's data, or erasing their
+/// account. Asked by the member (contracts/app POST /me/data-requests) or by a Super admin
+/// on their behalf; carried out by the `data-requests.process` job well before `due_at`.
+model DataRequest {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  userId             String            @map("user_id") @db.Uuid
+  type               DataRequestType
+  status             DataRequestStatus @default(QUEUED)
+  requestedByStaffId String?           @map("requested_by_staff_id") @db.Uuid
+  attempts           Int               @default(0)
+  /// PDPL: answered within 30 days of the request.
+  dueAt              DateTime          @map("due_at") @db.Timestamptz(6)
+  /// DOWNLOAD: the file in the private bucket, removed when the link expires.
+  bucket             String?
+  path               String?
+  expiresAt          DateTime?         @map("expires_at") @db.Timestamptz(6)
+  completedAt        DateTime?         @map("completed_at") @db.Timestamptz(6)
+  lastError          String?           @map("last_error")
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user               User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_data_requests__user_id")
+  requestedBy        StaffAccount?     @relation("DataRequestedBy", fields: [requestedByStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_data_requests__requested_by_staff_id")
+
+  @@index([status, createdAt], map: "ix_data_requests__status_created")
+  @@index([userId, createdAt(sort: Desc)], map: "ix_data_requests__user_created")
+  @@map("data_requests")
+  @@schema("app")
+}

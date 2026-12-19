@@ -38,6 +38,9 @@ import { AppEventsController } from './events/app-events.controller';
  * live in src/modules. Feature modules are added as RouterModule children in
  * surfaces.module.ts.
  */
+import { BackofficeModule } from '../../modules/backoffice';
+import { AppDataRequestsController } from './me/app-data-requests.controller';
+
 @Module({
   imports: [
     SettingsModule,
@@ -52,6 +55,8 @@ import { AppEventsController } from './events/app-events.controller';
     EngagementModule,
     EventsModule,
     SupportModule,
+    // PDPL data requests (the back office answers them).
+    BackofficeModule,
   ],
   controllers: [
     AppMetaController,
@@ -69,6 +74,7 @@ import { AppEventsController } from './events/app-events.controller';
     AppPointsController,
     AppRewardsController,
     AppEventsController,
+    AppDataRequestsController,
   ],
   providers: [AppUserAssembler],
 })
