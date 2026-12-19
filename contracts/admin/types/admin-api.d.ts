@@ -1719,7 +1719,7 @@ export interface paths {
         };
         /**
          * Global admin search (users, companies, opportunities)
-         * @description Results are filtered to what the caller's role can open.
+         * @description Members, companies and listings whose name or title matches `q` (at least 2 characters), five of each, only the kinds the caller's role can open (users.view, companies.view, opportunities.view); the others are empty.
          */
         get: operations["getAdminSearch"];
         put?: never;
@@ -2105,11 +2105,19 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * A member's data requests
+         * @description **Permission:** `users.data_requests`
+         */
+        get: operations["getAdminUsersIdDataRequests"];
         put?: never;
         /**
          * Fulfil a data request (download or delete)
-         * @description **Permission:** `users.data_requests`
+         * @description On the member's behalf (PDPL): DOWNLOAD emails the member a link to a copy of their data (7 days); DELETE
+         *     erases the account (see contracts/app POST /me/data-requests). `job_id` is the data request's id. One open
+         *     request of each type per member (409). Audit: data_request.create.
+         *
+         *     **Permission:** `users.data_requests`
          */
         post: operations["postAdminUsersIdDataRequests"];
         delete?: never;
@@ -2413,6 +2421,25 @@ export interface components {
             name?: string;
             /** @enum {string} */
             purpose: "AVATAR" | "COMPANY_LOGO" | "COMPANY_COVER" | "PORTFOLIO" | "VERIFICATION_DOC" | "ARTICLE_COVER" | "EVENT_COVER" | "REWARD_IMAGE" | "IMPORT_FILE" | "TICKET_ATTACHMENT";
+        };
+        DataRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "DOWNLOAD" | "DELETE";
+            /** @enum {string} */
+            status: "QUEUED" | "PROCESSING" | "DONE" | "FAILED";
+            /** @enum {string} */
+            requested_by: "MEMBER" | "STAFF";
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description PDPL deadline: 30 days after the request
+             */
+            due_at: string;
+            completed_at?: string | null;
+            expires_at?: string | null;
         };
         JobAccepted: {
             /** Format: uuid */
@@ -7393,6 +7420,33 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAdminUsersIdDataRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DataRequest"][];
+                    };
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

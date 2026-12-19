@@ -1,3 +1,4 @@
+import { useSession } from '@/app/providers/session'
 import { useTranslation } from 'react-i18next'
 import { CardSkeleton } from '@/components/shared/card-skeleton'
 import { ErrorState } from '@/components/shared/error-state'
@@ -12,6 +13,7 @@ import { UserDetailHeader } from '@/features/users/components/user-detail-header
 import { UserDetailKpiGrid } from '@/features/users/components/user-detail-kpi-grid'
 import { UserDetailMainPanel } from '@/features/users/components/user-detail-main-panel'
 import { UserDetailNotes } from '@/features/users/components/user-detail-notes'
+import { UserDetailDataRequests } from '@/features/users/components/user-detail-data-requests'
 import { UserDetailProfileCard } from '@/features/users/components/user-detail-profile-card'
 import { useUserDetail } from '@/features/users/hooks/use-user-detail'
 
@@ -62,6 +64,7 @@ function UserDetailLoadingSkeleton({ label }: { label: string }) {
 
 export function UserDetailView({ userId }: UserDetailViewProps) {
   const { t } = useTranslation()
+  const canDataRequests = useSession().hasPermission('users.data_requests')
   const { data, isPending, isError, error, refetch } = useUserDetail({
     userId,
     enabled: Boolean(userId),
@@ -113,6 +116,9 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
         <div className="flex flex-col gap-4">
           <UserDetailProfileCard profile={data.profile} />
           <UserDetailAdminActions user={data} />
+          {canDataRequests ? (
+            <UserDetailDataRequests userId={userId} />
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

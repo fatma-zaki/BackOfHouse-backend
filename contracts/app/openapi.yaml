@@ -1385,6 +1385,54 @@ paths:
         '413': { description: 'File too large (`FILE_TOO_LARGE`)' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
+  /me/data-requests:
+    get:
+      x-phase: '8'
+      tags: [Me]
+      summary: My data requests (PDPL), newest first
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/DataRequest' }
+    post:
+      x-phase: '8'
+      tags: [Me]
+      summary: Ask for a copy of my data, or to delete my account (PDPL)
+      description: >-
+        For individuals and Company Accounts. DOWNLOAD: within minutes the member gets an email with a link to a JSON
+        file of everything the platform holds about them, valid 7 days. DELETE: the account is erased (name, email,
+        phone, profile, comments, follows, devices and documents removed; applications, points and tickets stay
+        without the person); the member is signed out and cannot sign in again. A company the account ran stays listed,
+        unclaimed. One open request of each type at a time (409 CONFLICT). Answered well within the 30 days PDPL allows
+        (`due_at`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [DOWNLOAD, DELETE] }
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/DataRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /me/support/tickets:
     get:
       x-phase: '7'
@@ -2036,6 +2084,17 @@ components:
               data: { $ref: '#/components/schemas/SupplierResponse' }
 
   schemas:
+    DataRequest:
+      type: object
+      required: [id, type, status, created_at, due_at, completed_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [DOWNLOAD, DELETE] }
+        status: { type: string, enum: [QUEUED, PROCESSING, DONE, FAILED] }
+        created_at: { type: string, format: date-time }
+        due_at: { type: string, format: date-time, description: 'PDPL deadline: 30 days after the request' }
+        completed_at: { type: [string, 'null'], format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time, description: 'DOWNLOAD: until when the emailed link works' }
     # ── Shared ──────────────────────────────────────────────────────────────
     Error:
       type: object

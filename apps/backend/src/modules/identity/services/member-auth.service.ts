@@ -223,6 +223,43 @@ export class MemberAuthService {
     return created.userId;
   }
 
+  /**
+   * Erases a member's account (PDPL data request, run by the back office): the sign-in
+   * account is deleted and the users row stays, anonymised, so history keeps its shape.
+   * Sign-in codes, sign-out records and activity days go. Idempotent.
+   */
+  async eraseAccount(tx: Tx, userId: string, at: Date): Promise<void> {
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { phone: true, deletedAt: true } });
+    if (!user || user.deletedAt) return;
+    await tx.phoneSignInCode.deleteMany({
+      where: { OR: [{ userId }, ...(user.phone ? [{ phone: user.phone }] : [])] },
+    });
+    await tx.revokedMemberSession.deleteMany({ where: { userId } });
+    await tx.userActivityDay.deleteMany({ where: { userId } });
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        fullName: 'Deleted member',
+        fullNameNormalized: '',
+        email: `deleted-${userId}@deleted.invalid`,
+        phone: null,
+        emailVerifiedAt: null,
+        phoneVerifiedAt: null,
+        status: 'SUSPENDED',
+        suspendedAt: at,
+        sessionsRevokedAt: at,
+        lastSignInAt: null,
+        lastActiveAt: null,
+        deletedAt: at,
+      },
+    });
+  }
+
+  /** The sign-in account of an erased member; after the database changes are committed. */
+  async deleteSignIn(userId: string): Promise<void> {
+    await this.provider.deleteUser(userId);
+  }
+
   async login(input: unknown): Promise<AuthTokens> {
     const data = parse(loginSchema, input);
     const tokens = await this.provider.signInWithPassword(data.email, data.password);

@@ -14,6 +14,7 @@ export const APP_TABLES = [
   'app.event_unmatched_scans',
   'app.event_registrations',
   'app.events',
+  'app.data_requests',
   'app.data_exports',
   'app.scheduled_exports',
   'app.saved_reports',

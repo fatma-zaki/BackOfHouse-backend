@@ -21,7 +21,7 @@ export type ListingsFilters = {
   sort: ListingsSortId
 }
 
-const TAB_STATUS: Record<ListingsTabId, ApiOpportunity['status']> = {
+export const TAB_STATUS: Record<ListingsTabId, ApiOpportunity['status']> = {
   pending: 'IN_REVIEW',
   changesRequested: 'CHANGES_REQUESTED',
   live: 'PUBLISHED',

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useSession } from '@/app/providers/session'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
@@ -20,6 +21,7 @@ import {
   approveListing,
   closeListing,
   reviewListing,
+  TAB_STATUS,
   type ListingsFilters,
 } from '@/features/listings/api/get-listings-review'
 import { ListingsApprovedDialog } from '@/features/listings/components/listings-approved-dialog'
@@ -36,6 +38,7 @@ import { listingsKeys } from '@/features/listings/query-keys'
 import {
   REVIEW_REASONS,
   type ApiOpportunityType,
+  type ListingsTabId,
   type ReviewReason,
 } from '@/features/listings/types/listings.types'
 import { apiErrorCode } from '@/lib/api-client'
@@ -61,14 +64,18 @@ export function ListingsDashboard() {
   const queryClient = useQueryClient()
   const canReview = useSession().hasPermission('opportunities.review')
 
+  // A link from the top-bar search opens one listing: `?id=` on its status's tab.
+  const [searchParams] = useSearchParams()
+  const linkedId = searchParams.get('id')
+  const linkedTab = searchParams.get('tab') as ListingsTabId | null
   const [filters, setFilters] = useState<ListingsFilters>({
-    tab: 'pending',
+    tab: linkedTab && linkedTab in TAB_STATUS ? linkedTab : 'pending',
     type: 'all',
     city: 'all',
     companyId: 'all',
     sort: 'oldest',
   })
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(linkedId)
   const [note, setNote] = useState('')
   const [rejectOpen, setRejectOpen] = useState(false)
   const [changesOpen, setChangesOpen] = useState(false)

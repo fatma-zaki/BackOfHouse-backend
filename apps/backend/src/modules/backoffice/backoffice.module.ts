@@ -11,6 +11,7 @@ import { BulkUserActionsHandler } from './handlers/bulk-user-actions.handler';
 import { ExportEventsHandler } from './handlers/export-events.handler';
 import { ExportDatasetsService } from './services/export-datasets.service';
 import { ExportsService } from './services/exports.service';
+import { DataRequestsService } from './services/data-requests.service';
 import { AuditLogService } from './services/audit-log.service';
 import { DashboardsService } from './services/dashboards.service';
 import { SupportContextService } from './services/support-context.service';
@@ -38,6 +39,7 @@ import { UsersAdminService } from './services/users-admin.service';
     ReportsService,
     ExportDatasetsService,
     ExportsService,
+    DataRequestsService,
     BulkUserActionsHandler,
     ExportEventsHandler,
   ],
@@ -51,6 +53,7 @@ import { UsersAdminService } from './services/users-admin.service';
     AnalyticsService,
     ReportsService,
     ExportsService,
+    DataRequestsService,
   ],
 })
 export class BackofficeModule implements OnModuleInit {
@@ -59,6 +62,7 @@ export class BackofficeModule implements OnModuleInit {
   constructor(
     private readonly jobs: JobsService,
     private readonly exports: ExportsService,
+    private readonly dataRequests: DataRequestsService,
   ) {}
 
   onModuleInit(): void {
@@ -70,6 +74,15 @@ export class BackofficeModule implements OnModuleInit {
     this.jobs.defineCron('exports.schedule', '* * * * *', async () => {
       const queued = await this.exports.runSchedules();
       if (queued > 0) this.logger.log({ queued }, 'Queued scheduled exports');
+    });
+    // Data subject requests (PDPL): answered within minutes; download files removed after 7 days.
+    this.jobs.defineCron('data-requests.process', '* * * * *', async () => {
+      const done = await this.dataRequests.processDue();
+      if (done > 0) this.logger.log({ done }, 'Answered data requests');
+    });
+    this.jobs.defineCron('data-requests.purge', '35 3 * * *', async () => {
+      const purged = await this.dataRequests.purgeDownloads();
+      if (purged > 0) this.logger.log({ purged }, 'Removed expired data request files');
     });
     this.jobs.defineCron('exports.expire', '*/15 * * * *', async () => {
       const expired = await this.exports.expireDue();
