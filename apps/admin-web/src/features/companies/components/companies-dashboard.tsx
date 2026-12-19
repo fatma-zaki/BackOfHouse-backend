@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { ErrorState } from '@/components/shared/error-state'
 import { SearchInput } from '@/components/shared/search-input'
 import type { CompaniesFilters } from '@/features/companies/api/get-companies-dashboard'
@@ -29,9 +30,12 @@ const INITIAL: CompaniesFilters = {
 
 export function CompaniesDashboard() {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState<CompaniesFilters>(INITIAL)
+  // `?q=` from the top-bar search starts the list filtered.
+  const [searchParams] = useSearchParams()
+  const linkedQ = searchParams.get('q') ?? ''
+  const [filters, setFilters] = useState<CompaniesFilters>({ ...INITIAL, q: linkedQ })
   const [viewId, setViewId] = useState<string | null>(null)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(linkedQ)
 
   // Search after a pause in typing, not on every key.
   useEffect(() => {

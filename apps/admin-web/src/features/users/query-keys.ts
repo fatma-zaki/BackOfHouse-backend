@@ -10,4 +10,6 @@ export const usersKeys = {
     [...usersKeys.detail(userId), 'applications'] as const,
   events: (userId: string) => [...usersKeys.detail(userId), 'events'] as const,
   notes: (userId: string) => [...usersKeys.detail(userId), 'notes'] as const,
+  dataRequests: (userId: string) =>
+    [...usersKeys.detail(userId), 'dataRequests'] as const,
 }

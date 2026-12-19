@@ -94,14 +94,20 @@
     "openMenu": "Open navigation menu",
     "searchPlaceholder": "Search users, companies, listings...",
     "noSearchResults": "No results for “{{q}}”",
-    "searchGroupPages": "Pages",
     "notifications": "Notifications",
     "notificationsEmpty": "You’re all caught up.",
     "markAllAsRead": "Mark all as read",
     "userMenu": "Account menu",
     "signOut": "Sign out",
     "notificationsLoading": "Loading notifications…",
-    "notificationsError": "Couldn't load notifications."
+    "notificationsError": "Couldn't load notifications.",
+    "searching": "Searching…",
+    "searchGroups": {
+      "pages": "Page",
+      "users": "Member",
+      "companies": "Company",
+      "listings": "Listing"
+    }
   },
   "overview": {
     "description": "Here's what's happening across Back of House this month.",
@@ -1075,6 +1081,49 @@
       "invalid": "Check the details and try again.",
       "invalidWith": "Check the details: {{detail}}.",
       "generic": "Something went wrong. Try again."
+    },
+    "dataRequests": {
+      "title": "Data requests (PDPL)",
+      "description": "On the member's behalf: send them a copy of their data, or delete their account. Answered within minutes.",
+      "actions": {
+        "DOWNLOAD": "Send them a copy of their data",
+        "DELETE": "Delete their account"
+      },
+      "types": {
+        "DOWNLOAD": "Copy of their data",
+        "DELETE": "Account deletion"
+      },
+      "by": {
+        "MEMBER": "Asked by the member",
+        "STAFF": "Asked by staff"
+      },
+      "statuses": {
+        "QUEUED": "Queued",
+        "PROCESSING": "In progress",
+        "DONE": "Done",
+        "FAILED": "Failed"
+      },
+      "confirm": {
+        "DOWNLOAD": {
+          "title": "Send a copy of their data?",
+          "description": "The member gets an email with a link to everything the platform holds about them, valid 7 days.",
+          "action": "Send the copy"
+        },
+        "DELETE": {
+          "title": "Delete this account?",
+          "description": "Their name, email, phone, profile, comments and documents are erased and they are signed out for good. Applications, points and tickets stay without the person. This cannot be undone.",
+          "action": "Delete the account"
+        }
+      },
+      "toasts": {
+        "DOWNLOAD": "The copy is being prepared. The member gets an email.",
+        "DELETE": "The account is being deleted."
+      },
+      "errors": {
+        "open": "A request of this kind is already in progress.",
+        "deleted": "This account has already been deleted.",
+        "generic": "Couldn't send the request. Please try again."
+      }
     }
   },
   "companies": {

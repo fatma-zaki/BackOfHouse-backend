@@ -1,8 +1,9 @@
-import { Search } from 'lucide-react'
+import { Building2, Briefcase, Loader2, Search, UserRound } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '@/app/providers/session'
+import { useAdminSearch } from '@/features/search/search-api'
 import { cn } from '@/lib/utils'
 import { navigationFor, type AdminNavItem } from './admin-navigation'
 
@@ -11,11 +12,26 @@ const MAX_RESULTS = 8
 type SearchHit = {
   key: string
   label: string
+  /** Secondary text (a company's city, a listing's company). */
+  detail?: string
+  group: 'pages' | 'users' | 'companies' | 'listings'
   path: string
   Icon: AdminNavItem['icon']
 }
 
-/** Topbar search across admin nav pages (demo — not a backend search API). */
+/** The listings tab a status lives on (features/listings). */
+const LISTING_TAB: Record<string, string> = {
+  IN_REVIEW: 'pending',
+  CHANGES_REQUESTED: 'changesRequested',
+  PUBLISHED: 'live',
+  REJECTED: 'rejected',
+  CLOSED: 'closed',
+}
+
+/**
+ * Topbar search: the admin pages the role can open, then members, companies and listings
+ * from `GET /search` (only the kinds the role can open).
+ */
 export function AdminGlobalSearch() {
   const { t } = useTranslation()
   const { role } = useSession()
@@ -35,16 +51,43 @@ export function AdminGlobalSearch() {
           label: t(item.labelKey),
           path: item.path,
           Icon: item.icon,
+          group: 'pages' as const,
         })),
       ),
     [role, t],
   )
 
   const q = query.trim().toLowerCase()
-  const results = q
-    ? index
-        .filter((item) => item.label.toLowerCase().includes(q))
-        .slice(0, MAX_RESULTS)
+  const remote = useAdminSearch(query)
+  const pages = q ? index.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 4) : []
+  const results: SearchHit[] = q
+    ? [
+        ...pages,
+        ...remote.data.users.map((u) => ({
+          key: `user-${u.id}`,
+          label: u.full_name,
+          detail: u.city ?? undefined,
+          group: 'users' as const,
+          path: `/admin/users/${u.id}`,
+          Icon: UserRound,
+        })),
+        ...remote.data.companies.map((c) => ({
+          key: `company-${c.id}`,
+          label: c.name,
+          detail: c.city ?? undefined,
+          group: 'companies' as const,
+          path: `/admin/companies?q=${encodeURIComponent(c.name)}`,
+          Icon: Building2,
+        })),
+        ...remote.data.opportunities.map((o) => ({
+          key: `listing-${o.id}`,
+          label: o.title,
+          detail: o.company?.name,
+          group: 'listings' as const,
+          path: `/admin/listings?id=${o.id}&tab=${LISTING_TAB[o.status] ?? 'pending'}`,
+          Icon: Briefcase,
+        })),
+      ].slice(0, MAX_RESULTS + 8)
     : []
 
   const go = (hit: SearchHit) => {
@@ -110,8 +153,9 @@ export function AdminGlobalSearch() {
           className="absolute inset-x-0 top-[calc(100%+6px)] z-50 flex flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5 shadow-md"
         >
           {results.length === 0 ? (
-            <span className="px-3 py-3 text-[13px] text-muted-foreground">
-              {t('header.noSearchResults', { q: query.trim() })}
+            <span className="flex items-center gap-2 px-3 py-3 text-[13px] text-muted-foreground">
+              {remote.isFetching ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+              {remote.isFetching ? t('header.searching') : t('header.noSearchResults', { q: query.trim() })}
             </span>
           ) : (
             results.map((hit, index) => {
@@ -133,11 +177,12 @@ export function AdminGlobalSearch() {
                   onClick={() => go(hit)}
                 >
                   <Icon className="size-4 shrink-0 stroke-[1.8]" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground" dir="auto">
                     {hit.label}
+                    {hit.detail ? <span className="ms-1.5 text-[11px] font-normal text-muted-foreground">{hit.detail}</span> : null}
                   </span>
                   <span className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">
-                    {t('header.searchGroupPages')}
+                    {t(`header.searchGroups.${hit.group}`)}
                   </span>
                 </button>
               )
