@@ -1725,5 +1725,22 @@
   "supportRateCommentHint": "Anything to add? (optional)",
   "supportRateSubmit": "Send rating",
   "supportRatedGood": "You said we solved it. Thank you.",
-  "supportRatedBad": "You said we didn't solve it. Thanks for telling us."
+  "supportRatedBad": "You said we didn't solve it. Thanks for telling us.",
+  "privacyTitle": "Privacy & your data",
+  "privacyIntro": "You can get a copy of everything we hold about you, or delete your account. Both are your rights under the Personal Data Protection Law.",
+  "privacyCopyTitle": "A copy of your data",
+  "privacyCopyBody": "We'll email you a link to a file with your account, profile, applications, events, points and support requests. The link works for 7 days.",
+  "privacyCopyAction": "Email me a copy",
+  "privacyCopyRequested": "Request received. We'll email you the link within a few minutes.",
+  "privacyCopyPending": "We're preparing your file and will email you the link when it's ready.",
+  "privacyCopySent": "We emailed you the link. It works until {date}.",
+  "@privacyCopySent": {"placeholders": {"date": {"type": "String"}}},
+  "privacyDeleteTitle": "Delete your account",
+  "privacyDeleteBody": "This removes your name, email, phone, profile, comments, follows and documents, and you lose your points and rewards. Applications and support requests stay without your name. This can't be undone.",
+  "privacyDeleteCompanyNote": "Your company page stays listed, without an account to manage it.",
+  "privacyDeleteAction": "Delete my account",
+  "privacyDeleteConfirmTitle": "Delete your account?",
+  "privacyDeleteConfirmBody": "Your account will be deleted within a few minutes and you'll be signed out now. You won't be able to sign in again or get it back.",
+  "privacyDeleteRequested": "Your account is being deleted. You've been signed out.",
+  "privacyDeletePending": "Your account is being deleted. This takes a few minutes."
 }

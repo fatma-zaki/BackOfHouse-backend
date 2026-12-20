@@ -16,7 +16,7 @@ app version), profile (experience, projects, skills), the company and
 professional directories, the company workspace and portfolio, verification,
 notifications, opportunities, applications, company listings, applicants,
 supplier requests, events (with registration), points, news (save, like,
-comments), rewards (catalog and redeem) and support requests. Each mock enforces the rules below, so it shows the expected behaviour:
+comments), rewards (catalog and redeem), support requests and data requests (copy / delete account). Each mock enforces the rules below, so it shows the expected behaviour:
 see `lib/features/*/data/`.
 
 ---
@@ -96,6 +96,7 @@ never relies on hiding screens alone.
 |---|---|---|
 | `/me/*` (profile, verification, applications, points, notifications) | ✓ | 403 `FORBIDDEN` |
 | Support: `/support/*`, `/me/support/*` | ✓ | ✓ (shared by the company's team) |
+| Data requests: `/me/data-requests` | ✓ | ✓ |
 | Discover: `/events`, `/opportunities`, `/companies`, `/professionals`, `/discover/counts` | ✓ | 403 `FORBIDDEN` |
 | `/rewards/*` | ✓ | 403 `FORBIDDEN` |
 | `/news` read, comments read | ✓ | ✓ |
@@ -372,6 +373,8 @@ response schemas are in `openapi.yaml`.
 | GET | `/me/support/tickets`, `/me/support/tickets/{id}` | My requests / one with its messages |
 | POST | `/me/support/tickets/{id}/messages` | Reply (reopens waiting or solved; closed is 409 `INVALID_TRANSITION`) |
 | POST | `/me/support/tickets/{id}/rating` | Rate once, when `can_rate` |
+| GET | `/me/data-requests` | My data requests (PDPL), newest first |
+| POST | `/me/data-requests` | `DOWNLOAD` (emailed link, 7 days) or `DELETE` (erases the account; the app signs out). One open of each type (409 `CONFLICT`) |
 
 ### Company
 

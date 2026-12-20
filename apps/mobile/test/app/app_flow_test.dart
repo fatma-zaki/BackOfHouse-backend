@@ -324,4 +324,53 @@ void main() {
     expect(find.text('You said we solved it. Thank you.'), findsOne);
     expect(find.text('Did we solve it?'), findsNothing);
   });
+
+  testWidgets(
+    'a member asks for a copy of their data, then deletes the account',
+    (tester) async {
+      await _launch(tester);
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.tap(find.text('Sign in'));
+      await _settle(tester);
+      await tester.enterText(find.byType(EditableText).at(0), 'sara@crew.sa');
+      await tester.enterText(find.byType(EditableText).at(1), 'abc12345');
+      await tester.ensureVisible(find.text('Sign in').first);
+      await tester.tap(find.text('Sign in').first);
+      await _settle(tester);
+
+      // Profile → settings → Privacy & your data.
+      await tester.tap(find.text('Profile').last);
+      await _settle(tester);
+      await tester.tap(find.byIcon(AppIcons.settings));
+      await _settle(tester);
+      await tester.tap(find.text('Privacy & your data'));
+      await _settle(tester);
+
+      // A copy: the button gives way to "preparing".
+      await tester.tap(find.text('Email me a copy'));
+      await _settle(tester);
+      expect(
+        find.text(
+          "We're preparing your file and will email you the link when it's ready.",
+        ),
+        findsOne,
+      );
+      expect(find.text('Email me a copy'), findsNothing);
+
+      // Delete: confirm, then the member is signed out.
+      await tester.ensureVisible(find.text('Delete my account'));
+      await tester.tap(find.text('Delete my account'));
+      await _settle(tester);
+      expect(find.text('Delete your account?'), findsOne);
+      await tester.tap(find.text('Delete my account').last);
+      await _settle(tester);
+
+      expect(
+        find.text("Your account is being deleted. You've been signed out."),
+        findsOne,
+      );
+      expect(find.text('Privacy & your data'), findsNothing);
+      expect(find.text('Sign in'), findsWidgets);
+    },
+  );
 }

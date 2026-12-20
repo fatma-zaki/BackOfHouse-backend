@@ -35,6 +35,9 @@ abstract final class AppRoutes {
   static const String supportNew = '/support/new';
   static String supportTicket(String id) => '$support/$id';
 
+  /// Privacy & your data: a copy of my data, or deleting my account.
+  static const String privacy = '/privacy';
+
   static String company(String id) => '$companies/$id';
   static String opportunity(String id) => '$opportunities/$id';
   static String applyToOpportunity(String id) => '$opportunities/$id/apply';

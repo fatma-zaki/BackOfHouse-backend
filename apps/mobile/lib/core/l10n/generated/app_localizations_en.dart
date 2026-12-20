@@ -3293,4 +3293,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get supportRatedBad =>
       'You said we didn\'t solve it. Thanks for telling us.';
+
+  @override
+  String get privacyTitle => 'Privacy & your data';
+
+  @override
+  String get privacyIntro =>
+      'You can get a copy of everything we hold about you, or delete your account. Both are your rights under the Personal Data Protection Law.';
+
+  @override
+  String get privacyCopyTitle => 'A copy of your data';
+
+  @override
+  String get privacyCopyBody =>
+      'We\'ll email you a link to a file with your account, profile, applications, events, points and support requests. The link works for 7 days.';
+
+  @override
+  String get privacyCopyAction => 'Email me a copy';
+
+  @override
+  String get privacyCopyRequested =>
+      'Request received. We\'ll email you the link within a few minutes.';
+
+  @override
+  String get privacyCopyPending =>
+      'We\'re preparing your file and will email you the link when it\'s ready.';
+
+  @override
+  String privacyCopySent(String date) {
+    return 'We emailed you the link. It works until $date.';
+  }
+
+  @override
+  String get privacyDeleteTitle => 'Delete your account';
+
+  @override
+  String get privacyDeleteBody =>
+      'This removes your name, email, phone, profile, comments, follows and documents, and you lose your points and rewards. Applications and support requests stay without your name. This can\'t be undone.';
+
+  @override
+  String get privacyDeleteCompanyNote =>
+      'Your company page stays listed, without an account to manage it.';
+
+  @override
+  String get privacyDeleteAction => 'Delete my account';
+
+  @override
+  String get privacyDeleteConfirmTitle => 'Delete your account?';
+
+  @override
+  String get privacyDeleteConfirmBody =>
+      'Your account will be deleted within a few minutes and you\'ll be signed out now. You won\'t be able to sign in again or get it back.';
+
+  @override
+  String get privacyDeleteRequested =>
+      'Your account is being deleted. You\'ve been signed out.';
+
+  @override
+  String get privacyDeletePending =>
+      'Your account is being deleted. This takes a few minutes.';
 }
