@@ -3325,4 +3325,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supportRatedBad => 'قلت إننا لم نحل مشكلتك. شكرًا لإخبارنا.';
+
+  @override
+  String get privacyTitle => 'الخصوصية وبياناتك';
+
+  @override
+  String get privacyIntro =>
+      'يمكنك الحصول على نسخة من كل ما نحتفظ به عنك، أو حذف حسابك. كلاهما من حقوقك بموجب نظام حماية البيانات الشخصية.';
+
+  @override
+  String get privacyCopyTitle => 'نسخة من بياناتك';
+
+  @override
+  String get privacyCopyBody =>
+      'سنرسل إلى بريدك رابطًا لملف يضم حسابك وملفك الشخصي وطلباتك وفعالياتك ونقاطك وطلبات الدعم. يعمل الرابط لمدة 7 أيام.';
+
+  @override
+  String get privacyCopyAction => 'أرسل لي نسخة';
+
+  @override
+  String get privacyCopyRequested =>
+      'استلمنا طلبك. سنرسل الرابط إلى بريدك خلال دقائق.';
+
+  @override
+  String get privacyCopyPending =>
+      'نجهّز ملفك الآن وسنرسل الرابط إلى بريدك عندما يصبح جاهزًا.';
+
+  @override
+  String privacyCopySent(String date) {
+    return 'أرسلنا الرابط إلى بريدك. يعمل حتى $date.';
+  }
+
+  @override
+  String get privacyDeleteTitle => 'حذف حسابك';
+
+  @override
+  String get privacyDeleteBody =>
+      'يحذف هذا اسمك وبريدك وجوالك وملفك الشخصي وتعليقاتك ومتابعاتك ومستنداتك، وتفقد نقاطك ومكافآتك. تبقى الطلبات وطلبات الدعم بدون اسمك. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get privacyDeleteCompanyNote =>
+      'تبقى صفحة شركتك ظاهرة، بدون حساب يديرها.';
+
+  @override
+  String get privacyDeleteAction => 'احذف حسابي';
+
+  @override
+  String get privacyDeleteConfirmTitle => 'حذف حسابك؟';
+
+  @override
+  String get privacyDeleteConfirmBody =>
+      'سيُحذف حسابك خلال دقائق وسيتم تسجيل خروجك الآن. لن تتمكن من تسجيل الدخول مرة أخرى أو استرجاعه.';
+
+  @override
+  String get privacyDeleteRequested => 'جارٍ حذف حسابك. تم تسجيل خروجك.';
+
+  @override
+  String get privacyDeletePending => 'جارٍ حذف حسابك. يستغرق ذلك بضع دقائق.';
 }

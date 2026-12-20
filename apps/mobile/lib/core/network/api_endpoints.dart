@@ -107,4 +107,7 @@ abstract final class ApiEndpoints {
       '/me/support/tickets/$id/messages';
   static String mySupportTicketRating(String id) =>
       '/me/support/tickets/$id/rating';
+
+  // Privacy (PDPL): a copy of my data, or deleting my account.
+  static const String myDataRequests = '/me/data-requests';
 }

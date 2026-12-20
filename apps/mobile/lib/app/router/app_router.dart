@@ -36,6 +36,7 @@ import '../../features/opportunities/presentation/screens/company_opportunity_de
 import '../../features/opportunities/presentation/screens/opportunities_screen.dart';
 import '../../features/opportunities/presentation/screens/opportunity_details_screen.dart';
 import '../../features/opportunities/presentation/screens/opportunity_form_screen.dart';
+import '../../features/privacy/presentation/screens/privacy_screen.dart';
 import '../../features/professionals/presentation/screens/professionals_directory_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/get_verified_screen.dart';
@@ -158,6 +159,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 SupportTicketScreen(ticketId: state.pathParameters['id']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (_, _) => const PrivacyScreen(),
       ),
       GoRoute(
         path: AppRoutes.designSystem,

@@ -107,6 +107,19 @@ class _SettingsSheet extends ConsumerWidget {
                 context.push(AppRoutes.support);
               },
             ),
+            BOHListTile(
+              leading: Icon(
+                AppIcons.shield,
+                size: 18,
+                color: context.colors.primary,
+              ),
+              title: l10n.privacyTitle,
+              showChevron: true,
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push(AppRoutes.privacy);
+              },
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.s20),

@@ -5587,6 +5587,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You said we didn\'t solve it. Thanks for telling us.'**
   String get supportRatedBad;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & your data'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can get a copy of everything we hold about you, or delete your account. Both are your rights under the Personal Data Protection Law.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of your data'**
+  String get privacyCopyTitle;
+
+  /// No description provided for @privacyCopyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you a link to a file with your account, profile, applications, events, points and support requests. The link works for 7 days.'**
+  String get privacyCopyBody;
+
+  /// No description provided for @privacyCopyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a copy'**
+  String get privacyCopyAction;
+
+  /// No description provided for @privacyCopyRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request received. We\'ll email you the link within a few minutes.'**
+  String get privacyCopyRequested;
+
+  /// No description provided for @privacyCopyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re preparing your file and will email you the link when it\'s ready.'**
+  String get privacyCopyPending;
+
+  /// No description provided for @privacyCopySent.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed you the link. It works until {date}.'**
+  String privacyCopySent(String date);
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your name, email, phone, profile, comments, follows and documents, and you lose your points and rewards. Applications and support requests stay without your name. This can\'t be undone.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyDeleteCompanyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company page stays listed, without an account to manage it.'**
+  String get privacyDeleteCompanyNote;
+
+  /// No description provided for @privacyDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get privacyDeleteAction;
+
+  /// No description provided for @privacyDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get privacyDeleteConfirmTitle;
+
+  /// No description provided for @privacyDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be deleted within a few minutes and you\'ll be signed out now. You won\'t be able to sign in again or get it back.'**
+  String get privacyDeleteConfirmBody;
+
+  /// No description provided for @privacyDeleteRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is being deleted. You\'ve been signed out.'**
+  String get privacyDeleteRequested;
+
+  /// No description provided for @privacyDeletePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is being deleted. This takes a few minutes.'**
+  String get privacyDeletePending;
 }
 
 class _AppLocalizationsDelegate
