@@ -3163,4 +3163,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRequiredAction => 'Update now';
+
+  @override
+  String get supportTitle => 'Help & support';
+
+  @override
+  String get supportIntro =>
+      'Ask us about your account, points, verification or company. We reply within 4 working hours, Sunday to Thursday, 9 am to 5 pm Riyadh time.';
+
+  @override
+  String get supportNewRequest => 'New request';
+
+  @override
+  String get supportMyRequests => 'Your requests';
+
+  @override
+  String get supportEmptyTitle => 'No requests yet';
+
+  @override
+  String get supportEmptyMessage =>
+      'When you contact us, the conversation appears here.';
+
+  @override
+  String supportTicketNumber(int number) {
+    return 'Request #$number';
+  }
+
+  @override
+  String get supportStatusOpen => 'Open';
+
+  @override
+  String get supportStatusWaiting => 'Awaiting your reply';
+
+  @override
+  String get supportStatusSolved => 'Solved';
+
+  @override
+  String get supportStatusClosed => 'Closed';
+
+  @override
+  String get supportCategoryLabel => 'Topic';
+
+  @override
+  String get supportCategoryPoints => 'Points & rewards';
+
+  @override
+  String get supportCategoryAccount => 'Account';
+
+  @override
+  String get supportCategoryVerification => 'Verification';
+
+  @override
+  String get supportCategoryCompany => 'Company';
+
+  @override
+  String get supportCategoryOther => 'Something else';
+
+  @override
+  String get supportSubjectLabel => 'Subject';
+
+  @override
+  String get supportSubjectHint => 'In a few words';
+
+  @override
+  String get supportMessageLabel => 'Message';
+
+  @override
+  String get supportMessageHint => 'Tell us what happened and what you need.';
+
+  @override
+  String get supportAttach => 'Attach a file';
+
+  @override
+  String get supportAttachHint =>
+      'PDF, JPEG or PNG up to 10 MB, 3 files at most.';
+
+  @override
+  String supportAttachRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String supportFileTooLarge(String name) {
+    return '$name is larger than 10 MB.';
+  }
+
+  @override
+  String get supportSend => 'Send request';
+
+  @override
+  String get supportSent => 'Request sent. We\'ll reply here.';
+
+  @override
+  String get supportReplyHint => 'Write a reply';
+
+  @override
+  String get supportReplySend => 'Send reply';
+
+  @override
+  String get supportWaitingNote => 'Our team replied and is waiting for you.';
+
+  @override
+  String get supportClosedNote =>
+      'This request is closed. If you still need help, open a new request.';
+
+  @override
+  String supportLastActivity(String time) {
+    return 'Last activity $time';
+  }
+
+  @override
+  String get supportRateTitle => 'Did we solve it?';
+
+  @override
+  String get supportRateGood => 'Yes, thanks';
+
+  @override
+  String get supportRateBad => 'Not really';
+
+  @override
+  String get supportRateCommentHint => 'Anything to add? (optional)';
+
+  @override
+  String get supportRateSubmit => 'Send rating';
+
+  @override
+  String get supportRatedGood => 'You said we solved it. Thank you.';
+
+  @override
+  String get supportRatedBad =>
+      'You said we didn\'t solve it. Thanks for telling us.';
 }

@@ -133,4 +133,9 @@ abstract final class AppIcons {
   static const IconData empty = LucideIcons.inbox400;
   static const IconData imageUnavailable = LucideIcons.imageOff400;
   static const IconData comingSoon = LucideIcons.clapperboard400;
+  static const IconData support = LucideIcons.lifeBuoy400;
+  static const IconData attach = LucideIcons.paperclip400;
+  static const IconData file = LucideIcons.file400;
+  static const IconData thumbsUp = LucideIcons.thumbsUp400;
+  static const IconData thumbsDown = LucideIcons.thumbsDown400;
 }

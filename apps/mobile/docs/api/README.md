@@ -16,7 +16,7 @@ app version), profile (experience, projects, skills), the company and
 professional directories, the company workspace and portfolio, verification,
 notifications, opportunities, applications, company listings, applicants,
 supplier requests, events (with registration), points, news (save, like,
-comments) and rewards (catalog and redeem). Each mock enforces the rules below, so it shows the expected behaviour:
+comments), rewards (catalog and redeem) and support requests. Each mock enforces the rules below, so it shows the expected behaviour:
 see `lib/features/*/data/`.
 
 ---
@@ -95,6 +95,7 @@ never relies on hiding screens alone.
 | Area | Individuals | Companies |
 |---|---|---|
 | `/me/*` (profile, verification, applications, points, notifications) | ✓ | 403 `FORBIDDEN` |
+| Support: `/support/*`, `/me/support/*` | ✓ | ✓ (shared by the company's team) |
 | Discover: `/events`, `/opportunities`, `/companies`, `/professionals`, `/discover/counts` | ✓ | 403 `FORBIDDEN` |
 | `/rewards/*` | ✓ | 403 `FORBIDDEN` |
 | `/news` read, comments read | ✓ | ✓ |
@@ -366,6 +367,11 @@ response schemas are in `openapi.yaml`.
 | PUT, DELETE | `/news/{id}/save`, `/news/{id}/like` | Save / like (like is individuals only) |
 | GET, POST | `/news/{id}/comments` | Read / comment (post is individuals only) |
 | DELETE | `/news/{id}/comments/{commentId}` | Delete own comment |
+| POST | `/support/tickets` | Open a request with its first message (up to 3 uploaded files) |
+| POST | `/support/attachments` | Upload a PDF, JPEG or PNG (10 MB); send its id within a day |
+| GET | `/me/support/tickets`, `/me/support/tickets/{id}` | My requests / one with its messages |
+| POST | `/me/support/tickets/{id}/messages` | Reply (reopens waiting or solved; closed is 409 `INVALID_TRANSITION`) |
+| POST | `/me/support/tickets/{id}/rating` | Rate once, when `can_rate` |
 
 ### Company
 

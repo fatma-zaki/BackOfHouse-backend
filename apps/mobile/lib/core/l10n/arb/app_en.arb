@@ -1658,5 +1658,72 @@
   "resetBackToSignIn": "Back to sign in",
   "updateRequiredTitle": "Time for an update",
   "updateRequiredMessage": "This version of Back Of House is no longer supported. Update the app to keep going.",
-  "updateRequiredAction": "Update now"
+  "updateRequiredAction": "Update now",
+  "supportTitle": "Help & support",
+  "supportIntro": "Ask us about your account, points, verification or company. We reply within 4 working hours, Sunday to Thursday, 9 am to 5 pm Riyadh time.",
+  "supportNewRequest": "New request",
+  "supportMyRequests": "Your requests",
+  "supportEmptyTitle": "No requests yet",
+  "supportEmptyMessage": "When you contact us, the conversation appears here.",
+  "supportTicketNumber": "Request #{number}",
+  "@supportTicketNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "supportStatusOpen": "Open",
+  "supportStatusWaiting": "Awaiting your reply",
+  "supportStatusSolved": "Solved",
+  "supportStatusClosed": "Closed",
+  "supportCategoryLabel": "Topic",
+  "supportCategoryPoints": "Points & rewards",
+  "supportCategoryAccount": "Account",
+  "supportCategoryVerification": "Verification",
+  "supportCategoryCompany": "Company",
+  "supportCategoryOther": "Something else",
+  "supportSubjectLabel": "Subject",
+  "supportSubjectHint": "In a few words",
+  "supportMessageLabel": "Message",
+  "supportMessageHint": "Tell us what happened and what you need.",
+  "supportAttach": "Attach a file",
+  "supportAttachHint": "PDF, JPEG or PNG up to 10 MB, 3 files at most.",
+  "supportAttachRemove": "Remove {name}",
+  "@supportAttachRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supportFileTooLarge": "{name} is larger than 10 MB.",
+  "@supportFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supportSend": "Send request",
+  "supportSent": "Request sent. We'll reply here.",
+  "supportReplyHint": "Write a reply",
+  "supportReplySend": "Send reply",
+  "supportWaitingNote": "Our team replied and is waiting for you.",
+  "supportClosedNote": "This request is closed. If you still need help, open a new request.",
+  "supportLastActivity": "Last activity {time}",
+  "@supportLastActivity": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "supportRateTitle": "Did we solve it?",
+  "supportRateGood": "Yes, thanks",
+  "supportRateBad": "Not really",
+  "supportRateCommentHint": "Anything to add? (optional)",
+  "supportRateSubmit": "Send rating",
+  "supportRatedGood": "You said we solved it. Thank you.",
+  "supportRatedBad": "You said we didn't solve it. Thanks for telling us."
 }
