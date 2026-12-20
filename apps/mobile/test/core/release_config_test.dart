@@ -3,8 +3,10 @@ import 'package:backofhouse/core/config/app_environment.dart';
 import 'package:backofhouse/core/constants/app_icons.dart';
 import 'package:backofhouse/core/network/api_exception.dart';
 import 'package:backofhouse/core/network/request_log_interceptor.dart';
+import 'package:backofhouse/core/observability/crash_reporting.dart';
 import 'package:backofhouse/core/widgets/feedback/boh_state_views.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_backend.dart';
@@ -127,6 +129,37 @@ void main() {
       );
       expect(find.text('Something went off cue'), findsOneWidget);
       expect(find.byIcon(AppIcons.error), findsOneWidget);
+    });
+  });
+
+  group('CrashReporting', () {
+    test(
+      'reports only from staging and prod builds with Firebase settings',
+      () {
+        for (final env in AppEnvironment.values) {
+          expect(
+            CrashReporting.shouldReport(environment: env, configured: true),
+            !env.isDev,
+            reason: env.name,
+          );
+          expect(
+            CrashReporting.shouldReport(environment: env, configured: false),
+            isFalse,
+            reason: env.name,
+          );
+        }
+      },
+    );
+
+    test('a build without Firebase settings has none for any platform', () {
+      for (final platform in TargetPlatform.values) {
+        expect(FirebaseConfig.forPlatform(platform), isNull);
+      }
+    });
+
+    test('tests never turn reporting on', () {
+      expect(CrashReporting.enabled, isFalse);
+      CrashReporting.setUser('u1');
     });
   });
 }
