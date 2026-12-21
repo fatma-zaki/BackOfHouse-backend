@@ -3352,4 +3352,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyDeletePending =>
       'Your account is being deleted. This takes a few minutes.';
+
+  @override
+  String shareFooter(String url) {
+    return 'Shared from Back Of House: $url';
+  }
+
+  @override
+  String get deviceActionFailed => 'Your phone couldn\'t open an app for this.';
 }

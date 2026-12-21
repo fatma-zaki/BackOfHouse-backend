@@ -137,6 +137,7 @@ lib/
     router/     Routes, auth guard (pure, unit-tested), shell, route placeholders
   core/
     constants/  AppIcons (Lucide, the only icon set), AppAssets, AppConstants
+    device/     Hand-offs to the phone: share sheet, maps, calendar
     extensions/ context.l10n, context.isRtl, context.reduceMotion
     l10n/       ARB files (en, ar), generated localizations, locale controller
     media/      AppImage — widgets never receive raw URLs

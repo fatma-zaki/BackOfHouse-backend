@@ -5683,6 +5683,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account is being deleted. This takes a few minutes.'**
   String get privacyDeletePending;
+
+  /// No description provided for @shareFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared from Back Of House: {url}'**
+  String shareFooter(String url);
+
+  /// No description provided for @deviceActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone couldn\'t open an app for this.'**
+  String get deviceActionFailed;
 }
 
 class _AppLocalizationsDelegate

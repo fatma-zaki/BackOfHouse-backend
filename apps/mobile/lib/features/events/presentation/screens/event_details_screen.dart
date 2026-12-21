@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/device_actions.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/l10n/l10n_messages.dart';
 import '../../../../core/utils/date_formats.dart';
@@ -65,12 +67,15 @@ class EventDetailsScreen extends ConsumerWidget {
             onPressed: () => context.pop(),
           ),
           actions: [
-            BOHIconButton(
-              icon: AppIcons.share,
-              iconSize: 19,
-              semanticLabel: l10n.actionShare,
+            ShareButton(
+              title: value.title,
+              details: [
+                '${AppDateFormats.range(context, value.startsAt, value.endsAt)}'
+                    ' · '
+                    '${AppDateFormats.time(context).format(value.startsAt)}',
+                '${value.venue} · ${value.city}',
+              ],
               variant: BOHIconButtonVariant.photo,
-              onPressed: () => _comingSoon(context),
             ),
             BOHIconButton(
               icon: AppIcons.bookmark,
@@ -98,16 +103,16 @@ class EventDetailsScreen extends ConsumerWidget {
   }
 }
 
-class _Body extends StatefulWidget {
+class _Body extends ConsumerStatefulWidget {
   const _Body({required this.event});
 
   final Event event;
 
   @override
-  State<_Body> createState() => _BodyState();
+  ConsumerState<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState extends ConsumerState<_Body> {
   _Tab _tab = _Tab.about;
 
   @override
@@ -166,7 +171,12 @@ class _BodyState extends State<_Body> {
                   trailing: BOHLinkButton(
                     label: l10n.eventMap,
                     arrow: false,
-                    onTap: () => _comingSoon(context),
+                    onTap: () => runDeviceAction(
+                      context,
+                      () => ref
+                          .read(deviceActionsProvider)
+                          .openMap('${e.venue}, ${e.city}'),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s10),

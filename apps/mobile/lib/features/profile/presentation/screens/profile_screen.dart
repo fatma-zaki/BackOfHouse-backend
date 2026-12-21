@@ -6,6 +6,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/l10n/l10n_messages.dart';
 import '../../../../core/utils/date_formats.dart';
@@ -18,12 +19,6 @@ import '../../data/profile_data.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_status.dart';
 import '../widgets/settings_sheet.dart';
-
-void _comingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(context.l10n.comingSoonMessage)));
-}
 
 /// The member's profile: identity and standing, applications, the
 /// professional record and display settings.
@@ -39,11 +34,17 @@ class ProfileScreen extends ConsumerWidget {
       appBar: BOHAppBar.tab(
         title: l10n.navProfile,
         actions: [
-          BOHIconButton(
-            icon: AppIcons.share,
+          // Name, headline and city only: contact details stay behind the
+          // member's privacy settings.
+          ShareButton(
+            title: profile.value?.name,
+            details: [
+              if (profile.value case final value?) ...[
+                value.headline,
+                value.city,
+              ],
+            ],
             iconSize: 21,
-            semanticLabel: l10n.actionShare,
-            onPressed: () => _comingSoon(context),
           ),
           BOHIconButton(
             icon: AppIcons.settings,
