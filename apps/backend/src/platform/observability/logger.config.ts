@@ -6,12 +6,13 @@ import { LOG_REDACT_PATHS } from './log-redaction';
 type RequestWithId = IncomingMessage & { id?: string | number | object };
 
 /**
- * Structured JSON logs with redaction; pretty-printed only for local work.
+ * Structured JSON logs with redaction; pretty-printed only for local work
+ * (pino-pretty is a dev dependency, so never under NODE_ENV=production).
  * The request id set by requestContextMiddleware becomes `req.id` on every
  * request log line, matching the `trace_id` returned in error bodies.
  */
 export function buildLoggerParams(config: AppConfig): Params {
-  const pretty = config.app.appEnv === 'local' && config.app.nodeEnv !== 'test';
+  const pretty = config.app.appEnv === 'local' && config.app.nodeEnv === 'development';
 
   return {
     pinoHttp: {

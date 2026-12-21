@@ -68,6 +68,21 @@ export class JobsService {
     }
   }
 
+  /**
+   * Runs every declared job that repeats within the hour, once, without the queue
+   * (RequestDrivenWorker). Hourly and daily jobs are clean-ups and need the worker.
+   */
+  async runFrequentOnce(): Promise<void> {
+    for (const [name, { cron, handler }] of this.definitions) {
+      if (!cron.startsWith('*')) continue;
+      try {
+        await handler();
+      } catch (error) {
+        this.logger.error({ err: error, job: name }, 'Job failed');
+      }
+    }
+  }
+
   /** Registers a recurring job; safe to call on every boot (schedules are upserted). */
   async registerCron(name: string, cron: string, handler: JobHandler): Promise<void> {
     const boss = this.requireStarted();
