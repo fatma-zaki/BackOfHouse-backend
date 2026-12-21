@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/device_actions.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -39,9 +41,20 @@ class EventRegisteredScreen extends ConsumerWidget {
               label: l10n.eventAddToCalendar,
               leadingIcon: AppIcons.calendarAdd,
               trailingIcon: null,
-              onPressed: () => ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.comingSoonMessage))),
+              onPressed: switch (event) {
+                AsyncData(:final value) => () => runDeviceAction(
+                  context,
+                  () => ref
+                      .read(deviceActionsProvider)
+                      .addToCalendar(
+                        title: value.title,
+                        start: value.startsAt,
+                        end: value.endsAt,
+                        location: '${value.venue}, ${value.city}',
+                      ),
+                ),
+                _ => null,
+              },
             ),
             const SizedBox(height: AppSpacing.s10),
             BOHButton(

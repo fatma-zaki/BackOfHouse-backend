@@ -930,5 +930,7 @@
   "privacyDeleteConfirmTitle": "حذف حسابك؟",
   "privacyDeleteConfirmBody": "سيُحذف حسابك خلال دقائق وسيتم تسجيل خروجك الآن. لن تتمكن من تسجيل الدخول مرة أخرى أو استرجاعه.",
   "privacyDeleteRequested": "جارٍ حذف حسابك. تم تسجيل خروجك.",
-  "privacyDeletePending": "جارٍ حذف حسابك. يستغرق ذلك بضع دقائق."
+  "privacyDeletePending": "جارٍ حذف حسابك. يستغرق ذلك بضع دقائق.",
+  "shareFooter": "عبر تطبيق باك أوف هاوس: {url}",
+  "deviceActionFailed": "تعذّر فتح تطبيق مناسب على جهازك."
 }

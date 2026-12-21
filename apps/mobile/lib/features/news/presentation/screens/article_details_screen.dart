@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -39,14 +40,10 @@ class ArticleDetailsScreen extends ConsumerWidget {
             onPressed: () => context.pop(),
           ),
           actions: [
-            BOHIconButton(
-              icon: AppIcons.share,
-              iconSize: 19,
-              semanticLabel: l10n.actionShare,
+            ShareButton(
+              title: value.title,
+              details: [value.summary],
               variant: BOHIconButtonVariant.photo,
-              onPressed: () => ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.comingSoonMessage))),
             ),
             ArticleSaveButton(
               article: value,

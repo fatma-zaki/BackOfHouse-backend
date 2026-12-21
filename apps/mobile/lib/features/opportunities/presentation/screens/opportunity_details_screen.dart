@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -16,12 +16,6 @@ import '../../../companies/presentation/company_labels.dart';
 import '../../domain/opportunity.dart';
 import '../controllers/opportunities_providers.dart';
 import '../widgets/opportunity_widgets.dart';
-
-void _comingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(context.l10n.comingSoonMessage)));
-}
 
 /// One opportunity, any type. What the footer offers comes from the
 /// domain: apply, view the existing application, or why neither applies.
@@ -47,12 +41,13 @@ class OpportunityDetailsScreen extends ConsumerWidget {
         title: l10n.opportunityDetailTitle,
         centerTitle: true,
         actions: [
-          BOHIconButton(
-            icon: AppIcons.share,
-            iconSize: 19,
-            semanticLabel: l10n.actionShare,
+          ShareButton(
+            title: opportunity.value?.title,
+            details: [
+              if (opportunity.value case final value?)
+                '${value.company.name} · ${value.city}',
+            ],
             variant: BOHIconButtonVariant.outlined,
-            onPressed: () => _comingSoon(context),
           ),
         ],
       ),

@@ -3382,4 +3382,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDeletePending => 'جارٍ حذف حسابك. يستغرق ذلك بضع دقائق.';
+
+  @override
+  String shareFooter(String url) {
+    return 'عبر تطبيق باك أوف هاوس: $url';
+  }
+
+  @override
+  String get deviceActionFailed => 'تعذّر فتح تطبيق مناسب على جهازك.';
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/device/share_button.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -39,17 +40,12 @@ class CompanyProfileScreen extends ConsumerWidget {
           child: CompanyPhotoPage(
             company: company,
             actions: [
-              BOHIconButton(
-                icon: AppIcons.share,
+              ShareButton(
+                title: company.name,
+                details: [company.specialization, company.city],
                 iconSize: 18,
                 visualSize: 40,
-                semanticLabel: l10n.actionShare,
                 variant: BOHIconButtonVariant.photo,
-                onPressed: () => ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(content: Text(l10n.comingSoonMessage)),
-                  ),
               ),
               BOHIconButton(
                 icon: AppIcons.settings,

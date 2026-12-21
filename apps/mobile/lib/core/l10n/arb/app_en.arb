@@ -1742,5 +1742,8 @@
   "privacyDeleteConfirmTitle": "Delete your account?",
   "privacyDeleteConfirmBody": "Your account will be deleted within a few minutes and you'll be signed out now. You won't be able to sign in again or get it back.",
   "privacyDeleteRequested": "Your account is being deleted. You've been signed out.",
-  "privacyDeletePending": "Your account is being deleted. This takes a few minutes."
+  "privacyDeletePending": "Your account is being deleted. This takes a few minutes.",
+  "shareFooter": "Shared from Back Of House: {url}",
+  "@shareFooter": {"placeholders": {"url": {"type": "String"}}},
+  "deviceActionFailed": "Your phone couldn't open an app for this."
 }
