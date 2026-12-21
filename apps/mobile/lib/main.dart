@@ -6,13 +6,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/theme/app_theme.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/observability/crash_reporting.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final (prefs, _) = await (
+  final (prefs, _, _) = await (
     SharedPreferences.getInstance(),
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    // Staging and production builds with Firebase settings only.
+    CrashReporting.init(),
   ).wait;
 
   // Screens refine this per theme through BOHScaffold's AnnotatedRegion.

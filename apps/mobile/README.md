@@ -74,6 +74,60 @@ keychain / keystore. When a request comes back 401 the app refreshes once
 refresh token is refused does it sign the user out. A 401 on sign in itself means wrong
 credentials, never an expired session.
 
+## Releasing
+
+### Version
+
+`pubspec.yaml` holds the version name the stores show (`1.0.0`). The build number
+(after `+`) must go up with every upload to either store; pass it when building
+instead of editing the file:
+
+```bash
+flutter build appbundle --dart-define-from-file=config/prod.json --build-number=7
+flutter build ipa       --dart-define-from-file=config/prod.json --build-number=7
+```
+
+### Android signing
+
+Release builds are signed with the Play **upload key**; Google re-signs with the app
+signing key (Play App Signing). There is no fallback to the debug key: a release
+build without the upload key fails.
+
+1. Create the key once, keep the `.jks` outside the repo, and back it up with its
+   passwords (losing it means asking Google for an upload key reset):
+
+   ```bash
+   keytool -genkey -v -keystore backofhouse-upload.jks -keyalg RSA -keysize 2048 \
+     -validity 10000 -alias upload
+   ```
+
+2. Copy `android/key.properties.example` to `android/key.properties` (git-ignored)
+   and fill it in. On a build server set `ANDROID_KEYSTORE_PATH`,
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
+   instead.
+
+App backup is off (`android:allowBackup="false"`): the session lives in the keystore,
+which does not survive a restore to another device.
+
+### Crash reporting
+
+Firebase Crashlytics, in **staging and prod builds only** (`CrashReporting`). It reports
+uncaught Flutter and platform errors with the environment and the member's id, never
+a name, email or phone. Errors the UI already handles (offline, validation, 409) are
+not sent.
+
+The Firebase project settings are `--dart-define`s in `config/staging.json` and
+`config/prod.json` (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`,
+`FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`).
+They identify the app to Firebase and are not secrets. While they are empty the app
+builds and runs normally and reports nothing; no `google-services.json` or
+`GoogleService-Info.plist` is needed.
+
+### iOS
+
+`ITSAppUsesNonExemptEncryption` is `false` (HTTPS only), so uploads skip the export
+compliance question. Signing uses the team set in Xcode.
+
 ## Architecture
 
 ```

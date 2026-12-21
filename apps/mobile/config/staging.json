@@ -2,5 +2,10 @@
   "APP_ENV": "staging",
   "USE_MOCK_DATA": false,
   "ENABLE_NETWORK_LOGGING": true,
-  "API_BASE_URL": "https://backofhouse.space/api/app/v1"
+  "API_BASE_URL": "https://backofhouse.space/api/app/v1",
+  "FIREBASE_API_KEY": "",
+  "FIREBASE_PROJECT_ID": "",
+  "FIREBASE_MESSAGING_SENDER_ID": "",
+  "FIREBASE_ANDROID_APP_ID": "",
+  "FIREBASE_IOS_APP_ID": ""
 }

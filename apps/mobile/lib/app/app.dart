@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/config/app_config.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../core/l10n/locale_controller.dart';
+import '../core/observability/crash_reporting.dart';
+import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/meta/presentation/update_gate.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -21,6 +23,11 @@ class BackOfHouseApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
+    // Crash reports carry the member's id (never contact details).
+    ref.listen(
+      authControllerProvider.select((s) => s.value?.id),
+      (_, id) => CrashReporting.setUser(id),
+    );
 
     return MaterialApp.router(
       title: AppConfig.appTitle,
