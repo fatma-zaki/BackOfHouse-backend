@@ -665,7 +665,10 @@ export class EventsService {
   /** Whether an event can take imported attendance: it exists and is published or done. */
   async attendanceTarget(eventId: string): Promise<{ id: string; title: string } | 'NOT_FOUND' | 'CLOSED'> {
     if (!isUuid(eventId)) return 'NOT_FOUND';
-    const event = await this.prisma.event.findUnique({ where: { id: eventId }, select: { id: true, titleEn: true, status: true } });
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true, titleEn: true, status: true },
+    });
     if (!event) return 'NOT_FOUND';
     if (event.status === 'DRAFT' || event.status === 'CANCELLED') return 'CLOSED';
     return { id: event.id, title: event.titleEn };

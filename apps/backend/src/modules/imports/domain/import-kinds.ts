@@ -91,7 +91,12 @@ const optional = (max: number) => z.string().max(max, `must be at most ${max} ch
 const enumOf = <T extends readonly [string, ...string[]]>(values: T) =>
   z
     .string()
-    .transform((value) => value.trim().toUpperCase().replace(/[\s-]+/g, '_'))
+    .transform((value) =>
+      value
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, '_'),
+    )
     .pipe(z.enum(values, { error: `must be one of ${values.join(', ')}` }));
 const email = z
   .string()

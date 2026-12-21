@@ -120,7 +120,11 @@ export class ExportDatasetsService {
             createdAt: at,
             city: city(f('city')),
             companyType: f('category') as Prisma.EnumCompanyTypeFilter['equals'],
-            ...(claimed === 'true' ? { accountUserId: { not: null } } : claimed === 'false' ? { accountUserId: null } : {}),
+            ...(claimed === 'true'
+              ? { accountUserId: { not: null } }
+              : claimed === 'false'
+                ? { accountUserId: null }
+                : {}),
           },
           include: { accountUser: { select: { email: true } } },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -128,7 +132,11 @@ export class ExportDatasetsService {
         });
         const ids = companies.map((c) => c.id);
         const [live, applications, replied] = await Promise.all([
-          this.prisma.opportunity.groupBy({ by: ['companyId'], where: { companyId: { in: ids }, status: 'PUBLISHED' }, _count: true }),
+          this.prisma.opportunity.groupBy({
+            by: ['companyId'],
+            where: { companyId: { in: ids }, status: 'PUBLISHED' },
+            _count: true,
+          }),
           this.prisma.$queryRaw<{ company_id: string; n: bigint }[]>`
             SELECT o.company_id, count(*) AS n FROM app.applications a JOIN app.opportunities o ON o.id = a.opportunity_id
              WHERE o.company_id = ANY(${ids}::uuid[]) GROUP BY 1`,
@@ -221,7 +229,11 @@ export class ExportDatasetsService {
       }
       case 'SUPPLIER_REQUESTS': {
         const rows = await this.prisma.opportunity.findMany({
-          where: { createdAt: at, type: 'SUPPLIER_REQUEST', status: f('status') as Prisma.EnumOpportunityStatusFilter['equals'] },
+          where: {
+            createdAt: at,
+            type: 'SUPPLIER_REQUEST',
+            status: f('status') as Prisma.EnumOpportunityStatusFilter['equals'],
+          },
           include: {
             company: { select: { name: true } },
             supplierResponses: { select: { status: true, responder: { select: { name: true } } } },
@@ -355,9 +367,12 @@ export class ExportDatasetsService {
         });
         const staffIds = [...new Set(rows.flatMap((r) => (r.actorUserId ? [r.actorUserId] : [])))];
         const names = new Map(
-          (await this.prisma.staffAccount.findMany({ where: { id: { in: staffIds } }, select: { id: true, name: true } })).map(
-            (s) => [s.id, s.name],
-          ),
+          (
+            await this.prisma.staffAccount.findMany({
+              where: { id: { in: staffIds } },
+              select: { id: true, name: true },
+            })
+          ).map((s) => [s.id, s.name]),
         );
         return rows
           .filter((r) => !category || auditCategoryOf(r.action) === category)
@@ -396,7 +411,8 @@ function summarize(changes: Prisma.JsonValue): string | null {
     .map((key) => {
       const b = before?.[key];
       const a = after?.[key];
-      const scalar = (v: unknown) => (v === null || ['string', 'number', 'boolean'].includes(typeof v) ? String(v) : null);
+      const scalar = (v: unknown) =>
+        v === null || ['string', 'number', 'boolean'].includes(typeof v) ? String(v) : null;
       if (scalar(b) === null && scalar(a) === null) return null;
       return b === undefined ? `${key}: ${scalar(a)}` : `${key}: ${scalar(b)} → ${scalar(a)}`;
     })

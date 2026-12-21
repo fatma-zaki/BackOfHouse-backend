@@ -7,13 +7,7 @@ export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 /** contracts/app `NotificationCategory` and `NotificationTargetType`. */
 export type NotificationCategory = 'OPPORTUNITIES' | 'EVENTS' | 'CREDENTIALS' | 'NEWS' | 'SUPPORT';
 export type NotificationTargetType =
-  | 'OPPORTUNITY'
-  | 'EVENT'
-  | 'REWARD'
-  | 'ARTICLE'
-  | 'PROFILE'
-  | 'SUPPORT_TICKET'
-  | 'BROADCAST';
+  'OPPORTUNITY' | 'EVENT' | 'REWARD' | 'ARTICLE' | 'PROFILE' | 'SUPPORT_TICKET' | 'BROADCAST';
 
 export interface NotificationTemplates {
   title: string;

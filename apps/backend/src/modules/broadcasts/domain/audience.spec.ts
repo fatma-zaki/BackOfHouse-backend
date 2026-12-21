@@ -69,9 +69,7 @@ describe('broadcast states', () => {
   });
 
   it('needs both languages and a channel before scheduling', () => {
-    expect(
-      missingForSchedule({ title: { en: 'Hi', ar: '' }, body: { en: 'Body', ar: ' ' } }, []),
-    ).toEqual({
+    expect(missingForSchedule({ title: { en: 'Hi', ar: '' }, body: { en: 'Body', ar: ' ' } }, [])).toEqual({
       'title.ar': ['is required before scheduling'],
       'body.ar': ['is required before scheduling'],
       channels: ['must have at least one channel'],

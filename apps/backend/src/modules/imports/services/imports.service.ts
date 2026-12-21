@@ -250,7 +250,13 @@ export class ImportsService {
         entityType: 'import_job',
         entityId: created.id,
         changes: {
-          after: { kind: data.kind, file: upload.fileName, rows: rows.length, ready: plan.length, refused: rows.length - plan.length },
+          after: {
+            kind: data.kind,
+            file: upload.fileName,
+            rows: rows.length,
+            ready: plan.length,
+            refused: rows.length - plan.length,
+          },
         },
       });
       return created;
@@ -325,7 +331,10 @@ export class ImportsService {
     const normalized = kind.toUpperCase();
     if (!(IMPORT_KINDS as readonly string[]).includes(normalized)) throw new NotFoundError('No template for this kind');
     const [header, example] = templateLines(normalized as ImportKind);
-    return { url: csvDataUrl([csvLine(header), csvLine(example)]), fileName: `${normalized.toLowerCase()}-template.csv` };
+    return {
+      url: csvDataUrl([csvLine(header), csvLine(example)]),
+      fileName: `${normalized.toLowerCase()}-template.csv`,
+    };
   }
 
   /**

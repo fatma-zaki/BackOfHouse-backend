@@ -1,4 +1,13 @@
-import { buckets, change, changeInPoints, median, resolvePeriod, seriesSummary, topWithOther, weekStartOf } from './metrics';
+import {
+  buckets,
+  change,
+  changeInPoints,
+  median,
+  resolvePeriod,
+  seriesSummary,
+  topWithOther,
+  weekStartOf,
+} from './metrics';
 import { exportRequestSchema, personalColumnsAsked, resolveColumns } from './report-datasets';
 
 describe('metrics helpers', () => {

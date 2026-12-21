@@ -15,7 +15,10 @@ describe('Import preview', () => {
   const counts = async () =>
     Object.fromEntries(
       await Promise.all(
-        DOMAIN_TABLES.map(async (table) => [table, Number((await admin.query(`SELECT count(*) FROM ${table}`)).rows[0].count)]),
+        DOMAIN_TABLES.map(async (table) => [
+          table,
+          Number((await admin.query(`SELECT count(*) FROM ${table}`)).rows[0].count),
+        ]),
       ),
     );
 

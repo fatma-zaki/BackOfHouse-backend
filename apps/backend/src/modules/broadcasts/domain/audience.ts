@@ -17,7 +17,14 @@ export type AudienceField = (typeof AUDIENCE_FIELDS)[number];
 export const AUDIENCE_OPS = ['IS', 'IS_NOT', 'ANY_OF', 'GTE', 'LTE'] as const;
 export type AudienceOp = (typeof AUDIENCE_OPS)[number];
 
-export const PROFILE_INTERESTS = ['TECH_INNOVATION', 'MARKETING', 'DESIGN', 'BUSINESS', 'NETWORKING', 'PRODUCTION'] as const;
+export const PROFILE_INTERESTS = [
+  'TECH_INNOVATION',
+  'MARKETING',
+  'DESIGN',
+  'BUSINESS',
+  'NETWORKING',
+  'PRODUCTION',
+] as const;
 
 /** A rule after checking: the value has the shape its field needs. */
 export type AudienceRule =

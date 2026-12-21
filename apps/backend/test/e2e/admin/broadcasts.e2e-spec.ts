@@ -235,7 +235,9 @@ describe('Admin broadcasts (e2e)', () => {
     expect(test.status).toBe(204);
     await dispatcher.dispatchOnce();
     const bell = await staff('get', '/notifications');
-    expect(bell.body.data).toMatchObject([{ type: 'NEWS', title: `Test: ${COMPLETE.title.en}`, body: COMPLETE.body.en }]);
+    expect(bell.body.data).toMatchObject([
+      { type: 'NEWS', title: `Test: ${COMPLETE.title.en}`, body: COMPLETE.body.en },
+    ]);
     expect(email.sent.map((m) => m.to)).toEqual(['admin@backofhouse.test']);
     // Members get nothing from a test.
     expect((await admin.query(`SELECT 1 FROM app.notifications`)).rowCount).toBe(0);

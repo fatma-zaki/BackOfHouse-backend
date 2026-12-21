@@ -17,7 +17,9 @@ describe('export schedules', () => {
     const monthly = scheduleSchema.parse({ frequency: 'MONTHLY', day_of_month: 1, time: '00:15' });
     // 00:15 Riyadh on Nov 1 is still Oct 31 in UTC.
     expect(nextRunAfter(monthly, at('2026-10-29T08:00:00Z'))?.toISOString()).toBe('2026-10-31T21:15:00.000Z');
-    expect(nextRunAfter(scheduleSchema.parse({ frequency: 'AFTER_EACH_EVENT' }), at('2026-10-29T08:00:00Z'))).toBeNull();
+    expect(
+      nextRunAfter(scheduleSchema.parse({ frequency: 'AFTER_EACH_EVENT' }), at('2026-10-29T08:00:00Z')),
+    ).toBeNull();
   });
 
   it('needs the day for weekly and monthly schedules', () => {

@@ -70,10 +70,18 @@ describe('Admin exports (e2e)', () => {
   });
 
   it('queues, builds and downloads a CSV, then expires it after 24 hours', async () => {
-    const created = await staff('post', '/exports').send({ dataset: 'USERS', format: 'CSV', columns: ['full_name', 'email'] });
+    const created = await staff('post', '/exports').send({
+      dataset: 'USERS',
+      format: 'CSV',
+      columns: ['full_name', 'email'],
+    });
     expect(created.status).toBe(202);
     expect(contractErrors('admin', 'post', '/exports', 202, created.body)).toEqual([]);
-    expect(created.body.data).toMatchObject({ status: 'QUEUED', personal_data_included: true, columns: ['full_name', 'email'] });
+    expect(created.body.data).toMatchObject({
+      status: 'QUEUED',
+      personal_data_included: true,
+      columns: ['full_name', 'email'],
+    });
     const id = created.body.data.id as string;
 
     expect((await staff('get', `/exports/${id}/download`)).status).toBe(409);
@@ -89,7 +97,10 @@ describe('Admin exports (e2e)', () => {
     expect(lines[0]).toBe('Name,Email');
     // A formula-looking value is written as text; Arabic survives.
     expect(lines.slice(1).sort()).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^"'=HYPERLINK\(""x""\) Faisal",member\d+@example\.com$/), expect.stringMatching(/^هدى الشمري,/)]),
+      expect.arrayContaining([
+        expect.stringMatching(/^"'=HYPERLINK\(""x""\) Faisal",member\d+@example\.com$/),
+        expect.stringMatching(/^هدى الشمري,/),
+      ]),
     );
 
     const download = await staff('get', `/exports/${id}/download`);
@@ -132,10 +143,18 @@ describe('Admin exports (e2e)', () => {
     expect(sheet.getRow(1).getCell(2).value).toBe('Name');
     expect(sheet.rowCount).toBe(3);
 
-    const forbidden = await staff('post', '/exports', 'ANALYST').send({ dataset: 'USERS', format: 'CSV', columns: ['phone'] });
+    const forbidden = await staff('post', '/exports', 'ANALYST').send({
+      dataset: 'USERS',
+      format: 'CSV',
+      columns: ['phone'],
+    });
     expect(forbidden.status).toBe(403);
     expect(forbidden.body.code).toBe('PERSONAL_DATA_FORBIDDEN');
-    const badFilter = await staff('post', '/exports').send({ dataset: 'USERS', format: 'CSV', filters: { colour: 'red' } });
+    const badFilter = await staff('post', '/exports').send({
+      dataset: 'USERS',
+      format: 'CSV',
+      filters: { colour: 'red' },
+    });
     expect(badFilter.status).toBe(422);
     expect((await staff('post', '/exports').send({ dataset: 'USERS', format: 'PDF' })).status).toBe(422);
     expect((await staff('post', '/exports', 'EDITOR').send({ dataset: 'USERS', format: 'CSV' })).status).toBe(403);
@@ -230,8 +249,18 @@ describe('Admin exports (e2e)', () => {
 
   it('builds every dataset', async () => {
     const datasets = [
-      'USERS', 'COMPANIES', 'OPPORTUNITIES', 'APPLICATIONS', 'SUPPLIER_REQUESTS', 'EVENTS_ATTENDANCE',
-      'POINTS_LEDGER', 'VERIFICATION_DECISIONS', 'MODERATION', 'SUPPORT_TICKETS', 'AUDIT_LOG', 'OVERVIEW',
+      'USERS',
+      'COMPANIES',
+      'OPPORTUNITIES',
+      'APPLICATIONS',
+      'SUPPLIER_REQUESTS',
+      'EVENTS_ATTENDANCE',
+      'POINTS_LEDGER',
+      'VERIFICATION_DECISIONS',
+      'MODERATION',
+      'SUPPORT_TICKETS',
+      'AUDIT_LOG',
+      'OVERVIEW',
     ];
     for (const dataset of datasets) {
       expect((await staff('post', '/exports').send({ dataset, format: 'XLSX', from: '2026-01-01' })).status).toBe(202);

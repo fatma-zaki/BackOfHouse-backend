@@ -29,7 +29,9 @@ describe('Analytics metrics (docs/admin 06)', () => {
   const get = async (path: string) => {
     const res = await request(app.getHttpServer()).get(`${ADMIN}${path}`).set('x-test-actor', 'staff:ANALYST');
     expect(res.status).toBe(200);
-    expect(contractErrors('admin', 'get', path.split('?')[0].replace(/(series|breakdowns)\/\w+/, '$1/{key}'), 200, res.body)).toEqual([]);
+    expect(
+      contractErrors('admin', 'get', path.split('?')[0].replace(/(series|breakdowns)\/\w+/, '$1/{key}'), 200, res.body),
+    ).toEqual([]);
     return res.body.data;
   };
 
@@ -45,10 +47,15 @@ describe('Analytics metrics (docs/admin 06)', () => {
       [TEST_STAFF_ID],
     );
 
-    for (const name of ['A', 'B', 'C', 'D']) ids[name] = (await registerAccount(app, { name: `Member ${name}` })).userId;
+    for (const name of ['A', 'B', 'C', 'D'])
+      ids[name] = (await registerAccount(app, { name: `Member ${name}` })).userId;
     await registerAccount(app, { name: 'Owner', company: { name: 'Stage Co', company_type: 'PRODUCTION' } });
     ids.company = (await admin.query(`SELECT id FROM app.companies`)).rows[0].id;
-    for (const [member, city] of [['A', 'Riyadh'], ['B', 'Riyadh'], ['D', 'riyadh']]) {
+    for (const [member, city] of [
+      ['A', 'Riyadh'],
+      ['B', 'Riyadh'],
+      ['D', 'riyadh'],
+    ]) {
       await admin.query(
         `INSERT INTO app.profiles (user_id, city, updated_at) VALUES ($1, $2, now())
          ON CONFLICT (user_id) DO UPDATE SET city = EXCLUDED.city`,
@@ -57,7 +64,13 @@ describe('Analytics metrics (docs/admin 06)', () => {
     }
 
     await admin.query(`DELETE FROM app.user_activity_days`);
-    for (const [member, day] of [['A', '2026-10-05'], ['A', '2026-10-06'], ['B', '2026-10-20'], ['C', '2026-09-15'], ['D', '2026-10-27']]) {
+    for (const [member, day] of [
+      ['A', '2026-10-05'],
+      ['A', '2026-10-06'],
+      ['B', '2026-10-20'],
+      ['C', '2026-09-15'],
+      ['D', '2026-10-27'],
+    ]) {
       await admin.query(`INSERT INTO app.user_activity_days (user_id, day) VALUES ($1, $2)`, [ids[member], day]);
     }
 
@@ -69,9 +82,19 @@ describe('Analytics metrics (docs/admin 06)', () => {
       );
     ids.O1 = await listing('JOB', 100, '2026-09-19T09:00:00Z', '2026-09-20T00:00:00Z', null);
     ids.O2 = await listing('PROJECT', 50, '2026-10-09T06:00:00Z', '2026-10-10T00:00:00Z', null);
-    ids.O3 = await listing('SUPPLIER_REQUEST', 0, '2026-10-12T00:00:00Z', '2026-10-13T06:00:00Z', '2026-10-20T00:00:00Z');
+    ids.O3 = await listing(
+      'SUPPLIER_REQUEST',
+      0,
+      '2026-10-12T00:00:00Z',
+      '2026-10-13T06:00:00Z',
+      '2026-10-20T00:00:00Z',
+    );
     ids.O4 = await listing('JOB', 10, '2026-08-30T00:00:00Z', '2026-09-01T00:00:00Z', '2026-09-10T00:00:00Z');
-    for (const [listingKey, at] of [['O1', '2026-09-19T15:00:00Z'], ['O2', '2026-10-09T16:00:00Z'], ['O3', '2026-10-13T06:00:00Z']]) {
+    for (const [listingKey, at] of [
+      ['O1', '2026-09-19T15:00:00Z'],
+      ['O2', '2026-10-09T16:00:00Z'],
+      ['O3', '2026-10-13T06:00:00Z'],
+    ]) {
       await admin.query(
         `INSERT INTO app.opportunity_reviews (id, opportunity_id, decision, staff_id, created_at)
          VALUES (gen_random_uuid(), $1, 'APPROVED', $2, $3)`,
@@ -159,11 +182,21 @@ describe('Analytics metrics (docs/admin 06)', () => {
       // A, B, D now; C before: 3 vs 1.
       { key: 'active_users', value: 3, display: '3', delta: { value: 200, display: '+200%', tone: 'OK' } },
       // 4 applications ÷ 3 live listings (O1, O2, O3) = 1.3; before 1 ÷ 2 (O1, O4) = 0.5.
-      { key: 'applications_per_listing', value: 1.3, display: '1.3', delta: { value: 0.8, display: '+0.8', tone: 'OK' } },
+      {
+        key: 'applications_per_listing',
+        value: 1.3,
+        display: '1.3',
+        delta: { value: 0.8, display: '+0.8', tone: 'OK' },
+      },
       // E1: 1 attended of 3 (the cancelled registration is left out) = 33%; E2: 100%.
       { key: 'event_attendance', value: 33, display: '33%', delta: { value: -67, display: '-67 pts', tone: 'WARN' } },
       // Median of 10 h and 30 h.
-      { key: 'median_review_time', value: 20, display: '20 h', delta: { value: 24, display: 'target < 24 h', tone: 'OK' } },
+      {
+        key: 'median_review_time',
+        value: 20,
+        display: '20 h',
+        delta: { value: 24, display: 'target < 24 h', tone: 'OK' },
+      },
     ]);
   });
 
@@ -197,7 +230,9 @@ describe('Analytics metrics (docs/admin 06)', () => {
   });
 
   it('builds the breakdowns', async () => {
-    expect((await get(`/analytics/breakdowns/members_by_city?${RANGE}`)).items).toEqual([{ label: 'Riyadh', value: 3 }]);
+    expect((await get(`/analytics/breakdowns/members_by_city?${RANGE}`)).items).toEqual([
+      { label: 'Riyadh', value: 3 },
+    ]);
     expect((await get(`/analytics/breakdowns/applications_by_type?${RANGE}`)).items).toEqual([
       { label: 'JOB', value: 2 },
       { label: 'PROJECT', value: 2 },
@@ -213,12 +248,14 @@ describe('Analytics metrics (docs/admin 06)', () => {
 
   it('ranks top listings by applications, with conversion = applications ÷ views', async () => {
     const top = await get(`/analytics/top-opportunities?${RANGE}`);
-    expect(top.map((t: { opportunity: { id: string }; views: number; applications: number; conversion: number }) => [
-      t.opportunity.id,
-      t.views,
-      t.applications,
-      t.conversion,
-    ])).toEqual([
+    expect(
+      top.map((t: { opportunity: { id: string }; views: number; applications: number; conversion: number }) => [
+        t.opportunity.id,
+        t.views,
+        t.applications,
+        t.conversion,
+      ]),
+    ).toEqual([
       [ids.O1, 100, 2, 0.02],
       [ids.O2, 50, 2, 0.04],
     ]);

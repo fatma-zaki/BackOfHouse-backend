@@ -121,7 +121,9 @@ export function median(values: readonly number[]): number | null {
 }
 
 export function formatNumber(value: number): string {
-  return Number.isInteger(value) ? value.toLocaleString('en-US') : value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+  return Number.isInteger(value)
+    ? value.toLocaleString('en-US')
+    : value.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
 /** Top `n` items by value, the rest summed as `OTHER`. */

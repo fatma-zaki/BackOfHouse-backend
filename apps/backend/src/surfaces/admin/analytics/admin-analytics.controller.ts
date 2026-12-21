@@ -87,7 +87,14 @@ export class AdminAnalyticsController {
     return stats.flatMap((s) => {
       const opportunity = views.get(s.opportunityId);
       return opportunity
-        ? [{ opportunity: presentOpportunityAdmin(opportunity), views: s.views, applications: s.applications, conversion: s.conversion }]
+        ? [
+            {
+              opportunity: presentOpportunityAdmin(opportunity),
+              views: s.views,
+              applications: s.applications,
+              conversion: s.conversion,
+            },
+          ]
         : [];
     });
   }
