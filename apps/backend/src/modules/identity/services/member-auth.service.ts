@@ -191,7 +191,10 @@ export class MemberAuthService {
       where: { OR: [{ email: row.email }, ...(row.phone ? [{ phone: row.phone }] : [])] },
     });
     if (taken > 0) return null;
-    const created = await this.provider.createUser({ email: row.email, password: randomBytes(24).toString('base64url') });
+    const created = await this.provider.createUser({
+      email: row.email,
+      password: randomBytes(24).toString('base64url'),
+    });
     if (!created) return null;
     try {
       await this.transactions.run(async (tx) => {

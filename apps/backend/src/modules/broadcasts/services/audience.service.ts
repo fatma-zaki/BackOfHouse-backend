@@ -102,11 +102,7 @@ export class AudienceService {
     const cities = await this.prisma.location.findMany({
       where: {
         type: 'CITY',
-        OR: [
-          { nameEn: { in: named, mode: 'insensitive' } },
-          { nameAr: { in: named } },
-          { slug: { in: lower } },
-        ],
+        OR: [{ nameEn: { in: named, mode: 'insensitive' } }, { nameAr: { in: named } }, { slug: { in: lower } }],
       },
       select: { nameEn: true, nameAr: true, slug: true },
     });

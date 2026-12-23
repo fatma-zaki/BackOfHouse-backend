@@ -82,7 +82,9 @@ export class DataRequestsService {
   async requestByStaff(actor: Actor | undefined, userId: string, input: unknown): Promise<DataRequestView> {
     if (!staffHas(actor, 'users.data_requests')) throw new ForbiddenError();
     const { type } = parseInput(requestSchema, input);
-    const user = isUuid(userId) ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
+    const user = isUuid(userId)
+      ? await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true } })
+      : null;
     if (!user) throw new NotFoundError('User not found');
     return this.create(userId, type, actor.staffId, auditActorOf(actor));
   }
@@ -312,10 +314,21 @@ export class DataRequestsService {
           orderBy: { submittedAt: 'desc' },
         },
         eventRegistrations: {
-          select: { status: true, registeredAt: true, attendanceVerifiedAt: true, pointsAwarded: true, event: { select: { titleEn: true, startsAt: true } } },
+          select: {
+            status: true,
+            registeredAt: true,
+            attendanceVerifiedAt: true,
+            pointsAwarded: true,
+            event: { select: { titleEn: true, startsAt: true } },
+          },
         },
-        pointEntries: { select: { amount: true, type: true, title: true, createdAt: true }, orderBy: { createdAt: 'desc' } },
-        redemptions: { select: { pointsSpent: true, status: true, createdAt: true, reward: { select: { titleEn: true } } } },
+        pointEntries: {
+          select: { amount: true, type: true, title: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+        redemptions: {
+          select: { pointsSpent: true, status: true, createdAt: true, reward: { select: { titleEn: true } } },
+        },
         articleComments: { select: { text: true, createdAt: true, article: { select: { headlineEn: true } } } },
         supportTickets: {
           select: {
@@ -323,7 +336,11 @@ export class DataRequestsService {
             subject: true,
             status: true,
             createdAt: true,
-            messages: { where: { internal: false }, select: { authorType: true, body: true, createdAt: true }, orderBy: { createdAt: 'asc' } },
+            messages: {
+              where: { internal: false },
+              select: { authorType: true, body: true, createdAt: true },
+              orderBy: { createdAt: 'asc' },
+            },
           },
         },
       },
@@ -408,14 +425,21 @@ export class DataRequestsService {
       return view(row);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new DomainError(ErrorCode.CONFLICT, `A ${type.toLowerCase()} request is already being handled`, HttpStatus.CONFLICT);
+        throw new DomainError(
+          ErrorCode.CONFLICT,
+          `A ${type.toLowerCase()} request is already being handled`,
+          HttpStatus.CONFLICT,
+        );
       }
       throw error;
     }
   }
 
   private async listFor(userId: string): Promise<DataRequestView[]> {
-    const rows = await this.prisma.dataRequest.findMany({ where: { userId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
+    const rows = await this.prisma.dataRequest.findMany({
+      where: { userId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
     return rows.map(view);
   }
 }

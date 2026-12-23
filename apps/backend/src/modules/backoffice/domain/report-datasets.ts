@@ -271,7 +271,8 @@ export const exportRequestSchema = z
     }
     const known = new Set(definition.columns.map((column) => column.key));
     request.columns?.forEach((key, index) => {
-      if (!known.has(key)) ctx.addIssue({ code: 'custom', path: ['columns', index], message: `is not a ${request.dataset} column` });
+      if (!known.has(key))
+        ctx.addIssue({ code: 'custom', path: ['columns', index], message: `is not a ${request.dataset} column` });
     });
     if (request.from && request.to && request.from > request.to) {
       ctx.addIssue({ code: 'custom', path: ['from'], message: 'must not be after to' });

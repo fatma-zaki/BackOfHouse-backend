@@ -67,7 +67,11 @@ describe('Admin imports (e2e)', () => {
     );
     expect(file.status).toBe(201);
     expect(contractErrors('admin', 'post', '/imports/uploads', 201, file.body)).toEqual([]);
-    expect(file.body.data).toMatchObject({ purpose: 'IMPORT_FILE', rows: 4, columns: ['name', 'company_type', 'city', 'services'] });
+    expect(file.body.data).toMatchObject({
+      purpose: 'IMPORT_FILE',
+      rows: 4,
+      columns: ['name', 'company_type', 'city', 'services'],
+    });
 
     const before = await count('app.companies');
     const started = await staff('post', '/imports').send({ kind: 'COMPANIES', upload_id: file.body.data.id });
@@ -111,7 +115,9 @@ describe('Admin imports (e2e)', () => {
     const company = await admin.query(
       `SELECT account_user_id, source, city, services FROM app.companies WHERE name = 'Riyadh Rigging'`,
     );
-    expect(company.rows).toEqual([{ account_user_id: null, source: 'IMPORT', city: 'Riyadh', services: ['Rigging', 'Truss'] }]);
+    expect(company.rows).toEqual([
+      { account_user_id: null, source: 'IMPORT', city: 'Riyadh', services: ['Rigging', 'Truss'] },
+    ]);
 
     // Listed for members (to be found and claimed), and UNCLAIMED for staff.
     const directory = await appRequest(app, 'get', '/companies?q=Rigging', member);
@@ -140,7 +146,10 @@ describe('Admin imports (e2e)', () => {
       ].join('\r\n'),
     );
     expect(started.status).toBe(202);
-    expect(started.body.data).toMatchObject({ status: 'PREVIEW_READY', errors: [{ row: 3, message: 'ends_at: must be after starts_at' }] });
+    expect(started.body.data).toMatchObject({
+      status: 'PREVIEW_READY',
+      errors: [{ row: 3, message: 'ends_at: must be after starts_at' }],
+    });
     await staff('post', `/imports/${started.body.data.id}/confirm`);
     await imports.processDue();
 
@@ -169,7 +178,10 @@ describe('Admin imports (e2e)', () => {
     expect(refused.status).toBe(403);
 
     const started = await start('USERS', csv);
-    expect(started.body.data).toMatchObject({ status: 'PREVIEW_READY', errors: [{ row: 3, message: 'email: already has an account' }] });
+    expect(started.body.data).toMatchObject({
+      status: 'PREVIEW_READY',
+      errors: [{ row: 3, message: 'email: already has an account' }],
+    });
     await staff('post', `/imports/${started.body.data.id}/confirm`);
     await imports.processDue();
 
@@ -195,7 +207,12 @@ describe('Admin imports (e2e)', () => {
 
     const started = await start(
       'ATTENDANCE',
-      ['email,phone,attended_at', `${registered.email},,`, `,${walkIn.phone},2026-10-01 19:00`, 'nobody@example.com,,'].join('\n'),
+      [
+        'email,phone,attended_at',
+        `${registered.email},,`,
+        `,${walkIn.phone},2026-10-01 19:00`,
+        'nobody@example.com,,',
+      ].join('\n'),
       { event_id: EVENT },
     );
     expect(started.body.data).toMatchObject({
@@ -246,7 +263,9 @@ describe('Admin imports (e2e)', () => {
     expect(template.status).toBe(200);
     expect(contractErrors('admin', 'get', '/imports/templates/{kind}', 200, template.body)).toEqual([]);
     const text = Buffer.from(template.body.data.url.split(',')[1], 'base64').toString('utf8');
-    expect(text.split('\r\n')[0]).toBe('﻿title_en,starts_at,ends_at,venue,city,title_ar,description_en,description_ar,type,capacity,points_for_attendance');
+    expect(text.split('\r\n')[0]).toBe(
+      '﻿title_en,starts_at,ends_at,venue,city,title_ar,description_en,description_ar,type,capacity,points_for_attendance',
+    );
     expect(template.body.data.file_name).toBe('events-template.csv');
     expect((await staff('get', '/imports/templates/nope')).status).toBe(404);
 

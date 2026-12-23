@@ -7,3 +7,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Vercel CLI project link
+.vercel

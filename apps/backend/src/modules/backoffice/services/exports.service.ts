@@ -298,7 +298,12 @@ export class ExportsService {
         entityType: 'scheduled_export',
         entityId: created.id,
         changes: {
-          after: { name: created.name, dataset: data.export.dataset, frequency: created.frequency, recipients: created.recipients.length },
+          after: {
+            name: created.name,
+            dataset: data.export.dataset,
+            frequency: created.frequency,
+            recipients: created.recipients.length,
+          },
         },
       });
       return created;
@@ -416,7 +421,10 @@ export class ExportsService {
   ): Promise<void> {
     const request = { ...(schedule.export as unknown as ExportRequestInput), ...override };
     // The owner's permission now decides: a schedule of personal data stops when they lose it.
-    const owner = await tx.staffAccount.findUnique({ where: { id: schedule.ownerStaffId }, select: { role: true, status: true } });
+    const owner = await tx.staffAccount.findUnique({
+      where: { id: schedule.ownerStaffId },
+      select: { role: true, status: true },
+    });
     const canPersonal = owner?.status === 'ACTIVE' && permissionsForRole(owner.role).includes('exports.personal_data');
     const created = await this.queue(tx, schedule.ownerStaffId, request, canPersonal, schedule.id);
     if (personalColumnsAsked(request).length > 0 && !canPersonal) {
@@ -540,7 +548,10 @@ export class ExportsService {
   private checkRequest(staff: StaffActor, request: ExportRequestInput): void {
     const personal = personalColumnsAsked(request);
     if (personal.length > 0 && !staffHas(staff, 'exports.personal_data')) {
-      throw new ForbiddenError(`Only a Super admin can export ${personal.join(', ')}`, ErrorCode.PERSONAL_DATA_FORBIDDEN);
+      throw new ForbiddenError(
+        `Only a Super admin can export ${personal.join(', ')}`,
+        ErrorCode.PERSONAL_DATA_FORBIDDEN,
+      );
     }
     this.datasets.checkFilters(request.dataset, request.filters ?? {});
   }
@@ -581,7 +592,12 @@ function stripPeriod(request: ExportRequestInput): ExportRequestInput {
   return rest;
 }
 
-function scheduleOf(row: { frequency: ExportSchedule['frequency']; dayOfWeek: number | null; dayOfMonth: number | null; time: string }): ExportSchedule {
+function scheduleOf(row: {
+  frequency: ExportSchedule['frequency'];
+  dayOfWeek: number | null;
+  dayOfMonth: number | null;
+  time: string;
+}): ExportSchedule {
   return { frequency: row.frequency, dayOfWeek: row.dayOfWeek, dayOfMonth: row.dayOfMonth, time: row.time };
 }
 
@@ -619,4 +635,3 @@ function scheduleView(row: ScheduleRow): ScheduledExportView {
     owner: row.owner.name,
   };
 }
-

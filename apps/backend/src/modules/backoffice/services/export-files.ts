@@ -49,7 +49,10 @@ export async function writeExport(
     sheet.columns = columns.map((c) => ({
       header: c.label,
       key: c.key,
-      width: Math.min(60, Math.max(12, c.label.length + 2, ...rows.slice(0, 200).map((r) => String(r[c.key] ?? '').length + 2))),
+      width: Math.min(
+        60,
+        Math.max(12, c.label.length + 2, ...rows.slice(0, 200).map((r) => String(r[c.key] ?? '').length + 2)),
+      ),
     }));
     sheet.getRow(1).font = { bold: true };
     for (const row of rows) sheet.addRow(Object.fromEntries(columns.map((c) => [c.key, safe(row[c.key] ?? null)])));

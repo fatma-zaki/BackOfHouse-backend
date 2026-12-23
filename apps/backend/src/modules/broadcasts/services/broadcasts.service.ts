@@ -396,7 +396,10 @@ export class BroadcastsService {
     return actor;
   }
 
-  private requireComplete(text: { title: { en: string; ar: string }; body: { en: string; ar: string } }, channels: BroadcastChannel[]) {
+  private requireComplete(
+    text: { title: { en: string; ar: string }; body: { en: string; ar: string } },
+    channels: BroadcastChannel[],
+  ) {
     const gaps = missingForSchedule(text, channels);
     if (Object.keys(gaps).length === 0) return;
     const onlyChannels = Object.keys(gaps).every((key) => key === 'channels');

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix apps/backend --no-audit --no-fund && npm ci --prefix apps/admin-web --no-audit --no-fund",
+  "buildCommand": "npm run build --prefix apps/backend && npm run build --prefix apps/admin-web",
+  "outputDirectory": "apps/admin-web/dist",
+  "regions": ["dub1"],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "apps/backend/{dist,node_modules/swagger-ui-dist}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/docs/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

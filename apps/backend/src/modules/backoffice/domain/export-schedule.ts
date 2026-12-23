@@ -34,14 +34,12 @@ export const scheduleSchema = z
       ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'is required for MONTHLY' });
     }
   })
-  .transform(
-    (s): ExportSchedule => ({
-      frequency: s.frequency,
-      dayOfWeek: s.frequency === 'WEEKLY' ? (s.day_of_week ?? null) : null,
-      dayOfMonth: s.frequency === 'MONTHLY' ? (s.day_of_month ?? null) : null,
-      time: s.time,
-    }),
-  );
+  .transform((s): ExportSchedule => ({
+    frequency: s.frequency,
+    dayOfWeek: s.frequency === 'WEEKLY' ? (s.day_of_week ?? null) : null,
+    dayOfMonth: s.frequency === 'MONTHLY' ? (s.day_of_month ?? null) : null,
+    time: s.time,
+  }));
 
 /** `YYYY-MM-DD` + `HH:mm` in Riyadh as an instant. */
 function riyadhInstant(day: string, time: string): Date {

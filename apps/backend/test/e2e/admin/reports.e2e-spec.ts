@@ -84,7 +84,13 @@ describe('Admin reports (e2e)', () => {
     const saved = await staff('post', '/saved-reports').send({
       name: 'Monthly sign-ups',
       description: 'Members by city',
-      export: { dataset: 'USERS', format: 'XLSX', from: '2026-10-01', to: '2026-10-31', columns: ['full_name', 'city'] },
+      export: {
+        dataset: 'USERS',
+        format: 'XLSX',
+        from: '2026-10-01',
+        to: '2026-10-31',
+        columns: ['full_name', 'city'],
+      },
     });
     expect(saved.status).toBe(201);
     expect(contractErrors('admin', 'post', '/saved-reports', 201, saved.body)).toEqual([]);

@@ -89,7 +89,12 @@ describe('Data requests (e2e)', () => {
 
     const row = (await admin.query(`SELECT bucket, path FROM app.data_requests`)).rows[0];
     const file = JSON.parse(storage.objects.get(`${row.bucket}/${row.path}`)?.bytes.toString('utf8') ?? '{}');
-    expect(file.account).toMatchObject({ id: member.userId, full_name: 'Faisal Alotaibi', email: member.email, phone: member.phone });
+    expect(file.account).toMatchObject({
+      id: member.userId,
+      full_name: 'Faisal Alotaibi',
+      email: member.email,
+      phone: member.phone,
+    });
 
     const mine = await appRequest(app, 'get', '/me/data-requests', member);
     expect(contractErrors('app', 'get', '/me/data-requests', 200, mine.body)).toEqual([]);
@@ -101,7 +106,9 @@ describe('Data requests (e2e)', () => {
     // Leave traces across the platform first.
     await appRequest(app, 'patch', '/me/profile', member).send({ headline: 'Stage manager', city: 'Riyadh' });
     for (const document of ['IDENTITY', 'EXPERIENCE']) {
-      await appRequest(app, 'post', '/me/verification/documents', member).field('document', document).attach('file', PDF, 'doc.pdf');
+      await appRequest(app, 'post', '/me/verification/documents', member)
+        .field('document', document)
+        .attach('file', PDF, 'doc.pdf');
     }
     const company = (await admin.query(`SELECT id FROM app.companies`)).rows[0].id;
     await admin.query(`INSERT INTO app.company_follows (user_id, company_id) VALUES ($1, $2)`, [userId, company]);
@@ -143,7 +150,8 @@ describe('Data requests (e2e)', () => {
     expect(await mentions([member.email, member.phone, phoneDigits, 'Faisal Alotaibi', 'Stage manager'])).toEqual([]);
 
     // The anonymised row stays; the member cannot sign in or use the old token.
-    const user = (await admin.query(`SELECT full_name, status, deleted_at FROM app.users WHERE id = $1`, [userId])).rows[0];
+    const user = (await admin.query(`SELECT full_name, status, deleted_at FROM app.users WHERE id = $1`, [userId]))
+      .rows[0];
     expect(user).toMatchObject({ full_name: 'Deleted member', status: 'SUSPENDED', deleted_at: expect.any(Date) });
     const login = await request(app.getHttpServer())
       .post('/api/app/v1/auth/login')
@@ -164,7 +172,9 @@ describe('Data requests (e2e)', () => {
     for (const row of audit.rows) expect(row.changes ?? '').not.toContain(member.email);
 
     // The other account is untouched.
-    expect((await admin.query(`SELECT email FROM app.users WHERE id = $1`, [other.userId])).rows[0].email).toBe(other.email);
+    expect((await admin.query(`SELECT email FROM app.users WHERE id = $1`, [other.userId])).rows[0].email).toBe(
+      other.email,
+    );
   });
 
   it('lets a Super admin ask on the member’s behalf, and only them', async () => {
@@ -172,13 +182,17 @@ describe('Data requests (e2e)', () => {
     expect(created.status).toBe(202);
     expect(contractErrors('admin', 'post', '/users/{id}/data-requests', 202, created.body)).toEqual([]);
     expect(created.body.data).toMatchObject({ job_id: expect.any(String), status: 'QUEUED' });
-    expect((await staff('post', `/users/${member.userId}/data-requests`, 'SUPPORT').send({ type: 'DELETE' })).status).toBe(403);
+    expect(
+      (await staff('post', `/users/${member.userId}/data-requests`, 'SUPPORT').send({ type: 'DELETE' })).status,
+    ).toBe(403);
     expect((await staff('post', `/users/${member.userId}/data-requests`).send({ type: 'NOPE' })).status).toBe(422);
 
     const list = await staff('get', `/users/${member.userId}/data-requests`);
     expect(contractErrors('admin', 'get', '/users/{id}/data-requests', 200, list.body)).toEqual([]);
     expect(list.body.data).toMatchObject([{ type: 'DOWNLOAD', requested_by: 'STAFF' }]);
-    const audit = await admin.query(`SELECT action, actor_type::text FROM app.audit_logs WHERE entity_type = 'data_request'`);
+    const audit = await admin.query(
+      `SELECT action, actor_type::text FROM app.audit_logs WHERE entity_type = 'data_request'`,
+    );
     expect(audit.rows).toEqual([{ action: 'data_request.create', actor_type: 'STAFF' }]);
   });
 

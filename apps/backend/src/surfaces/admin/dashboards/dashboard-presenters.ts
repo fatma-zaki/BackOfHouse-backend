@@ -38,4 +38,3 @@ export function presentSavedReport(r: SavedReportView) {
     created_at: r.createdAt.toISOString(),
   };
 }
-

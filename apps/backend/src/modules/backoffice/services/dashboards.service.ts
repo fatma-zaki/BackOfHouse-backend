@@ -31,7 +31,6 @@ function kpi(key: string, value: number, delta: KpiView['delta']): KpiView {
   return { key, value, display: String(value), delta };
 }
 
-
 export type SlaState = 'OK' | 'DUE_SOON' | 'OVERDUE';
 
 export type AttentionKey =

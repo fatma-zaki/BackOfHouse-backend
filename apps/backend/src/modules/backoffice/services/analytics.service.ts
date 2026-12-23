@@ -163,7 +163,10 @@ export class AnalyticsService {
         return kpi(key, now, change(now, before));
       }
       case 'applications_per_listing': {
-        const [now, before] = await Promise.all([this.applicationsPerListing(period), this.applicationsPerListing(prev)]);
+        const [now, before] = await Promise.all([
+          this.applicationsPerListing(period),
+          this.applicationsPerListing(prev),
+        ]);
         const value = round1(now ?? 0);
         return kpi(key, value, now === null ? null : changeInPoints(value, before === null ? null : round1(before)));
       }
@@ -192,7 +195,10 @@ export class AnalyticsService {
         );
       }
       case 'events_held': {
-        const where = (p: Period) => ({ endsAt: within(p), status: { in: ['PUBLISHED' as const, 'COMPLETED' as const] } });
+        const where = (p: Period) => ({
+          endsAt: within(p),
+          status: { in: ['PUBLISHED' as const, 'COMPLETED' as const] },
+        });
         const [now, before] = await Promise.all([
           this.prisma.event.count({ where: where(period) }),
           this.prisma.event.count({ where: where(prev) }),
@@ -261,7 +267,10 @@ export class AnalyticsService {
 
   /** Verified attendees ÷ registrations (not cancelled) for events that ended in the period. */
   private async attendanceRate(p: Period): Promise<number | null> {
-    const where = { event: { endsAt: within(p) }, status: { in: ['REGISTERED' as const, 'ATTENDED' as const, 'NO_SHOW' as const] } };
+    const where = {
+      event: { endsAt: within(p) },
+      status: { in: ['REGISTERED' as const, 'ATTENDED' as const, 'NO_SHOW' as const] },
+    };
     const [registered, verified] = await Promise.all([
       this.prisma.eventRegistration.count({ where }),
       this.prisma.eventRegistration.count({ where: { ...where, status: 'ATTENDED' } }),
@@ -346,10 +355,7 @@ export class AnalyticsService {
         LEFT JOIN app.profiles pr ON pr.user_id = a.user_id
         LEFT JOIN app.companies c ON c.account_user_id = a.user_id
        GROUP BY 1`;
-    const items = topWithOther(
-      mergeCase(rows.map((row) => ({ label: row.city, value: Number(row.n) }))),
-      4,
-    );
+    const items = topWithOther(mergeCase(rows.map((row) => ({ label: row.city, value: Number(row.n) }))), 4);
     const total = items.reduce((sum, item) => sum + item.value, 0);
     const lead = items[0];
     return {
@@ -411,7 +417,10 @@ export class AnalyticsService {
         FROM app.redemptions r JOIN app.rewards w ON w.id = r.reward_id
        WHERE r.created_at >= ${p.start} AND r.created_at < ${p.end}
        GROUP BY w.id, w.title_en ORDER BY 2 DESC, 1`;
-    const items = topWithOther(rows.map((row) => ({ label: row.title, value: Number(row.n) })), 6);
+    const items = topWithOther(
+      rows.map((row) => ({ label: row.title, value: Number(row.n) })),
+      6,
+    );
     const total = items.reduce((sum, item) => sum + item.value, 0);
     return {
       key: 'redemptions_by_reward',

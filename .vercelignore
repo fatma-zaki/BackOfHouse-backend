@@ -1,0 +1,16 @@
+# Replaces .gitignore for `vercel deploy`: secrets must be listed here too.
+.env
+.env.*
+!.env.example
+.git
+.github
+.vercel
+node_modules
+dist
+build
+coverage
+*.log
+apps/mobile
+apps/backend/test
+apps/backend/docs
+apps/backend/src/generated

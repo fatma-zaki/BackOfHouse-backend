@@ -27,7 +27,15 @@ import { UsersAdminService } from './services/users-admin.service';
  * import it.
  */
 @Module({
-  imports: [AccessModule, IdentityModule, CompaniesModule, VerificationModule, ContentModule, JobsModule, StorageModule],
+  imports: [
+    AccessModule,
+    IdentityModule,
+    CompaniesModule,
+    VerificationModule,
+    ContentModule,
+    JobsModule,
+    StorageModule,
+  ],
   providers: [
     UsersAdminService,
     NotesService,

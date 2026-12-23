@@ -25,7 +25,10 @@ export interface BroadcastText {
 }
 
 /** Fields a broadcast still needs before it can be scheduled (both languages, a channel). */
-export function missingForSchedule(text: BroadcastText, channels: readonly BroadcastChannel[]): Record<string, string[]> {
+export function missingForSchedule(
+  text: BroadcastText,
+  channels: readonly BroadcastChannel[],
+): Record<string, string[]> {
   const gaps: Record<string, string[]> = {};
   for (const part of ['title', 'body'] as const) {
     for (const locale of ['en', 'ar'] as const) {

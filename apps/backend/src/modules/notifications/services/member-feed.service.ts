@@ -71,7 +71,10 @@ export class MemberFeedService {
       .map((row) => {
         const entry = catalogEntry(row.type);
         const templates = entry.templates[locale];
-        const vars: TemplateVars = localizeVars({ ...(row.payload as TemplateVars), full_name: member.fullName }, locale);
+        const vars: TemplateVars = localizeVars(
+          { ...(row.payload as TemplateVars), full_name: member.fullName },
+          locale,
+        );
         return {
           id: row.id,
           category: entry.category,

@@ -9,6 +9,13 @@
       "args": ["--dart-define-from-file=config/dev.json"]
     },
     {
+      "name": "BOH · dev (cloud API)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=config/dev-cloud.json"]
+    },
+    {
       "name": "BOH · staging",
       "request": "launch",
       "type": "dart",

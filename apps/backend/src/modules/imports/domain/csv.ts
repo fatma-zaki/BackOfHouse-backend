@@ -86,7 +86,8 @@ export function parseCsv(text: string): ParsedCsv {
   }
   const data = records.slice(1);
   if (data.length === 0) throw new CsvError('the file has a header but no rows');
-  if (data.length > MAX_IMPORT_ROWS) throw new CsvError(`the file has ${data.length} rows; at most ${MAX_IMPORT_ROWS} are allowed`);
+  if (data.length > MAX_IMPORT_ROWS)
+    throw new CsvError(`the file has ${data.length} rows; at most ${MAX_IMPORT_ROWS} are allowed`);
 
   return {
     header,
