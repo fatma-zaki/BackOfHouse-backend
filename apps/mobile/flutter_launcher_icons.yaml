@@ -1,0 +1,10 @@
+# Launcher icons from the Back Of House logo. Regenerate with:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/launcher/icon.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/launcher/icon_foreground.png"
+  min_sdk_android: 21
+  ios: true
+  remove_alpha_ios: true

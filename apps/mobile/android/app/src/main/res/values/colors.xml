@@ -2,4 +2,5 @@
 <resources>
     <!-- AppColors.background -->
     <color name="boh_background">#FF02060F</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
