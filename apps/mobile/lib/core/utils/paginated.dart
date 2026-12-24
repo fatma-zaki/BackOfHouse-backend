@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../constants/app_constants.dart';
+import 'content_refresh.dart';
 
 /// Page request passed from a controller down to a repository.
 @immutable
@@ -83,6 +84,7 @@ class PagedState<T> {
 ///
 /// Subclasses implement [fetchPage] and watch their dependencies in
 /// [watchDependencies] so a change (e.g. content language) reloads page 1.
+/// Every list also reloads page 1 on [contentRefreshProvider].
 abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   Future<Paginated<T>> fetchPage(PageRequest request);
 
@@ -91,6 +93,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
 
   @override
   Future<PagedState<T>> build() async {
+    ref.watch(contentRefreshProvider);
     watchDependencies();
     return PagedState.fromPage(await fetchPage(const PageRequest()));
   }
