@@ -40,6 +40,7 @@ import { AppEventsController } from './events/app-events.controller';
  */
 import { BackofficeModule } from '../../modules/backoffice';
 import { AppDataRequestsController } from './me/app-data-requests.controller';
+import { AppDevicesController } from './me/app-devices.controller';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { AppDataRequestsController } from './me/app-data-requests.controller';
     AppRewardsController,
     AppEventsController,
     AppDataRequestsController,
+    AppDevicesController,
   ],
   providers: [AppUserAssembler],
 })

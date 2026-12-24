@@ -532,7 +532,7 @@ No feature code.
 > - **Exit test:** `test/integration/notifications.int-spec.ts`.
 > - **New questions:** TQ-30 (email provider), BQ-84 (devices and preferences routes for the Flutter contract).
 >
-> **Still open:** the consent records (PDPL, D10) wait for a contract field and the hosting decision; `PATCH /me/preferences` and `PUT /me/devices` are not in `contracts/app` yet (README §8 question 3). Hosting is deferred while in development (open-questions.md §0, 2026-10-29).
+> **Still open:** the consent records (PDPL, D10) wait for a contract field and the hosting decision; `PATCH /me/preferences` is not in `contracts/app` yet (README §8 question 3); `PUT /me/devices` and `DELETE /me/devices/{token}` were added 2026-12-26 (BQ-84). Hosting is deferred while in development (open-questions.md §0, 2026-10-29).
 
 **Domain**
 - `identity`: `users`, account type, suspension, **consent records** (purpose, version, timestamp; PDPL, D10).

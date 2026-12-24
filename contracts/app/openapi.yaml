@@ -778,6 +778,44 @@ paths:
       responses:
         '204': { description: 'Done' }
 
+  /me/devices:
+    put:
+      x-phase: '2'
+      tags: [Me]
+      summary: Register this phone for push notifications
+      description: >-
+        For individuals and Company Accounts. Called after sign-in and whenever Firebase gives the app a new token;
+        calling again with the same token is harmless. A token registered under another account moves to this one
+        (a shared phone). Pushes carry `data` with `notification_id`, `type`, `target_type` and `target_id` (strings,
+        empty when absent) so a tap opens the same screen as the notification in the list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, maxLength: 4096, description: Firebase Cloud Messaging registration token }
+                platform: { type: string, enum: [IOS, ANDROID] }
+      responses:
+        '204': { description: 'Registered' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/devices/{token}:
+    delete:
+      x-phase: '2'
+      tags: [Me]
+      summary: Stop push notifications to this phone (call before signing out)
+      description: The token is URL-encoded. An unknown token, or one of another account, changes nothing.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: 'Removed' }
+
   # ── Discover (individuals) ───────────────────────────────────────────────
   /discover/counts:
     get:

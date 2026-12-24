@@ -7,6 +7,7 @@ import '../core/l10n/locale_controller.dart';
 import '../core/observability/crash_reporting.dart';
 import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/meta/presentation/update_gate.dart';
+import '../features/notifications/presentation/push_listener.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_controller.dart';
@@ -45,7 +46,7 @@ class BackOfHouseApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: maxTextScale,
-        child: UpdateGate(child: child!),
+        child: UpdateGate(child: PushListener(child: child!)),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/auth_guard.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/push/push_registration.dart';
 import '../../../profile/domain/profile_status.dart';
 import '../../data/auth_repository_impl.dart';
 import '../../domain/account_details.dart';
@@ -131,6 +132,8 @@ class AuthController extends AsyncNotifier<AppUser?> {
 
   Future<void> logout() async {
     _stopRetrying();
+    // While the session still works: stop pushes to this phone.
+    await ref.read(pushRegistrationProvider).forget();
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
   }

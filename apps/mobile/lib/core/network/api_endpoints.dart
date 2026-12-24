@@ -110,4 +110,9 @@ abstract final class ApiEndpoints {
 
   // Privacy (PDPL): a copy of my data, or deleting my account.
   static const String myDataRequests = '/me/data-requests';
+
+  // Push notifications: this phone's Firebase token.
+  static const String myDevices = '/me/devices';
+  static String myDevice(String token) =>
+      '$myDevices/${Uri.encodeComponent(token)}';
 }

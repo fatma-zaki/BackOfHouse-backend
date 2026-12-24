@@ -123,6 +123,31 @@ They identify the app to Firebase and are not secrets. While they are empty the 
 builds and runs normally and reports nothing; no `google-services.json` or
 `GoogleService-Info.plist` is needed.
 
+### Push notifications
+
+Firebase Cloud Messaging, in **every build that carries the Firebase settings** above
+(dev included: the backend decides whether to send). After sign-in the app asks for
+permission and registers the phone (`PUT /me/devices`); before sign-out it removes it
+(`DELETE /me/devices/{token}`) and deletes the token. A tapped push opens the screen it
+is about (`push_routes.dart`); one that arrives while the app is open shows as a snack
+bar. Without the settings, or with mock data, nothing is registered.
+
+To turn it on:
+
+1. Fill the `FIREBASE_*` values above for the environment.
+2. iOS: upload an APNs key (Apple Developer → Keys) to Firebase → Project settings →
+   Cloud Messaging, and enable the Push Notifications capability for
+   `space.backofhouse.app` in the Apple Developer portal. `Runner.entitlements`
+   already asks for `aps-environment`, and `Info.plist` for the
+   `remote-notification` background mode.
+3. Backend: set `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL` and `FCM_PRIVATE_KEY` (a service
+   account of the same Firebase project); without them nothing is sent (locally the
+   pushes are only logged). Pushes go out from the `notifications.deliver` job, so the
+   worker must be running.
+
+The app sends FCM registration tokens, which firebase_messaging 17 deprecates in favour
+of Firebase Installation IDs; moving needs the backend to send by FID too.
+
 ### iOS
 
 `ITSAppUsesNonExemptEncryption` is `false` (HTTPS only), so uploads skip the export
