@@ -143,6 +143,8 @@ describe('admin permission matrix (e2e)', () => {
         'POST /events',
         'GET /events/{id}',
         'PATCH /events/{id}',
+        'PUT /events/{id}/cover',
+        'DELETE /events/{id}/cover',
         'GET /events/{id}/attendance',
         'POST /events/{id}/check-ins',
         'POST /events/{id}/award-points',

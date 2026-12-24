@@ -3,6 +3,7 @@ import { TableSkeleton } from '@/components/shared/table-skeleton'
 import { EventsEventThumb } from '@/features/events/components/events-event-thumb'
 import { EventsPointsStatusBadge } from '@/features/events/components/events-points-status-badge'
 import { EventsToolbar } from '@/features/events/components/events-toolbar'
+import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { useDateFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -136,12 +137,33 @@ export function EventsTable({
                     >
                       <EventsEventThumb
                         gradient={row.thumbGradient}
+                        coverUrl={row.coverUrl}
                         className="size-10"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-bold text-foreground">
-                          {row.title}
-                        </p>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <p
+                            className={cn(
+                              'truncate text-[13px] font-bold text-foreground',
+                              row.status === 'CANCELLED' &&
+                                'text-muted-foreground line-through',
+                            )}
+                          >
+                            {row.title}
+                          </p>
+                          {row.status !== 'PUBLISHED' ? (
+                            <Badge
+                              variant={
+                                row.status === 'CANCELLED'
+                                  ? 'destructive'
+                                  : 'secondary'
+                              }
+                              className="shrink-0 px-1.5 py-0 text-[10px]"
+                            >
+                              {t(`events.statuses.${row.status}`)}
+                            </Badge>
+                          ) : null}
+                        </div>
                         <p className="truncate text-xs text-muted-foreground">
                           {[row.venue, row.city].filter(Boolean).join(' · ')}
                         </p>

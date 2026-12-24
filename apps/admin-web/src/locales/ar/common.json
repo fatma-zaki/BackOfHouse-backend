@@ -1151,6 +1151,38 @@
         "REWARD_REDEMPTION": "مكافأة",
         "MANUAL_ADJUSTMENT": "يدوي",
         "REVERSAL": "عكس"
+      },
+      "about": {
+        "title": "نبذة",
+        "companyTitle": "صفحة الشركة",
+        "empty": "لم يُكمل العضو ملفه الشخصي بعد.",
+        "headline": "المسمى",
+        "bio": "النبذة",
+        "industry": "القطاع",
+        "currentCompany": "جهة العمل الحالية",
+        "availability": "التوفّر",
+        "field": "المجال المهني",
+        "interests": "الاهتمامات",
+        "skills": "المهارات",
+        "experience": "الخبرات",
+        "projects": "المشاريع",
+        "present": "حتى الآن",
+        "specialization": "التخصص",
+        "description": "الوصف",
+        "services": "الخدمات",
+        "industries": "القطاعات",
+        "website": "الموقع الإلكتروني",
+        "availabilities": {
+          "AVAILABLE": "متاح",
+          "IN_PRODUCTION": "في مرحلة إنتاج",
+          "FULLY_BOOKED": "غير متاح حاليًا"
+        },
+        "fields": {
+          "PRODUCTION": "الإنتاج",
+          "DESIGN": "التصميم",
+          "TECHNICAL": "الجانب الفني",
+          "OTHER": "أخرى"
+        }
       }
     },
     "states": {
@@ -1791,7 +1823,8 @@
       "unmatchedScans": "{{count}} مسح",
       "pointsCallout": "امنح النقاط بعد توثيق الحضور فقط. المسوحات غير المطابقة تحتاج مراجعة قبل منح النقاط.",
       "awardedLabel": "مُنحت النقاط لـ",
-      "pendingLabel": "بانتظار المنح"
+      "pendingLabel": "بانتظار المنح",
+      "notEditable": "لا يمكن تعديل الفعاليات الملغاة أو المنتهية."
     },
     "actions": {
       "export": "تصدير",
@@ -1856,7 +1889,14 @@
       "saving": "جارٍ الحفظ…",
       "saved": "تم تحديث الفعالية.",
       "created": "تم إنشاء الفعالية.",
-      "failed": "تعذّر حفظ الفعالية. راجع الحقول المحددة."
+      "failed": "تعذّر حفظ الفعالية. راجع الحقول المحددة.",
+      "cover": "صورة الغلاف",
+      "coverHint": "JPEG أو PNG، بحد أقصى 5 ميجابايت.",
+      "coverChoose": "اختيار صورة",
+      "coverReplace": "استبدال",
+      "coverRemove": "إزالة",
+      "coverTooLarge": "يجب ألا يتجاوز حجم الصورة 5 ميجابايت.",
+      "coverFailed": "حُفظت الفعالية، لكن تعذّر رفع صورة الغلاف."
     },
     "errors": {
       "award": "تعذّر منح النقاط. حاول مرة أخرى."

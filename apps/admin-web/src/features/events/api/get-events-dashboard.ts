@@ -144,11 +144,28 @@ export async function awardPoints(
   }
 }
 
-/** `POST /events` or `PATCH /events/{id}` (events.manage). */
+/** `POST /events` or `PATCH /events/{id}` (events.manage). Returns the event's id. */
 export async function saveEvent(
   id: string | null,
   body: EventInput,
-): Promise<void> {
-  if (id) await adminApi.patch(`/events/${id}`, body)
-  else await adminApi.post('/events', body)
+): Promise<string> {
+  const { data } = id
+    ? await adminApi.patch<{ data: ApiEvent }>(`/events/${id}`, body)
+    : await adminApi.post<{ data: ApiEvent }>('/events', body)
+  return data.data.id
+}
+
+/** Covers: JPEG or PNG, at most 5 MB (checked again by the API). */
+export const MAX_COVER_BYTES = 5 * 1024 * 1024
+
+/** `PUT /events/{id}/cover` (events.manage): uploads or replaces the cover. */
+export async function uploadEventCover(id: string, file: File): Promise<void> {
+  const form = new FormData()
+  form.append('file', file)
+  await adminApi.put(`/events/${id}/cover`, form)
+}
+
+/** `DELETE /events/{id}/cover` (events.manage). */
+export async function removeEventCover(id: string): Promise<void> {
+  await adminApi.delete(`/events/${id}/cover`)
 }

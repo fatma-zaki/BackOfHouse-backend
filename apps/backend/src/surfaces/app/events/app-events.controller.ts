@@ -30,8 +30,8 @@ export class EventListQueryDto extends AppPaginationQueryDto {
 const text = (value: { en: string; ar: string }, locale: Locale) => (locale === 'ar' && value.ar ? value.ar : value.en);
 
 /**
- * contracts/app `Event`, in the request language. Accreditation, images and network peers
- * are not recorded yet (false, null, 0); there is no match score. Agenda slots carry a
+ * contracts/app `Event`, in the request language. Accreditation and network peers are not
+ * recorded yet (false, null, 0); there is no match score. Agenda slots carry a
  * start time only.
  */
 export function presentEvent(v: EventView, locale: Locale) {
@@ -49,7 +49,7 @@ export function presentEvent(v: EventView, locale: Locale) {
     description: text(v.description, locale),
     topics: v.topics,
     attendees: v.attendees,
-    image_url: null,
+    image_url: v.coverUrl,
     is_registered: v.registration !== null && ['REGISTERED', 'ATTENDED'].includes(v.registration.status),
     pass_code:
       v.registration && ['REGISTERED', 'ATTENDED'].includes(v.registration.status) ? v.registration.passCode : null,

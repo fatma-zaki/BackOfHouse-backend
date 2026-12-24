@@ -12,15 +12,28 @@ const gradientClassNames: Record<EventThumbGradient, string> = {
 
 type EventsEventThumbProps = {
   gradient: EventThumbGradient
+  /** The event's cover; the gradient shows when there is none. */
+  coverUrl?: string | null
   className?: string
   decorative?: boolean
 }
 
 export function EventsEventThumb({
   gradient,
+  coverUrl,
   className,
   decorative = true,
 }: EventsEventThumbProps) {
+  if (coverUrl) {
+    return (
+      <img
+        src={coverUrl}
+        alt=""
+        className={cn('shrink-0 rounded-lg object-cover', className)}
+        aria-hidden={decorative}
+      />
+    )
+  }
   return (
     <div
       className={cn(

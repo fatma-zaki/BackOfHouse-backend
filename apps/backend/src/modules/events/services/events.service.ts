@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { CLOCK, Clock } from '../../../common/clock/clock';
@@ -8,9 +8,12 @@ import { isUuid, uuidv7 } from '../../../common/ids/uuid-v7';
 import { decodeCursor, encodeCursor } from '../../../common/pagination';
 import { riyadhDay } from '../../../common/time/riyadh';
 import { parseInput } from '../../../common/validation/parse-input';
+import { AppConfig } from '../../../config/app.config';
 import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService, TransactionRunner, Tx } from '../../../platform/database';
 import { OutboxWriter } from '../../../platform/outbox';
+import { MALWARE_SCANNER, MalwareScanner } from '../../../platform/scanning';
+import { sniffImage, STORAGE_PORT, StoragePort } from '../../../platform/storage';
 import { AuditActorType, AuditLogger, auditActorOf } from '../../audit';
 import { CompaniesService, CompanyCard } from '../../companies';
 import { EarningRulesService, PointsService } from '../../engagement';
@@ -27,6 +30,14 @@ import {
 const DAY_MS = 86_400_000;
 const REMINDER_WINDOW_MS = DAY_MS;
 const ALERT_BATCH = 500;
+/** Event covers: JPEG or PNG, at most 5 MB. */
+export const MAX_COVER_BYTES = 5 * 1024 * 1024;
+
+/** An uploaded file as the HTTP layer hands it over (multer memory storage). */
+export interface UploadedCover {
+  size: number;
+  buffer: Buffer;
+}
 
 const localized = (max: number) =>
   z
@@ -165,6 +176,8 @@ export interface EventView {
   venue: string;
   city: string;
   mapUrl: string | null;
+  /** Public URL of the cover image, or null. */
+  coverUrl: string | null;
   organizer: CompanyCard | null;
   capacity: number | null;
   featured: boolean;
@@ -222,6 +235,8 @@ const ACTIVE: RegistrationRow['status'][] = ['REGISTERED', 'ATTENDED'];
  */
 @Injectable()
 export class EventsService {
+  private readonly logger = new Logger(EventsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly transactions: TransactionRunner,
@@ -230,6 +245,9 @@ export class EventsService {
     private readonly companies: CompaniesService,
     private readonly points: PointsService,
     private readonly rules: EarningRulesService,
+    private readonly config: AppConfig,
+    @Inject(STORAGE_PORT) private readonly storage: StoragePort,
+    @Inject(MALWARE_SCANNER) private readonly scanner: MalwareScanner,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -430,13 +448,7 @@ export class EventsService {
     await this.requireOrganizer(data.organizer_company_id);
     await this.transactions.run(async (tx) => {
       const row = await this.lock(tx, eventId);
-      if (row.status === 'COMPLETED' || row.status === 'CANCELLED') {
-        throw new DomainError(
-          ErrorCode.NOT_EDITABLE,
-          `A ${row.status.toLowerCase()} event cannot be edited`,
-          HttpStatus.CONFLICT,
-        );
-      }
+      this.requireEditable(row);
       if (data.status === 'DRAFT' && row.status !== 'DRAFT') {
         throw new DomainError(
           ErrorCode.INVALID_TRANSITION,
@@ -472,6 +484,71 @@ export class EventsService {
       });
       if (data.status === 'CANCELLED') await this.alertRegistrants(tx, row, 'event.cancelled');
     });
+    return this.adminGet(actor, eventId);
+  }
+
+  /**
+   * PUT /events/{id}/cover (`events.manage`): JPEG or PNG up to 5 MB, checked by its real
+   * type and scanned, stored in the public bucket. Replaces any earlier cover.
+   */
+  async setCover(actor: Actor | undefined, eventId: string, file: UploadedCover | undefined): Promise<EventAdminView> {
+    const staff = this.requireStaff(actor, 'events.manage');
+    if (!file || file.size === 0) throw new ValidationFailedError({ file: ['is required'] });
+    if (file.size > MAX_COVER_BYTES) {
+      throw new DomainError(ErrorCode.FILE_TOO_LARGE, 'Covers are limited to 5 MB', HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+    const kind = sniffImage(file.buffer);
+    if (!kind) throw new ValidationFailedError({ file: ['must be a JPEG or PNG image'] });
+    const event = await this.findAny(eventId);
+    this.requireEditable(event);
+    if ((await this.scanner.scan(file.buffer)) !== 'CLEAN') {
+      throw new ValidationFailedError({ file: ['did not pass the virus scan'] });
+    }
+    const bucket = this.config.storage.publicBucket;
+    const path = `events/${event.id}/cover-${uuidv7()}.${kind.extension}`;
+    await this.storage.upload(bucket, path, file.buffer, kind.contentType);
+    let previous: string | null = null;
+    try {
+      await this.transactions.run(async (tx) => {
+        const row = await this.lock(tx, event.id);
+        this.requireEditable(row);
+        previous = row.coverPath;
+        await tx.event.update({ where: { id: row.id }, data: { coverPath: path } });
+        await this.audit.record({
+          actor: auditActorOf(staff),
+          action: 'event.cover.set',
+          entityType: 'event',
+          entityId: row.id,
+          changes: { before: { cover: row.coverPath }, after: { cover: path } },
+        });
+      });
+    } catch (error) {
+      await this.removeQuietly(bucket, path);
+      throw error;
+    }
+    if (previous) await this.removeQuietly(bucket, previous);
+    return this.adminGet(actor, event.id);
+  }
+
+  /** DELETE /events/{id}/cover (`events.manage`). Nothing to do when there is none. */
+  async removeCover(actor: Actor | undefined, eventId: string): Promise<EventAdminView> {
+    const staff = this.requireStaff(actor, 'events.manage');
+    let previous: string | null = null;
+    await this.transactions.run(async (tx) => {
+      const row = await this.lock(tx, eventId);
+      if (!row.coverPath) return;
+      this.requireEditable(row);
+      previous = row.coverPath;
+      await tx.event.update({ where: { id: row.id }, data: { coverPath: null } });
+      await this.audit.record({
+        actor: auditActorOf(staff),
+        action: 'event.cover.remove',
+        entityType: 'event',
+        entityId: row.id,
+        changes: { before: { cover: row.coverPath }, after: { cover: null } },
+      });
+    });
+    if (previous) await this.removeQuietly(this.config.storage.publicBucket, previous);
     return this.adminGet(actor, eventId);
   }
 
@@ -934,6 +1011,7 @@ export class EventsService {
         venue: row.venue,
         city: row.city,
         mapUrl: row.mapUrl,
+        coverUrl: row.coverPath ? this.storage.publicUrl(this.config.storage.publicBucket, row.coverPath) : null,
         organizer: row.organizerCompanyId ? (cards.get(row.organizerCompanyId) ?? null) : null,
         capacity: row.capacity,
         featured: row.featured,
@@ -985,6 +1063,26 @@ export class EventsService {
     const row = await tx.event.findUnique({ where: { id: eventId } });
     if (!row) throw new NotFoundError('Event not found');
     return row;
+  }
+
+  /** A completed or cancelled event no longer changes. */
+  private requireEditable(row: EventRow): void {
+    if (row.status === 'COMPLETED' || row.status === 'CANCELLED') {
+      throw new DomainError(
+        ErrorCode.NOT_EDITABLE,
+        `A ${row.status.toLowerCase()} event cannot be edited`,
+        HttpStatus.CONFLICT,
+      );
+    }
+  }
+
+  /** Storage clean-up never fails the request; a stray object is only wasted space. */
+  private async removeQuietly(bucket: string, path: string): Promise<void> {
+    try {
+      await this.storage.remove(bucket, [path]);
+    } catch (error) {
+      this.logger.warn({ err: error, path }, 'Could not remove an event cover');
+    }
   }
 
   private requireStaff(actor: Actor | undefined, permission: string): StaffActor {

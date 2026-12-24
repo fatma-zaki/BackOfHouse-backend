@@ -93,6 +93,27 @@ function presentDetail(d: UserAdminDetailView, stats: UserStats) {
     university: null,
     verified_at: d.verifiedAt?.toISOString() ?? null,
     verified_by: d.verifiedBy,
+    profile: d.profile
+      ? {
+          headline: d.profile.headline,
+          about: d.profile.about,
+          industry: d.profile.industry,
+          current_company: d.profile.currentCompany,
+          availability: d.profile.availability,
+          availability_note: d.profile.availabilityNote,
+          professional_field: d.profile.professionalField,
+          interests: d.profile.interests,
+          skills: d.profile.skills,
+          experience: d.profile.experience.map((e) => ({
+            role: e.role,
+            company: e.company,
+            start_date: e.startDate.toISOString().slice(0, 10),
+            end_date: e.endDate?.toISOString().slice(0, 10) ?? null,
+          })),
+          projects: d.profile.projects,
+        }
+      : null,
+    company: d.company,
     stats,
     allowed_actions: d.allowedActions,
   };

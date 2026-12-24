@@ -74,6 +74,8 @@ model Event {
   agenda              Json                 @default("[]") @db.JsonB
   /// contracts/admin `EventInput.speakers` items.
   speakers            Json                 @default("[]") @db.JsonB
+  /// Object path of the cover image in the public bucket (STORAGE_BUCKET_PUBLIC), or null.
+  coverPath           String?              @map("cover_path")
   /// When the 24-hour reminder went out (once).
   remindedAt          DateTime?            @map("reminded_at") @db.Timestamptz(6)
   publishedAt         DateTime?            @map("published_at") @db.Timestamptz(6)

@@ -60,6 +60,31 @@ export interface UserAdminRowView {
   lastActiveAt: Date | null;
 }
 
+/** contracts/admin `UserAdminProfile`: what an individual shows on their profile. */
+export interface UserAdminProfileView {
+  headline: string;
+  about: string;
+  industry: string | null;
+  currentCompany: string | null;
+  availability: 'AVAILABLE' | 'IN_PRODUCTION' | 'FULLY_BOOKED';
+  availabilityNote: string | null;
+  professionalField: 'PRODUCTION' | 'DESIGN' | 'TECHNICAL' | 'OTHER';
+  interests: string[];
+  skills: { en: string; ar: string }[];
+  experience: { role: string; company: string; startDate: Date; endDate: Date | null }[];
+  projects: { year: number; category: string; title: string; role: string }[];
+}
+
+/** contracts/admin `UserAdminCompanyProfile`: a company account's public page. */
+export interface UserAdminCompanyProfileView {
+  name: string;
+  specialization: string;
+  description: string;
+  services: string[];
+  industries: string[];
+  website: string | null;
+}
+
 /** contracts/admin `UserAdminDetail`. */
 export interface UserAdminDetailView {
   user: UserAdminRowView;
@@ -68,6 +93,10 @@ export interface UserAdminDetailView {
   phone: string | null;
   verifiedAt: Date | null;
   verifiedBy: string | null;
+  /** Individuals only, null until they edit their profile. */
+  profile: UserAdminProfileView | null;
+  /** Company accounts only. */
+  company: UserAdminCompanyProfileView | null;
   allowedActions: ('RESET_PASSWORD' | 'REMOVE_VERIFICATION' | 'SUSPEND' | 'UNSUSPEND')[];
 }
 
@@ -163,9 +192,10 @@ export class UsersAdminService {
       ? await this.prisma.user.findUnique({ where: { id: userId }, include: withRelations })
       : null;
     if (!user) throw new NotFoundError('User not found');
-    const [statuses, verified] = await Promise.all([
+    const [statuses, verified, about] = await Promise.all([
       this.verification.statusesFor([user.id]),
       this.verification.verifiedInfo(user.id),
+      this.about(user.id),
     ]);
     const row = this.row(user, statuses.get(user.id) ?? 'NONE');
     const showContact = staffHas(staff, 'users.contact.view');
@@ -189,6 +219,8 @@ export class UsersAdminService {
       phone: showContact ? user.phone : null,
       verifiedAt: verified?.verifiedAt ?? null,
       verifiedBy: verified?.verifiedBy ?? null,
+      profile: user.accountType === 'COMPANY' ? null : about.profile,
+      company: about.company,
       allowedActions: allowed,
     };
   }
@@ -224,6 +256,62 @@ export class UsersAdminService {
       return id;
     });
     return { jobId, status: 'QUEUED' };
+  }
+
+  /** The member's profile (bio, skills, experience) or their company page. */
+  private async about(
+    userId: string,
+  ): Promise<{ profile: UserAdminProfileView | null; company: UserAdminCompanyProfileView | null }> {
+    const found = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        profile: true,
+        company: {
+          select: {
+            name: true,
+            specialization: true,
+            description: true,
+            services: true,
+            industries: true,
+            website: true,
+          },
+        },
+        profileSkills: { orderBy: { sortOrder: 'asc' }, select: { skill: { select: { nameEn: true, nameAr: true } } } },
+        profileExperiences: {
+          orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+          select: { role: true, company: true, startDate: true, endDate: true },
+        },
+        profileProjects: {
+          orderBy: [{ year: 'desc' }, { id: 'asc' }],
+          select: { year: true, category: true, title: true, role: true },
+        },
+      },
+    });
+    if (!found) return { profile: null, company: null };
+    const p = found.profile;
+    const hasProfile =
+      p !== null ||
+      found.profileSkills.length > 0 ||
+      found.profileExperiences.length > 0 ||
+      found.profileProjects.length > 0;
+    return {
+      profile: hasProfile
+        ? {
+            headline: p?.headline ?? '',
+            about: p?.about ?? '',
+            industry: p?.industry ?? null,
+            currentCompany: p?.currentCompany ?? null,
+            availability: p?.availability ?? 'AVAILABLE',
+            availabilityNote: p?.availabilityNote ?? null,
+            professionalField: p?.professionalField ?? 'OTHER',
+            interests: p?.interests ?? [],
+            skills: found.profileSkills.map((s) => ({ en: s.skill.nameEn, ar: s.skill.nameAr })),
+            experience: found.profileExperiences,
+            projects: found.profileProjects,
+          }
+        : null,
+      company: found.company,
+    };
   }
 
   private row(user: UserRow, verification: UserVerificationStatus): UserAdminRowView {

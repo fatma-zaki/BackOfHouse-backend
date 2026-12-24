@@ -45,6 +45,11 @@ export class SupabaseStorageAdapter implements StoragePort {
     }
   }
 
+  publicUrl(bucket: string, path: string): string {
+    assertSafeObjectPath(path);
+    return this.client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  }
+
   async remove(bucket: string, paths: string[]): Promise<void> {
     paths.forEach(assertSafeObjectPath);
     const { error } = await this.client.storage.from(bucket).remove(paths);

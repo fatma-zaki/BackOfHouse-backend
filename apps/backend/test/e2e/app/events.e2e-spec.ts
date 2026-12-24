@@ -22,7 +22,7 @@ describe('Events (e2e)', () => {
   let huda: RegisteredAccount;
   let omar: RegisteredAccount;
 
-  const staff = (method: 'get' | 'post' | 'patch', path: string, role = 'SUPER_ADMIN') =>
+  const staff = (method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string, role = 'SUPER_ADMIN') =>
     request(app.getHttpServer())[method](`${ADMIN}${path}`).set('x-test-actor', `staff:${role}`);
 
   const at = (hoursFromNow: number) => new Date(clock.now().getTime() + hoursFromNow * HOUR).toISOString();
@@ -231,6 +231,25 @@ describe('Events (e2e)', () => {
       'registrations',
       'verified_attendance',
     ]);
+  });
+
+  it('stores a cover image the app and the admin both show, and refuses anything but JPEG or PNG', async () => {
+    const id = (await staff('post', '/events').send(EVENT())).body.data.id as string;
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01]);
+
+    const set = await staff('put', `/events/${id}/cover`).attach('file', png, 'cover.png');
+    expect(contractErrors('admin', 'put', '/events/{id}/cover', 200, set.body)).toEqual([]);
+    const coverUrl = set.body.data.cover_url as string;
+    expect(coverUrl).toMatch(new RegExp(`events/${id}/cover-[\\w-]+\\.png$`));
+    expect((await appRequest(app, 'get', `/events/${id}`, huda)).body.data.image_url).toBe(coverUrl);
+
+    const pdf = await staff('put', `/events/${id}/cover`).attach('file', Buffer.from('%PDF-1.7\n'), 'x.pdf');
+    expect(pdf.body.errors).toEqual({ file: ['must be a JPEG or PNG image'] });
+    expect((await staff('put', `/events/${id}/cover`, 'SUPPORT').attach('file', png, 'c.png')).status).toBe(403);
+
+    const removed = await staff('delete', `/events/${id}/cover`);
+    expect(contractErrors('admin', 'delete', '/events/{id}/cover', 200, removed.body)).toEqual([]);
+    expect(removed.body.data.cover_url).toBeNull();
   });
 
   it('reminds registrants once, within a day of the start', async () => {

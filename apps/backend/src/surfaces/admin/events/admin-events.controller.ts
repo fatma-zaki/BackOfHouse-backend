@@ -1,7 +1,22 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiAcceptedResponse,
   ApiBody,
+  ApiConsumes,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiOkResponse,
@@ -13,7 +28,15 @@ import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-va
 import type { Actor } from '../../../common/context/actor';
 import { CurrentActor } from '../../../common/decorators/current-actor.decorator';
 import { AdminPaginationQueryDto, CursorPageMeta, OffsetPageMeta, Page } from '../../../common/pagination';
-import { EventAdminView, EventsService, RegistrationView, toAdminType } from '../../../modules/events';
+import { FileTooLargeInterceptor } from '../../../common/interceptors/file-too-large.interceptor';
+import {
+  EventAdminView,
+  EventsService,
+  MAX_COVER_BYTES,
+  RegistrationView,
+  toAdminType,
+  type UploadedCover,
+} from '../../../modules/events';
 import { Idempotent } from '../../../platform/idempotency';
 import { presentAdminCompanySummary } from '../opportunities/admin-opportunities.controller';
 import { RequirePermission } from '../require-permission.decorator';
@@ -70,7 +93,7 @@ function presentRegistration(r: RegistrationView) {
 
 /**
  * contracts/admin `EventAdmin` (with the additive `description_i18n`). Events are free
- * (`price.free`); covers and speaker photos arrive with uploads (Phase 1B).
+ * (`price.free`); covers and speaker photos arrive with uploads (Phase 1B); the cover is uploaded with PUT /events/{id}/cover.
  */
 export function presentEventAdmin(v: EventAdminView) {
   return {
@@ -80,7 +103,7 @@ export function presentEventAdmin(v: EventAdminView) {
     description_i18n: v.description,
     type: toAdminType(v.type),
     topics: v.topics,
-    cover_url: null,
+    cover_url: v.coverUrl,
     featured: v.featured,
     starts_at: v.startsAt.toISOString(),
     ends_at: v.endsAt.toISOString(),
@@ -153,6 +176,33 @@ export class AdminEventsController {
   @ApiOkResponse(OK)
   async update(@CurrentActor() actor: Actor | undefined, @Param('id') id: string, @Body() body: unknown) {
     return presentEventAdmin(await this.events.update(actor, id, body));
+  }
+
+  /** Multipart: `file` (JPEG or PNG, at most 5 MB). Replaces the current cover. */
+  @Put(':id/cover')
+  @RequirePermission('events.manage')
+  @UseInterceptors(
+    FileTooLargeInterceptor,
+    FileInterceptor('file', { limits: { fileSize: MAX_COVER_BYTES, files: 1, fields: 1 } }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } },
+  })
+  @ApiOkResponse(OK)
+  async setCover(
+    @CurrentActor() actor: Actor | undefined,
+    @Param('id') id: string,
+    @UploadedFile() file: UploadedCover | undefined,
+  ) {
+    return presentEventAdmin(await this.events.setCover(actor, id, file));
+  }
+
+  @Delete(':id/cover')
+  @RequirePermission('events.manage')
+  @ApiOkResponse(OK)
+  async removeCover(@CurrentActor() actor: Actor | undefined, @Param('id') id: string) {
+    return presentEventAdmin(await this.events.removeCover(actor, id));
   }
 
   @Get(':id/attendance')

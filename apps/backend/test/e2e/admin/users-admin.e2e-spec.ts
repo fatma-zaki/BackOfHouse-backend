@@ -106,6 +106,33 @@ describe('Users and notes in the back office (e2e)', () => {
       expect(detail.body.data.stats).toEqual({ points: 350, applications: 0, events_attended: 0, reports_against: 0 });
     });
 
+    it('shows what the member wrote on their profile, and the company page for companies', async () => {
+      await appRequest(app, 'patch', '/me/profile', sara).send({
+        name: 'Sara Al-Qahtani',
+        headline: 'Stage manager',
+        city: 'Jeddah',
+        about: 'Ten years running festival stages.',
+        profile_status: 'PROFESSIONAL',
+        interests: [],
+        contact_privacy: {},
+      });
+      const detail = await staff('get', `/users/${sara.userId}`);
+      expectAdmin(detail, 'get', '/users/{id}', 200);
+      expect(detail.body.data.profile).toMatchObject({
+        headline: 'Stage manager',
+        about: 'Ten years running festival stages.',
+        skills: [],
+        experience: [],
+        projects: [],
+      });
+      expect(detail.body.data.company).toBeNull();
+
+      const owner = await staff('get', `/users/${company.userId}`);
+      expectAdmin(owner, 'get', '/users/{id}', 200);
+      expect(owner.body.data.profile).toBeNull();
+      expect(owner.body.data.company).toMatchObject({ name: 'Stagecraft' });
+    });
+
     it('shows contact details only to roles allowed to see them, and audits it', async () => {
       const full = await staff('get', `/users/${sara.userId}`);
       expectAdmin(full, 'get', '/users/{id}', 200);

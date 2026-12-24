@@ -1,3 +1,5 @@
+import type { AdminSchema } from '@/lib/admin-api'
+
 export type UsersTabId = 'all' | 'individuals' | 'companies' | 'suspended'
 
 export const USERS_TAB_IDS: readonly UsersTabId[] = [
@@ -86,8 +88,15 @@ export type UserDetailStats = {
   reportsAgainst: number
 }
 
+/** What an individual wrote on their profile (bio, skills, experience). */
+export type UserMemberProfile = AdminSchema<'UserAdminProfile'>
+/** A company account's public page. */
+export type UserCompanyProfile = AdminSchema<'UserAdminCompanyProfile'>
+
 export type UserDetailData = {
   profile: UserDetailProfile
+  memberProfile: UserMemberProfile | null
+  companyProfile: UserCompanyProfile | null
   stats: UserDetailStats
   allowedActions: readonly UserAllowedAction[]
 }
