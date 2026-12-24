@@ -76,6 +76,101 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
+/// The branch navigators in bottom-bar order, one page each: swiping
+/// left or right moves to the neighbouring tab (mirrored in Arabic, as
+/// [PageView] follows the text direction). Tabs keep their state and
+/// scroll position while off screen.
+class SwipeableBranches extends ConsumerStatefulWidget {
+  const SwipeableBranches({
+    super.key,
+    required this.navigationShell,
+    required this.children,
+  });
+
+  final StatefulNavigationShell navigationShell;
+
+  /// One navigator per branch, indexed by branch.
+  final List<Widget> children;
+
+  @override
+  ConsumerState<SwipeableBranches> createState() => _SwipeableBranchesState();
+}
+
+class _SwipeableBranchesState extends ConsumerState<SwipeableBranches> {
+  PageController? _controller;
+
+  List<int> _branches() => [
+    for (final t in _tabsFor(
+      ref.read(sessionAccountTypeProvider),
+      context.l10n,
+    ))
+      t.branch,
+  ];
+
+  int _pageOf(List<int> branches) {
+    final page = branches.indexOf(widget.navigationShell.currentIndex);
+    return page < 0 ? 0 : page;
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(sessionAccountTypeProvider);
+    final branches = _branches();
+    final page = _pageOf(branches);
+    final controller = _controller ??= PageController(initialPage: page);
+
+    // A tab tapped in the bottom bar: jump there, without sliding through
+    // the tabs in between. Mid-swipe the two already agree, because
+    // onPageChanged follows the nearest page.
+    if (controller.hasClients && controller.page?.round() != page) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (controller.hasClients) controller.jumpToPage(page);
+      });
+    }
+
+    return PageView(
+      controller: controller,
+      onPageChanged: (index) {
+        final branch = branches[index];
+        if (branch == widget.navigationShell.currentIndex) return;
+        ref.read(contentRefreshProvider.notifier).bump();
+        widget.navigationShell.goBranch(branch);
+      },
+      children: [
+        for (final branch in branches)
+          _KeepAlive(child: widget.children[branch]),
+      ],
+    );
+  }
+}
+
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}
+
 /// Branch order in the router's shell route.
 abstract final class _Branch {
   static const home = 0;
