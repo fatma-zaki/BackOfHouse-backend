@@ -24,6 +24,7 @@ import {
   Users,
 } from 'lucide-react'
 import type { Role } from '@/features/auth/lib/roles'
+import type { NavCountKey } from './use-nav-counts'
 
 const ALL_ROLES: Role[] = [
   'superAdmin',
@@ -41,11 +42,8 @@ export type AdminNavItem = {
   icon: LucideIcon
   /** Roles that can see this item in the sidebar (demo RBAC). */
   roles: readonly Role[]
-  /**
-   * Optional static demo count for visual parity with the reference sidebar.
-   * Not live backend data.
-   */
-  badge?: number
+  /** Shows how many items wait in this queue (live, from the API). */
+  countKey?: NavCountKey
   /** Extra path prefixes that keep this item highlighted (sub-pages). */
   match?: readonly string[]
 }
@@ -133,8 +131,7 @@ export const adminNavigation: AdminNavSection[] = [
         path: '/admin/listings',
         icon: Store,
         roles: ['superAdmin', 'reviewer'],
-        // Static demo count from the reference sidebar — not live data.
-        badge: 7,
+        countKey: 'listings',
       },
       {
         key: 'applications',
@@ -176,8 +173,7 @@ export const adminNavigation: AdminNavSection[] = [
         path: '/admin/verification',
         icon: BadgeCheck,
         roles: ['superAdmin', 'reviewer'],
-        // Static demo count from the reference sidebar — not live data.
-        badge: 8,
+        countKey: 'verification',
       },
       {
         key: 'claims',
@@ -185,8 +181,7 @@ export const adminNavigation: AdminNavSection[] = [
         path: '/admin/claims-imports',
         icon: FileCheck2,
         roles: ['superAdmin', 'reviewer'],
-        // Static demo count from the reference sidebar — not live data.
-        badge: 2,
+        countKey: 'claims',
       },
     ],
   },
@@ -227,8 +222,7 @@ export const adminNavigation: AdminNavSection[] = [
         path: '/admin/moderation',
         icon: Scale,
         roles: ['superAdmin', 'reviewer', 'support'],
-        // Static demo count from the reference sidebar — not live data.
-        badge: 3,
+        countKey: 'moderation',
       },
       {
         key: 'support-inbox',
@@ -236,8 +230,7 @@ export const adminNavigation: AdminNavSection[] = [
         path: '/admin/support',
         icon: Inbox,
         roles: ['superAdmin', 'support'],
-        // Static demo count from the reference sidebar — not live data.
-        badge: 11,
+        countKey: 'support',
       },
       {
         key: 'broadcasts',
