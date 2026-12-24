@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/extensions/context_extensions.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/utils/content_refresh.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/auth/domain/account_type.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
@@ -15,13 +16,39 @@ import '../../features/auth/presentation/controllers/auth_controller.dart';
 /// Individual: Home · Discover · News · Rewards · Profile.
 /// Company:    Dashboard · Listings · Suppliers · News · Profile — the
 /// portfolio lives inside the company profile.
-class AppShell extends ConsumerWidget {
+///
+/// Switching tabs or returning to the app bumps [contentRefreshProvider], so
+/// lists kept alive in other tabs pick up what changed on the server.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  late final AppLifecycleListener _lifecycle;
+
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshContent);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refreshContent() => ref.read(contentRefreshProvider.notifier).bump();
+
+  @override
+  Widget build(BuildContext context) {
     final account = ref.watch(sessionAccountTypeProvider);
     final tabs = _tabsFor(account, context.l10n);
     final current = tabs.indexWhere(
@@ -36,6 +63,7 @@ class AppShell extends ConsumerWidget {
         compactLabels: account == AccountType.company,
         onSelected: (index) {
           final branch = tabs[index].branch;
+          if (branch != navigationShell.currentIndex) _refreshContent();
           navigationShell.goBranch(
             branch,
             // Re-tapping the active tab returns it to its root.

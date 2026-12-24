@@ -298,22 +298,23 @@ class _FlagshipEvent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final events = ref.watch(upcomingEventsProvider);
-    return switch (events) {
-      AsyncData(value: [final event, ...]) => BOHFadeSlide(
+    // `value` survives a background reload, so the card does not flash.
+    return switch (events.value) {
+      [final event, ...] => BOHFadeSlide(
         child: EventFeatureCard(
           event: event,
           onTap: () => context.push(AppRoutes.event(event.id)),
         ),
       ),
-      AsyncError(:final error) => SizedBox(
+      [] => const SizedBox.shrink(),
+      null when events.hasError => SizedBox(
         height: 196,
         child: BOHErrorState(
-          error: error,
+          error: events.error!,
           onRetry: () => ref.invalidate(upcomingEventsProvider),
         ),
       ),
-      AsyncData() => const SizedBox.shrink(),
-      _ => const BOHShimmer(
+      null => const BOHShimmer(
         child: BOHSkeleton(height: 196, borderRadius: AppRadii.largeAll),
       ),
     };
@@ -326,8 +327,8 @@ class _Opportunities extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final opportunities = ref.watch(recommendedOpportunitiesProvider);
-    return switch (opportunities) {
-      AsyncData(:final value) => Column(
+    return switch (opportunities.value) {
+      final value? => Column(
         children: [
           for (final o in value.take(2))
             Padding(
@@ -339,14 +340,14 @@ class _Opportunities extends ConsumerWidget {
             ),
         ],
       ),
-      AsyncError(:final error) => SizedBox(
+      null when opportunities.hasError => SizedBox(
         height: 200,
         child: BOHErrorState(
-          error: error,
+          error: opportunities.error!,
           onRetry: () => ref.invalidate(recommendedOpportunitiesProvider),
         ),
       ),
-      _ => const OpportunityListSkeleton(count: 2, height: 74),
+      null => const OpportunityListSkeleton(count: 2, height: 74),
     };
   }
 }

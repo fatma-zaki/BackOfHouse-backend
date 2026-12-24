@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_language.dart';
+import '../../../../core/utils/content_refresh.dart';
 import '../../../../core/utils/paginated.dart';
 import '../../../companies/data/companies_data.dart';
 import '../../../companies/domain/company.dart';
@@ -12,12 +13,16 @@ import '../../data/discover_counts_data.dart';
 
 export '../../data/discover_counts_data.dart' show DirectoryCounts;
 
-final directoryCountsProvider = FutureProvider.autoDispose<DirectoryCounts>(
-  (ref) => ref.watch(discoverCountsSourceProvider).counts(),
-);
+final directoryCountsProvider = FutureProvider.autoDispose<DirectoryCounts>((
+  ref,
+) {
+  ref.watch(contentRefreshProvider);
+  return ref.watch(discoverCountsSourceProvider).counts();
+});
 
 final recommendedOpportunitiesProvider =
     FutureProvider.autoDispose<List<Opportunity>>((ref) async {
+      ref.watch(contentRefreshProvider);
       ref.watch(contentLanguageProvider);
       final page = await ref
           .watch(opportunitiesRepositoryProvider)

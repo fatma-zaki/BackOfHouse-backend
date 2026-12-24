@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_language.dart';
+import '../../../../core/utils/content_refresh.dart';
 import '../../../../core/utils/paginated.dart';
 import '../../data/events_data.dart';
 import '../../domain/event.dart';
@@ -27,6 +28,7 @@ final eventsProvider = AsyncNotifierProvider.autoDispose
 final upcomingEventsProvider = FutureProvider.autoDispose<List<Event>>((
   ref,
 ) async {
+  ref.watch(contentRefreshProvider);
   ref.watch(contentLanguageProvider);
   final page = await ref.watch(eventsRepositoryProvider).getEvents((
     type: null,
