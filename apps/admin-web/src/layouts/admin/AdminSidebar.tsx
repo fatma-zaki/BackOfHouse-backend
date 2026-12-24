@@ -17,6 +17,7 @@ import {
   navigationFor,
   type AdminNavItem,
 } from './admin-navigation'
+import { useNavCounts } from './use-nav-counts'
 
 function PathnameProvider({
   children,
@@ -59,13 +60,14 @@ function isItemActive(pathname: string, item: AdminNavItem): boolean {
 }
 
 function navItemAriaLabel(label: string, badge?: number): string {
-  if (badge == null) return label
+  if (!badge) return label
   return `${label}, ${badge}`
 }
 
 function NavAnchor({
   item,
   label,
+  count,
   className,
   active,
   onNavigate,
@@ -73,13 +75,14 @@ function NavAnchor({
 }: {
   item: AdminNavItem
   label: string
+  count?: number
   className: string
   active: boolean
   onNavigate: () => void
   children: ReactNode
 }) {
   const inRouter = useInRouterContext()
-  const ariaLabel = navItemAriaLabel(label, item.badge)
+  const ariaLabel = navItemAriaLabel(label, count)
 
   if (inRouter) {
     return (
@@ -109,26 +112,28 @@ function NavAnchor({
 }
 
 function NavBadge({ count }: { count: number }) {
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
 
   return (
     <Badge
       variant="default"
       className="ms-auto flex h-[18px] min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold tabular-nums"
       aria-hidden="true"
-      title={t('shell.demoCount')}
     >
-      {count}
+      {count > 99 ? '99+' : count.toLocaleString(i18n.resolvedLanguage)}
     </Badge>
   )
 }
 
 function NavLinkItem({
   item,
+  count,
   active,
   onNavigate,
 }: {
   item: AdminNavItem
+  /** Items waiting in this queue; no badge when zero or unknown. */
+  count?: number
   active: boolean
   onNavigate: () => void
 }) {
@@ -148,13 +153,14 @@ function NavLinkItem({
     <NavAnchor
       item={item}
       label={label}
+      count={count}
       className={className}
       active={active}
       onNavigate={onNavigate}
     >
       <Icon className="size-[17px] shrink-0 stroke-[1.75]" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate whitespace-nowrap">{label}</span>
-      {item.badge != null ? <NavBadge count={item.badge} /> : null}
+      {count ? <NavBadge count={count} /> : null}
     </NavAnchor>
   )
 }
@@ -167,6 +173,7 @@ export function AdminSidebar() {
     (state: RootState) => state.ui.mobileSidebarOpen,
   )
   const sections = navigationFor(role)
+  const counts = useNavCounts()
 
   const closeMobileSidebar = () => {
     dispatch(setMobileSidebarOpen(false))
@@ -229,6 +236,9 @@ export function AdminSidebar() {
                         <li key={item.key}>
                           <NavLinkItem
                             item={item}
+                            count={
+                              item.countKey ? counts[item.countKey] : undefined
+                            }
                             active={active}
                             onNavigate={closeMobileSidebar}
                           />
