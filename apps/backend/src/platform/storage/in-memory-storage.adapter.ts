@@ -36,6 +36,11 @@ export class InMemoryStorageAdapter implements StoragePort {
     this.objects.set(`${toBucket}/${toPath}`, object);
   }
 
+  publicUrl(bucket: string, path: string): string {
+    assertSafeObjectPath(path);
+    return `memory://${bucket}/${path}`;
+  }
+
   async remove(bucket: string, paths: string[]): Promise<void> {
     paths.forEach(assertSafeObjectPath);
     for (const path of paths) this.objects.delete(`${bucket}/${path}`);

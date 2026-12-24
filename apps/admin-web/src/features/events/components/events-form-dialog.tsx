@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { saveEvent } from '@/features/events/api/get-events-dashboard'
+import {
+  MAX_COVER_BYTES,
+  removeEventCover,
+  saveEvent,
+  uploadEventCover,
+} from '@/features/events/api/get-events-dashboard'
 import { eventsKeys } from '@/features/events/query-keys'
 import {
   EVENT_TYPES,
@@ -113,10 +118,48 @@ function FormBody({
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
+  // A new cover file, or 'remove' to take the current one away; null keeps it as is.
+  const [cover, setCoverState] = useState<File | 'remove' | null>(null)
+  const [coverError, setCoverError] = useState<string | null>(null)
+  // Object URL of the picked file, freed when it changes or the dialog closes.
+  const [preview, setPreview] = useState<string | null>(null)
+  const previewRef = useRef<string | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const setCover = (next: File | 'remove' | null) => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
+    previewRef.current = next instanceof File ? URL.createObjectURL(next) : null
+    setPreview(previewRef.current)
+    setCoverState(next)
+  }
+
+  useEffect(
+    () => () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current)
+    },
+    [],
+  )
+
+  const shownCover =
+    cover === 'remove' ? null : (preview ?? event?.coverUrl ?? null)
+
+  const pickCover = (file: File | undefined) => {
+    if (!file) return
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setCoverError(t('events.form.coverHint'))
+      return
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      setCoverError(t('events.form.coverTooLarge'))
+      return
+    }
+    setCoverError(null)
+    setCover(file)
+  }
 
   const save = useMutation({
-    mutationFn: () =>
-      saveEvent(event?.id ?? null, {
+    mutationFn: async () => {
+      const id = await saveEvent(event?.id ?? null, {
         title: { en: form.titleEn.trim(), ar: form.titleAr.trim() },
         description: {
           en: form.descriptionEn.trim(),
@@ -131,13 +174,27 @@ function FormBody({
         points_for_attendance: Number(form.points || '0'),
         check_in_method: form.checkInMethod,
         status: form.status,
-      }),
-    onSuccess: async () => {
-      toast.success(t(event ? 'events.form.saved' : 'events.form.created'))
+      })
+      // The event is saved first; a failed cover upload does not undo it.
+      let coverSaved = true
+      try {
+        if (cover instanceof File) await uploadEventCover(id, cover)
+        else if (cover === 'remove' && event?.coverUrl)
+          await removeEventCover(id)
+      } catch {
+        coverSaved = false
+      }
+      return { coverSaved }
+    },
+    onSuccess: async ({ coverSaved }) => {
+      if (coverSaved)
+        toast.success(t(event ? 'events.form.saved' : 'events.form.created'))
+      else toast.warning(t('events.form.coverFailed'))
       await queryClient.invalidateQueries({ queryKey: eventsKeys.all })
       onDone()
     },
     onError: (error) => {
+      void queryClient.invalidateQueries({ queryKey: eventsKeys.all })
       const body =
         error instanceof AxiosError
           ? (error.response?.data as Partial<ApiError> | undefined)
@@ -186,6 +243,71 @@ function FormBody({
         </DialogTitle>
         <DialogDescription>{t('events.form.description')}</DialogDescription>
       </DialogHeader>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="event-cover">{t('events.form.cover')}</Label>
+        <div className="flex items-center gap-3">
+          <div className="h-20 w-32 shrink-0 overflow-hidden rounded-lg border bg-muted">
+            {shownCover ? (
+              <img
+                src={shownCover}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : null}
+          </div>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInput.current?.click()}
+              >
+                {t(
+                  shownCover
+                    ? 'events.form.coverReplace'
+                    : 'events.form.coverChoose',
+                )}
+              </Button>
+              {shownCover ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setCover(event?.coverUrl ? 'remove' : null)
+                    setCoverError(null)
+                  }}
+                >
+                  {t('events.form.coverRemove')}
+                </Button>
+              ) : null}
+            </div>
+            <p
+              className={
+                coverError
+                  ? 'text-xs text-destructive'
+                  : 'text-xs text-muted-foreground'
+              }
+              role={coverError ? 'alert' : undefined}
+            >
+              {coverError ?? t('events.form.coverHint')}
+            </p>
+          </div>
+          <input
+            ref={fileInput}
+            id="event-cover"
+            type="file"
+            accept="image/jpeg,image/png"
+            className="sr-only"
+            onChange={(e) => {
+              pickCover(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+        </div>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         {field(

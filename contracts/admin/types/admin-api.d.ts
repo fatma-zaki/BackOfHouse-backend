@@ -786,6 +786,30 @@ export interface paths {
         patch: operations["patchAdminEventsId"];
         trace?: never;
     };
+    "/events/{id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload or replace the event cover
+         * @description **Permission:** `events.manage`. JPEG or PNG up to 5 MB, checked by its real type and scanned, stored publicly. The event's `cover_url` (app `image_url`) points at it.
+         */
+        put: operations["putAdminEventsIdCover"];
+        post?: never;
+        /**
+         * Remove the event cover
+         * @description **Permission:** `events.manage`. Nothing changes when there is no cover.
+         */
+        delete: operations["deleteAdminEventsIdCover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}/attendance": {
         parameters: {
             query?: never;
@@ -3333,6 +3357,42 @@ export interface components {
             joined_at?: string;
             last_active_at?: string | null;
         };
+        /** @description What an individual shows on their profile (bio, skills, experience). */
+        UserAdminProfile: {
+            headline: string;
+            about: string;
+            industry: string | null;
+            current_company: string | null;
+            /** @enum {string} */
+            availability: "AVAILABLE" | "IN_PRODUCTION" | "FULLY_BOOKED";
+            availability_note: string | null;
+            /** @enum {string} */
+            professional_field: "PRODUCTION" | "DESIGN" | "TECHNICAL" | "OTHER";
+            interests: string[];
+            skills: components["schemas"]["LocalizedText"][];
+            experience: {
+                role: string;
+                company: string;
+                /** Format: date */
+                start_date: string;
+                end_date: string | null;
+            }[];
+            projects: {
+                year: number;
+                category: string;
+                title: string;
+                role: string;
+            }[];
+        };
+        /** @description A company account's public page. */
+        UserAdminCompanyProfile: {
+            name: string;
+            specialization: string;
+            description: string;
+            services: string[];
+            industries: string[];
+            website: string | null;
+        };
         UserAdminDetail: {
             user: components["schemas"]["UserAdminRow"];
             email?: string | null;
@@ -3340,6 +3400,10 @@ export interface components {
             university?: string | null;
             verified_at?: string | null;
             verified_by?: string | null;
+            /** @description Individuals only; null until they fill in their profile. */
+            profile?: components["schemas"]["UserAdminProfile"] | null;
+            /** @description Company accounts only. */
+            company?: components["schemas"]["UserAdminCompanyProfile"] | null;
             stats: {
                 points?: number;
                 applications?: number;
@@ -5211,6 +5275,90 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    putAdminEventsIdCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventAdmin"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The event is completed or cancelled (`NOT_EDITABLE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File too large (`FILE_TOO_LARGE`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteAdminEventsIdCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventAdmin"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The event is completed or cancelled (`NOT_EDITABLE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getAdminEventsIdAttendance: {

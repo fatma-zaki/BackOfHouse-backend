@@ -64,6 +64,8 @@ export function EventsDetail({
   const ratio = registered > 0 ? Math.min(verified / registered, 1) : 0
   const pending = summary?.pending_award ?? 0
   const pointsEach = summary?.points_per_attendee ?? event.pointsPerAttendee
+  // The API refuses edits to cancelled and completed events (NOT_EDITABLE).
+  const editable = event.status !== 'CANCELLED' && event.status !== 'COMPLETED'
 
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden shadow-sm ring-1 ring-primary/15">
@@ -180,10 +182,15 @@ export function EventsDetail({
 
       {onEdit || canAward ? (
         <CardFooter className="flex flex-wrap items-center gap-2 border-t bg-muted/20">
-          {onEdit ? (
+          {onEdit && editable ? (
             <Button type="button" variant="outline" onClick={onEdit}>
               {t('events.actions.edit')}
             </Button>
+          ) : null}
+          {onEdit && !editable ? (
+            <p className="text-xs text-muted-foreground">
+              {t('events.detail.notEditable')}
+            </p>
           ) : null}
           {canAward ? (
             <Button

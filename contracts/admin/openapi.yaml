@@ -2322,6 +2322,103 @@ paths:
       security:
         - adminSession: []
           csrfToken: []
+  /events/{id}/cover:
+    put:
+      tags:
+        - Admin events
+      summary: Upload or replace the event cover
+      operationId: putAdminEventsIdCover
+      description: >-
+        **Permission:** `events.manage`. JPEG or PNG up to 5 MB, checked by its real type and
+        scanned, stored publicly. The event's `cover_url` (app `image_url`) points at it.
+      x-phase: '6'
+      x-permission: events.manage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EventAdmin'
+        '413':
+          description: File too large (`FILE_TOO_LARGE`)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The event is completed or cancelled (`NOT_EDITABLE`)
+      security:
+        - adminSession: []
+          csrfToken: []
+    delete:
+      tags:
+        - Admin events
+      summary: Remove the event cover
+      operationId: deleteAdminEventsIdCover
+      description: '**Permission:** `events.manage`. Nothing changes when there is no cover.'
+      x-phase: '6'
+      x-permission: events.manage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EventAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The event is completed or cancelled (`NOT_EDITABLE`)
+      security:
+        - adminSession: []
+          csrfToken: []
   /events/{id}/attendance:
     get:
       tags:
@@ -9021,6 +9118,128 @@ components:
         - type
         - verification
         - status
+    UserAdminProfile:
+      type: object
+      description: What an individual shows on their profile (bio, skills, experience).
+      properties:
+        headline:
+          type: string
+        about:
+          type: string
+        industry:
+          oneOf:
+            - type: string
+            - type: 'null'
+        current_company:
+          oneOf:
+            - type: string
+            - type: 'null'
+        availability:
+          type: string
+          enum:
+            - AVAILABLE
+            - IN_PRODUCTION
+            - FULLY_BOOKED
+        availability_note:
+          oneOf:
+            - type: string
+            - type: 'null'
+        professional_field:
+          type: string
+          enum:
+            - PRODUCTION
+            - DESIGN
+            - TECHNICAL
+            - OTHER
+        interests:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        experience:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+              company:
+                type: string
+              start_date:
+                type: string
+                format: date
+              end_date:
+                oneOf:
+                  - type: string
+                    format: date
+                  - type: 'null'
+            required:
+              - role
+              - company
+              - start_date
+              - end_date
+        projects:
+          type: array
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+              category:
+                type: string
+              title:
+                type: string
+              role:
+                type: string
+            required:
+              - year
+              - category
+              - title
+              - role
+      required:
+        - headline
+        - about
+        - industry
+        - current_company
+        - availability
+        - availability_note
+        - professional_field
+        - interests
+        - skills
+        - experience
+        - projects
+    UserAdminCompanyProfile:
+      type: object
+      description: A company account's public page.
+      properties:
+        name:
+          type: string
+        specialization:
+          type: string
+        description:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+        industries:
+          type: array
+          items:
+            type: string
+        website:
+          oneOf:
+            - type: string
+            - type: 'null'
+      required:
+        - name
+        - specialization
+        - description
+        - services
+        - industries
+        - website
     UserAdminDetail:
       type: object
       properties:
@@ -9046,6 +9265,16 @@ components:
         verified_by:
           oneOf:
             - type: string
+            - type: 'null'
+        profile:
+          description: Individuals only; null until they fill in their profile.
+          oneOf:
+            - $ref: '#/components/schemas/UserAdminProfile'
+            - type: 'null'
+        company:
+          description: Company accounts only.
+          oneOf:
+            - $ref: '#/components/schemas/UserAdminCompanyProfile'
             - type: 'null'
         stats:
           type: object

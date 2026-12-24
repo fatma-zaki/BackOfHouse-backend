@@ -16,6 +16,8 @@ export interface StoragePort {
   createSignedDownloadUrl(bucket: string, path: string, ttlSeconds: number): Promise<string>;
   move(fromBucket: string, fromPath: string, toBucket: string, toPath: string): Promise<void>;
   remove(bucket: string, paths: string[]): Promise<void>;
+  /** The permanent URL of an object in a public bucket (event covers). No network call. */
+  publicUrl(bucket: string, path: string): string;
 }
 
 export const STORAGE_PORT = Symbol('STORAGE_PORT');

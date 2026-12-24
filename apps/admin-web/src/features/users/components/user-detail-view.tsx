@@ -8,6 +8,7 @@ import { SkeletonRegion } from '@/components/shared/skeleton-region'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserDetailNotFoundError } from '@/features/users/api/get-user-detail'
+import { UserDetailAbout } from '@/features/users/components/user-detail-about'
 import { UserDetailAdminActions } from '@/features/users/components/user-detail-admin-actions'
 import { UserDetailHeader } from '@/features/users/components/user-detail-header'
 import { UserDetailKpiGrid } from '@/features/users/components/user-detail-kpi-grid'
@@ -123,6 +124,11 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
 
         <div className="flex min-w-0 flex-col gap-4">
           <UserDetailKpiGrid stats={data.stats} />
+          <UserDetailAbout
+            typeId={data.profile.typeId}
+            member={data.memberProfile}
+            company={data.companyProfile}
+          />
           <UserDetailMainPanel userId={userId} />
           <UserDetailNotes userId={userId} />
         </div>

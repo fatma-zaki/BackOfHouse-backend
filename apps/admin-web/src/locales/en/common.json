@@ -1062,6 +1062,38 @@
         "REWARD_REDEMPTION": "Reward",
         "MANUAL_ADJUSTMENT": "Manual",
         "REVERSAL": "Reversal"
+      },
+      "about": {
+        "title": "About",
+        "companyTitle": "Company page",
+        "empty": "This member has not filled in their profile yet.",
+        "headline": "Headline",
+        "bio": "Bio",
+        "industry": "Industry",
+        "currentCompany": "Current company",
+        "availability": "Availability",
+        "field": "Professional field",
+        "interests": "Interests",
+        "skills": "Skills",
+        "experience": "Experience",
+        "projects": "Projects",
+        "present": "Present",
+        "specialization": "Specialization",
+        "description": "Description",
+        "services": "Services",
+        "industries": "Industries",
+        "website": "Website",
+        "availabilities": {
+          "AVAILABLE": "Available",
+          "IN_PRODUCTION": "In production",
+          "FULLY_BOOKED": "Fully booked"
+        },
+        "fields": {
+          "PRODUCTION": "Production",
+          "DESIGN": "Design",
+          "TECHNICAL": "Technical",
+          "OTHER": "Other"
+        }
       }
     },
     "states": {
@@ -1694,7 +1726,8 @@
       "unmatchedScans": "{{count}} scans",
       "pointsCallout": "Award points only after attendance is verified. Unmatched scans need review before points go out.",
       "awardedLabel": "Points awarded to",
-      "pendingLabel": "Still to award"
+      "pendingLabel": "Still to award",
+      "notEditable": "Cancelled and completed events can no longer be edited."
     },
     "actions": {
       "export": "Export",
@@ -1755,7 +1788,14 @@
       "saving": "Saving…",
       "saved": "Event updated.",
       "created": "Event created.",
-      "failed": "Couldn’t save the event. Check the highlighted fields."
+      "failed": "Couldn’t save the event. Check the highlighted fields.",
+      "cover": "Cover image",
+      "coverHint": "JPEG or PNG, up to 5 MB.",
+      "coverChoose": "Choose image",
+      "coverReplace": "Replace",
+      "coverRemove": "Remove",
+      "coverTooLarge": "The image must be 5 MB or less.",
+      "coverFailed": "The event was saved, but the cover image could not be uploaded."
     },
     "errors": {
       "award": "Couldn’t award points. Try again."

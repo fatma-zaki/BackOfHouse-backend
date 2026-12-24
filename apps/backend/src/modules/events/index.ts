@@ -2,6 +2,8 @@
 export { EventsModule } from './events.module';
 export {
   EventsService,
+  MAX_COVER_BYTES,
+  type UploadedCover,
   type AttendanceSummaryView,
   type EventAdminView,
   type EventView,

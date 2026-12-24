@@ -1,6 +1,8 @@
 import { Logger, Module, OnModuleInit } from '@nestjs/common';
 import { JobsModule } from '../../platform/jobs/jobs.module';
 import { JobsService } from '../../platform/jobs/jobs.service';
+import { ScanningModule } from '../../platform/scanning';
+import { StorageModule } from '../../platform/storage';
 import { CompaniesModule } from '../companies';
 import { EngagementModule } from '../engagement';
 import { EventsService } from './services/events.service';
@@ -11,7 +13,7 @@ import { EventsService } from './services/events.service';
  * min, once per event within 24 h of the start) and `event.complete` (every 15 min).
  */
 @Module({
-  imports: [JobsModule, CompaniesModule, EngagementModule],
+  imports: [JobsModule, StorageModule, ScanningModule, CompaniesModule, EngagementModule],
   providers: [EventsService],
   exports: [EventsService],
 })

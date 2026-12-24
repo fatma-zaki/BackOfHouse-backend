@@ -58,6 +58,8 @@ function toDetail(detail: UserAdminDetail): UserDetailData {
       verifiedAt: detail.verified_at ?? null,
       verifiedBy: detail.verified_by ?? null,
     },
+    memberProfile: detail.profile ?? null,
+    companyProfile: detail.company ?? null,
     stats: {
       points: detail.stats.points ?? 0,
       applications: detail.stats.applications ?? 0,

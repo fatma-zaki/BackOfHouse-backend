@@ -20,6 +20,12 @@ export function sniffDocument(bytes: Buffer): DocumentKind | null {
   return SIGNATURES.find(({ magic }) => magic.every((byte, i) => bytes[i] === byte))?.kind ?? null;
 }
 
+/** JPEG or PNG only (images shown publicly, such as event covers); null for anything else. */
+export function sniffImage(bytes: Buffer): DocumentKind | null {
+  const kind = sniffDocument(bytes);
+  return kind && kind.contentType !== 'application/pdf' ? kind : null;
+}
+
 /**
  * The uploader's file name, made safe to show: no path, no control characters, at most 120
  * characters. It is never used as a storage path.
