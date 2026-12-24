@@ -187,8 +187,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // account on its own. Branches 0–4 serve individuals (companies use
       // Home, News and Profile); 5–6 are the company's Listings and
       // Suppliers tabs.
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (_, _, shell) => AppShell(navigationShell: shell),
+        // Tabs sit side by side: a horizontal swipe moves between them.
+        navigatorContainerBuilder: (_, shell, children) =>
+            SwipeableBranches(navigationShell: shell, children: children),
         branches: [
           StatefulShellBranch(
             routes: [

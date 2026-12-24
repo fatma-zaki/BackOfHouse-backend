@@ -170,6 +170,47 @@ void main() {
     );
   });
 
+  testWidgets('swiping sideways moves between the bottom-bar tabs', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await _settle(tester);
+    await tester.enterText(find.byType(EditableText).at(0), 'sara@crew.sa');
+    await tester.enterText(find.byType(EditableText).at(1), 'abc12345');
+    await tester.ensureVisible(find.text('Sign in').first);
+    await tester.tap(find.text('Sign in').first);
+    await _settle(tester);
+
+    final tabs = find.byType(PageView);
+    String path() =>
+        GoRouter.of(tester.element(tabs))
+            .routerDelegate
+            .currentConfiguration
+            .uri
+            .path;
+    int page() => tester.widget<PageView>(tabs).controller!.page!.round();
+    expect(path(), '/');
+
+    // Swipe left: the next tab, Discover.
+    await tester.fling(tabs, const Offset(-300, 0), 1000);
+    await _settle(tester);
+    expect(path(), '/discover');
+    expect(page(), 1);
+
+    // Swipe right: back to Home.
+    await tester.fling(tabs, const Offset(300, 0), 1000);
+    await _settle(tester);
+    expect(path(), '/');
+
+    // A tap in the bottom bar jumps straight to its page.
+    await tester.tap(find.text('Rewards'));
+    await _settle(tester);
+    expect(path(), '/rewards');
+    expect(page(), 3);
+  });
+
   testWidgets('points and rewards: redeem updates the balance', (tester) async {
     await _launch(tester);
     await tester.ensureVisible(find.text('Sign in'));
