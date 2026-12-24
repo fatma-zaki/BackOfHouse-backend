@@ -9,6 +9,10 @@ updates:
       day: sunday
       timezone: Asia/Riyadh
     open-pull-requests-limit: 5
+    ignore:
+      # NestJS 12 needs TypeScript 6 (@nestjs/schematics); stay on 11.x until that upgrade is planned.
+      - dependency-name: '@nestjs/*'
+        update-types: ['version-update:semver-major']
     groups:
       nestjs:
         patterns: ['@nestjs/*']
