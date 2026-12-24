@@ -1,6 +1,7 @@
 import 'package:backofhouse/core/config/app_config.dart';
 import 'package:backofhouse/core/config/app_environment.dart';
 import 'package:backofhouse/core/constants/app_icons.dart';
+import 'package:backofhouse/core/firebase/firebase_setup.dart';
 import 'package:backofhouse/core/network/api_exception.dart';
 import 'package:backofhouse/core/network/request_log_interceptor.dart';
 import 'package:backofhouse/core/observability/crash_reporting.dart';

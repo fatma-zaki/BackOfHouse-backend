@@ -10,6 +10,10 @@
 	<string>Adds the events you register for to your calendar.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Suggests places and people when you edit a calendar event.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>
